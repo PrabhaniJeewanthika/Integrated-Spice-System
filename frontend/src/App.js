@@ -16,6 +16,7 @@ import OrdersPage from "./features/orders/OrdersPage";
 import PredictionsPage from "./features/predictions/PredictionsPage";
 import ReportsPage from "./features/reports/ReportsPage";
 import NotificationsPage from "./features/notifications/NotificationsPage";
+import SettingsPage from "./features/settings/SettingsPage";
 
 export default function App() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/predictions" element={<PredictionsPage />} />
           <Route path="/reports"        element={<ReportsPage />} />
           <Route path="/notifications"  element={<NotificationsPage />} />
+          <Route path="/settings"       element={<SettingsPage />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
