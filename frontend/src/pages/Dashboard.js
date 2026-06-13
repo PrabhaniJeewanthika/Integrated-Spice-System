@@ -70,6 +70,7 @@ export default function Dashboard() {
       value: loading ? <Spinner size="sm" /> : stats.materials,
       hint: stats.lowStock > 0 ? `${stats.lowStock} below reorder level` : "All stocked",
       icon: GiHerbsBundle,
+      kpiColor: "#00A86B",
       alert: stats.lowStock > 0,
       path: "/raw-materials",
     },
@@ -78,6 +79,7 @@ export default function Dashboard() {
       value: loading ? <Spinner size="sm" /> : stats.activeBatches,
       hint: "Batches in progress",
       icon: GiFactory,
+      kpiColor: "#3F51B5",
       path: "/production",
     },
     {
@@ -85,6 +87,7 @@ export default function Dashboard() {
       value: loading ? <Spinner size="sm" /> : stats.products,
       hint: "Product lines",
       icon: FiPackage,
+      kpiColor: "#4CAF1A",
       path: "/products",
     },
     {
@@ -92,6 +95,7 @@ export default function Dashboard() {
       value: loading ? <Spinner size="sm" /> : stats.suppliers,
       hint: "Active suppliers",
       icon: FiTruck,
+      kpiColor: "#8E44AD",
       path: "/suppliers",
     },
     {
@@ -99,6 +103,7 @@ export default function Dashboard() {
       value: loading ? <Spinner size="sm" /> : stats.pendingOrders,
       hint: "Pending / Confirmed",
       icon: FiFileText,
+      kpiColor: "#FB8C00",
       path: "/orders",
     },
     {
@@ -106,6 +111,7 @@ export default function Dashboard() {
       value: "AI",
       hint: "EWMA + Seasonal model",
       icon: FiTrendingUp,
+      kpiColor: "#6A1B9A",
       path: "/predictions",
     },
   ];
@@ -113,42 +119,48 @@ export default function Dashboard() {
   return (
     <VStack align="stretch" spacing={8}>
       <Box>
-        <Heading size="lg">Welcome, {user.name} 👋</Heading>
-        <Text color="gray.500">Spice Paradise — Integrated Operations Overview</Text>
+        <Heading size="lg" color="#1E293B">Welcome, {user.name} 👋</Heading>
+        <Text color="#64748B">Paradise Spices & Herbs — Integrated Operations Overview</Text>
       </Box>
 
-      {/* Stat cards */}
+      {/* Stat cards with per-module KPI colors */}
       <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} spacing={5}>
         {STATS.map((stat) => (
           <Flex
             key={stat.label}
             bg="white"
             borderWidth="1px"
-            borderColor={stat.alert ? "orange.300" : "gray.200"}
+            borderColor={stat.alert ? "orange.200" : "#E2E8F0"}
             borderRadius="xl"
             boxShadow="sm"
             p={5}
             align="center"
             gap={4}
             cursor="pointer"
-            _hover={{ boxShadow: "md", borderColor: "spice.300" }}
+            transition="all 0.15s"
+            _hover={{
+              boxShadow: "md",
+              transform: "translateY(-1px)",
+              borderColor: stat.kpiColor,
+            }}
             onClick={() => navigate(stat.path)}
           >
+            {/* KPI color icon container */}
             <Flex
               boxSize={12}
               align="center"
               justify="center"
               borderRadius="lg"
-              bg={stat.alert ? "orange.50" : "spice.50"}
-              color={stat.alert ? "orange.500" : "spice.600"}
+              bg={stat.kpiColor + "18"}
+              color={stat.kpiColor}
               flexShrink={0}
             >
               <Icon as={stat.icon} boxSize={6} />
             </Flex>
             <Stat>
-              <StatNumber fontSize="2xl">{stat.value}</StatNumber>
-              <StatLabel color="gray.700">{stat.label}</StatLabel>
-              <StatHelpText mb={0} color={stat.alert ? "orange.500" : "gray.400"}>
+              <StatNumber fontSize="2xl" color="#1E293B">{stat.value}</StatNumber>
+              <StatLabel color="#475569" fontWeight="600">{stat.label}</StatLabel>
+              <StatHelpText mb={0} color={stat.alert ? "orange.500" : "#94A3B8"}>
                 {stat.hint}
               </StatHelpText>
             </Stat>
@@ -158,7 +170,7 @@ export default function Dashboard() {
 
       {/* Quick actions */}
       <Box>
-        <Heading size="md" mb={4}>Quick Actions</Heading>
+        <Heading size="md" mb={4} color="#1E293B">Quick Actions</Heading>
         <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={5}>
           {QUICK_LINKS.map((link) => (
             <Button
@@ -170,6 +182,9 @@ export default function Dashboard() {
               flexDirection="column"
               gap={2}
               whiteSpace="normal"
+              borderColor="#4CAF1A"
+              color="#0E7A2F"
+              _hover={{ bg: "#f0fae6", borderColor: "#0E7A2F" }}
               onClick={() => navigate(link.path)}
             >
               <Icon as={link.icon} boxSize={6} />
@@ -181,9 +196,18 @@ export default function Dashboard() {
       </Box>
 
       {/* Sprint status */}
-      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="xl" boxShadow="sm" p={6}>
-        <Heading size="sm" mb={2}>Sprint 4 — Suppliers, Orders &amp; AI Predictions ✅</Heading>
-        <Text color="gray.500">
+      <Box
+        bg="white"
+        borderWidth="1px"
+        borderColor="#E2E8F0"
+        borderRadius="xl"
+        boxShadow="sm"
+        p={6}
+        borderLeftWidth="4px"
+        borderLeftColor="#4CAF1A"
+      >
+        <Heading size="sm" mb={2} color="#1E293B">Sprint 4 — Suppliers, Orders &amp; AI Predictions ✅</Heading>
+        <Text color="#64748B">
           Supplier profiles with reliability scores and per-material pricing, a weighted
           4-factor supplier ranking algorithm, 12-month order history, EWMA+seasonal demand
           forecasting, automatic supply-need calculation from BOM, and SMS notification to the

@@ -26,7 +26,7 @@ const TOPBAR_HEIGHT = "64px";
 /* ---------- Sidebar content (shared by desktop + mobile drawer) ---------- */
 function SidebarContent({ navItems, onNavigate }) {
   return (
-    <Flex direction="column" h="full" bg="spice.700" color="white">
+    <Flex direction="column" h="full" bg="#002B6B" color="white">
       {/* Brand */}
       <HStack
         spacing={3}
@@ -35,8 +35,8 @@ function SidebarContent({ navItems, onNavigate }) {
         borderBottomWidth="1px"
         borderColor="whiteAlpha.200"
       >
-        <Icon as={GiHotSpices} boxSize={6} />
-        <Text fontWeight="bold" fontSize="lg">
+        <Icon as={GiHotSpices} boxSize={6} color="#D4A53A" />
+        <Text fontWeight="bold" fontSize="lg" color="#EAF2FF">
           Spice Paradise
         </Text>
       </HStack>
@@ -52,12 +52,12 @@ function SidebarContent({ navItems, onNavigate }) {
             variant="ghost"
             justifyContent="flex-start"
             leftIcon={<Icon as={item.icon} boxSize={5} />}
-            color="whiteAlpha.900"
+            color="#EAF2FF"
             fontWeight="500"
-            _hover={{ bg: "whiteAlpha.200" }}
+            _hover={{ bg: "#003B8E", color: "white" }}
             _activeLink={{
-              bg: "turmeric.300",
-              color: "spice.800",
+              bg: "#4CAF1A",
+              color: "white",
               fontWeight: "bold",
             }}
           >
@@ -73,9 +73,9 @@ function SidebarContent({ navItems, onNavigate }) {
         borderTopWidth="1px"
         borderColor="whiteAlpha.200"
         fontSize="sm"
-        color="whiteAlpha.700"
+        color="whiteAlpha.600"
       >
-        v0.1 · Sprint 1
+        v1.0 · Sprint 4
       </Box>
     </Flex>
   );
@@ -169,7 +169,7 @@ export default function DashboardLayout() {
                 {user.role}
               </Text>
             </VStack>
-            <Avatar name={user.name} bg="turmeric.300" color="spice.800" size="sm" />
+            <Avatar name={user.name} bg="#4CAF1A" color="white" size="sm" />
             <Button size="sm" colorScheme="spice" onClick={handleLogout}>
               Logout
             </Button>
