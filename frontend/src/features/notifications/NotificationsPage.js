@@ -5,13 +5,15 @@ import {
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
   ModalFooter, ModalCloseButton, useDisclosure, Select,
   NumberInput, NumberInputField, FormControl, FormLabel,
+  Alert, AlertIcon, AlertTitle, AlertDescription, Input,
 } from "@chakra-ui/react";
 import {
   FiBell, FiAlertTriangle, FiSend, FiCheck, FiTrash2,
-  FiRefreshCw, FiCheckSquare,
+  FiRefreshCw, FiCheckSquare, FiAlertCircle,
 } from "react-icons/fi";
 import { notificationsApi } from "../../api/notifications";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import { suppliersApi } from "../../api/suppliers";
 
 const TYPE_META = {
   LOW_STOCK:    { color: "orange", icon: FiAlertTriangle, label: "Low Stock" },
@@ -95,6 +97,11 @@ export default function NotificationsPage() {
   const [smsTarget, setSmsTarget]         = useState(null);
   const [requiredQty, setRequiredQty]     = useState("50");
   const [sending, setSending]             = useState(false);
+  const [smsError, setSmsError]           = useState(null);
+  const [bestSupplier, setBestSupplier]   = useState(null);
+  const [loadingSupplier, setLoadingSupplier] = useState(false);
+  const [phone, setPhone]                 = useState("");
+  const [smsSent, setSmsSent]             = useState(null);
 
   const smsModal = useDisclosure();
   const toast    = useToast();
@@ -141,27 +148,54 @@ export default function NotificationsPage() {
     setNotifications(ns => ns.filter(n => n.id !== id));
   }
 
-  function openSms(materialId, materialName) {
+  async function openSms(materialId, materialName) {
     setSmsTarget({ id: materialId, name: materialName });
     setRequiredQty("50");
+    setSmsError(null);
+    setSmsSent(null);
+    setPhone("");
+    setBestSupplier(null);
     smsModal.onOpen();
+
+    // Pre-fetch best supplier so user sees the phone number before sending
+    setLoadingSupplier(true);
+    try {
+      const { data } = await suppliersApi.ranking(materialId);
+      const top = data.ranked_suppliers?.[0];
+      if (top) {
+        setBestSupplier(top);
+        setPhone(top.supplier_phone || "");
+      } else {
+        setSmsError("No supplier found for this material. Add a supplier price in the Suppliers page first.");
+      }
+    } catch {
+      setSmsError("Could not load supplier info.");
+    } finally {
+      setLoadingSupplier(false);
+    }
   }
 
   async function sendSms() {
+    if (!phone.trim()) {
+      setSmsError("Please enter a phone number.");
+      return;
+    }
     setSending(true);
+    setSmsError(null);
     try {
-      const { data } = await notificationsApi.sendSms(smsTarget.id, parseFloat(requiredQty));
+      const { data } = await notificationsApi.sendSms(
+        smsTarget.id,
+        parseFloat(requiredQty),
+        phone.trim()
+      );
       if (data.ok) {
-        toast({
-          title: `SMS sent to ${data.supplier}`,
-          description: `Phone: ${data.phone}`,
-          status: "success", duration: 4000,
-        });
-        smsModal.onClose();
+        setSmsSent({ supplier: data.supplier, phone: data.phone, message: data.message });
         load();
       } else {
-        toast({ title: "SMS failed", description: data.error, status: "error", duration: 4000 });
+        setSmsError(data.error || "Failed to send SMS.");
       }
+    } catch (err) {
+      setSmsError(err?.response?.data?.error || err?.message || "An unexpected error occurred.");
     } finally {
       setSending(false);
     }
@@ -232,41 +266,158 @@ export default function NotificationsPage() {
       )}
 
       {/* Send SMS Modal */}
-      <Modal isOpen={smsModal.isOpen} onClose={smsModal.onClose} size="md">
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Send Supply SMS</ModalHeader>
+      <Modal isOpen={smsModal.isOpen} onClose={smsModal.onClose} size="md" isCentered>
+        <ModalOverlay backdropFilter="blur(4px)" />
+        <ModalContent borderRadius="2xl">
+          <ModalHeader fontWeight="700" pb={2}>
+            <HStack spacing={2}>
+              <Box as={FiSend} color="blue.500" />
+              <Text>Send Supply SMS</Text>
+            </HStack>
+            <Text fontSize="sm" fontWeight="normal" color="gray.500" mt={1}>
+              Material: <b>{smsTarget?.name}</b>
+            </Text>
+          </ModalHeader>
           <ModalCloseButton />
-          <ModalBody>
-            <VStack spacing={4} align="stretch">
-              <Text fontSize="sm" color="gray.600">
-                An SMS will be sent to the best-ranked supplier for <b>{smsTarget?.name}</b>.
-                The supplier with IN_STOCK status and lowest price will be selected automatically.
-              </Text>
-              <Divider />
-              <FormControl isRequired>
-                <FormLabel>Required Quantity</FormLabel>
-                <HStack>
-                  <NumberInput value={requiredQty} onChange={setRequiredQty} min={1} flex={1}>
-                    <NumberInputField focusBorderColor="#4CAF1A" />
-                  </NumberInput>
-                  <Text color="gray.500">kg / units</Text>
-                </HStack>
-              </FormControl>
-              <Box bg="blue.50" borderRadius="lg" p={3}>
-                <Text fontSize="xs" color="blue.700">
-                  In development mode (no Twilio keys set), the SMS will be printed to the server
-                  console instead of being sent. Set TWILIO_* env vars for real SMS.
-                </Text>
-              </Box>
-            </VStack>
+          <Divider />
+
+          <ModalBody py={5}>
+            {/* ── Success state ── */}
+            {smsSent ? (
+              <VStack spacing={4} align="stretch">
+                <Alert status="success" borderRadius="xl" variant="left-accent">
+                  <AlertIcon />
+                  <Box>
+                    <AlertTitle>SMS Sent Successfully!</AlertTitle>
+                    <AlertDescription fontSize="sm" display="block" mt={1}>
+                      Message delivered to <b>{smsSent.supplier}</b> at <b>{smsSent.phone}</b>
+                    </AlertDescription>
+                  </Box>
+                </Alert>
+                {smsSent.message && (
+                  <Box bg="gray.50" borderRadius="lg" p={4} borderWidth="1px" borderColor="gray.200">
+                    <Text fontSize="xs" fontWeight="700" color="gray.500" mb={2} textTransform="uppercase" letterSpacing="wide">
+                      Message Sent
+                    </Text>
+                    <Text fontSize="sm" whiteSpace="pre-line" color="gray.700">{smsSent.message}</Text>
+                  </Box>
+                )}
+              </VStack>
+            ) : (
+              <VStack spacing={4} align="stretch">
+                {/* Loading supplier */}
+                {loadingSupplier && (
+                  <Flex justify="center" align="center" py={4} gap={3} color="gray.500">
+                    <Spinner size="sm" />
+                    <Text fontSize="sm">Finding best supplier…</Text>
+                  </Flex>
+                )}
+
+                {/* Supplier info card */}
+                {bestSupplier && !loadingSupplier && (
+                  <Box bg="blue.50" borderRadius="xl" p={4} borderWidth="1px" borderColor="blue.100">
+                    <Text fontSize="xs" fontWeight="700" color="blue.600" mb={2} textTransform="uppercase" letterSpacing="wide">
+                      Best Supplier (Auto-selected)
+                    </Text>
+                    <HStack justify="space-between">
+                      <VStack align="flex-start" spacing={0}>
+                        <Text fontWeight="700" color="blue.800">{bestSupplier.supplier_name}</Text>
+                        <Text fontSize="xs" color="blue.600">
+                          Score: {bestSupplier.score}/100 · {bestSupplier.availability.replace("_", " ")}
+                        </Text>
+                      </VStack>
+                      <Badge colorScheme="blue" variant="solid" borderRadius="lg" px={2}>
+                        #{1} Ranked
+                      </Badge>
+                    </HStack>
+                  </Box>
+                )}
+
+                {/* Error alert */}
+                {smsError && (
+                  <Alert status="error" borderRadius="xl" variant="left-accent">
+                    <AlertIcon as={FiAlertCircle} />
+                    <Box>
+                      <AlertTitle fontSize="sm">Cannot Send SMS</AlertTitle>
+                      <AlertDescription fontSize="sm" display="block" mt={1}>{smsError}</AlertDescription>
+                      {smsError.toLowerCase().includes("no supplier") && (
+                        <Text fontSize="xs" color="red.600" mt={2}>
+                          Go to <b>Suppliers</b> → select a supplier → <b>Add Price</b> for this material.
+                        </Text>
+                      )}
+                    </Box>
+                  </Alert>
+                )}
+
+                <Divider />
+
+                {/* Phone number field */}
+                <FormControl isRequired>
+                  <FormLabel fontSize="sm" fontWeight="600">
+                    Recipient Phone Number
+                    <Text as="span" fontWeight="normal" color="gray.400" ml={2} fontSize="xs">
+                      (E.164: +94XXXXXXXXX or 07XXXXXXXX)
+                    </Text>
+                  </FormLabel>
+                  <Input
+                    value={phone}
+                    onChange={(e) => { setPhone(e.target.value); setSmsError(null); }}
+                    placeholder="+94711234567 or 0711234567"
+                    borderRadius="lg"
+                    fontSize="md"
+                    fontFamily="mono"
+                  />
+                  <Text fontSize="xs" color="gray.400" mt={1}>
+                    Pre-filled from supplier record. You can change this to send to any number.
+                  </Text>
+                </FormControl>
+
+                {/* Quantity */}
+                <FormControl isRequired>
+                  <FormLabel fontSize="sm" fontWeight="600">Required Quantity</FormLabel>
+                  <HStack>
+                    <NumberInput
+                      value={requiredQty}
+                      onChange={(v) => { setRequiredQty(v); setSmsError(null); }}
+                      min={1} flex={1}
+                    >
+                      <NumberInputField borderRadius="lg" focusBorderColor="blue.400" />
+                    </NumberInput>
+                    <Text color="gray.500" flexShrink={0}>kg / units</Text>
+                  </HStack>
+                </FormControl>
+
+                <Box bg="blue.50" borderRadius="lg" p={3} borderWidth="1px" borderColor="blue.200">
+                  <Text fontSize="xs" color="blue.700">
+                    SMS will be sent via Twilio to the number above. An order log is created automatically.
+                  </Text>
+                </Box>
+              </VStack>
+            )}
           </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" mr={3} onClick={smsModal.onClose}>Cancel</Button>
-            <Button colorScheme="blue" leftIcon={<FiSend />}
-              isLoading={sending} onClick={sendSms}>
-              Send SMS
-            </Button>
+
+          <Divider />
+          <ModalFooter gap={2}>
+            {smsSent ? (
+              <Button colorScheme="blue" onClick={smsModal.onClose} borderRadius="lg" w="full">
+                Done
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" onClick={smsModal.onClose} borderRadius="lg">Cancel</Button>
+                <Button
+                  colorScheme="blue"
+                  leftIcon={<FiSend />}
+                  isLoading={sending}
+                  loadingText="Sending…"
+                  onClick={sendSms}
+                  borderRadius="lg"
+                  isDisabled={!phone.trim() || loadingSupplier}
+                >
+                  Send SMS
+                </Button>
+              </>
+            )}
           </ModalFooter>
         </ModalContent>
       </Modal>

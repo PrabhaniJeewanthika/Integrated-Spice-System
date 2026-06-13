@@ -48,10 +48,10 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["post"], url_path="send-sms")
     def send_sms(self, request):
-        material_id = request.data.get("material_id")
-        required_qty = float(request.data.get("required_qty", 0))
+        material_id   = request.data.get("material_id")
+        required_qty  = float(request.data.get("required_qty", 0))
+        phone_override = request.data.get("phone_override", "").strip() or None
         if not material_id:
             return Response({"error": "material_id required"}, status=status.HTTP_400_BAD_REQUEST)
-        result = send_supply_sms(int(material_id), required_qty)
-        code = status.HTTP_200_OK if result["ok"] else status.HTTP_502_BAD_GATEWAY
-        return Response(result, status=code)
+        result = send_supply_sms(int(material_id), required_qty, phone_override)
+        return Response(result, status=status.HTTP_200_OK)
