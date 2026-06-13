@@ -22,15 +22,29 @@ class RawMaterialMovementSerializer(serializers.ModelSerializer):
 
 class RawMaterialSerializer(serializers.ModelSerializer):
     is_low_stock = serializers.BooleanField(read_only=True)
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = RawMaterial
         fields = [
             "id", "name", "unit", "description",
+            "image", "image_url",
             "current_stock", "reorder_level", "is_low_stock",
             "created_at", "updated_at",
         ]
-        read_only_fields = ["id", "current_stock", "is_low_stock", "created_at", "updated_at"]
+        read_only_fields = [
+            "id", "current_stock", "is_low_stock",
+            "image_url", "created_at", "updated_at",
+        ]
+        extra_kwargs = {"image": {"required": False, "allow_null": True}}
+
+    def get_image_url(self, obj):
+        if not obj.image:
+            return None
+        request = self.context.get("request")
+        if request:
+            return request.build_absolute_uri(obj.image.url)
+        return obj.image.url
 
 
 class AddMovementSerializer(serializers.Serializer):
