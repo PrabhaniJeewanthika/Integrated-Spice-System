@@ -1,73 +1,65 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { loginRequest, fetchCurrentUser, logoutRequest } from "../api/auth";
+import { getAccessToken } from "../api/client";
 
 /**
  * AuthContext
  * -----------
  * Provides authentication state across the app.
  *
- * NOTE (Sprint 1): Authentication is MOCKED here so we can build and test the
- * UI/navigation flow. In Sprint 2 the `login` function will be replaced with a
- * real call to the Django REST API (JWT + MFA) and the user will be loaded
- * from a token instead of localStorage demo data.
+ * Sprint 2: now backed by the real Django REST API (JWT).
+ *  - login()  → POST /api/auth/login/ (stores access + refresh tokens)
+ *  - on load  → if a token exists, restore the session via GET /api/auth/me/
+ *  - logout() → clears tokens
  */
 
 const AuthContext = createContext(null);
-
-// Demo accounts for Sprint 1 (frontend-only). Remove in Sprint 2.
-const DEMO_USERS = [
-  { username: "admin", password: "admin123", name: "System Admin", role: "Admin" },
-  { username: "staff", password: "staff123", name: "Production Staff", role: "Production Staff" },
-  { username: "order", password: "order123", name: "Order Manager", role: "Order Manager" },
-];
-
-const STORAGE_KEY = "spice_auth_user";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore session on first load
+  // Restore session on first load if we have a stored token
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
+    async function restore() {
+      if (!getAccessToken()) {
+        setLoading(false);
+        return;
+      }
       try {
-        setUser(JSON.parse(saved));
+        const me = await fetchCurrentUser();
+        setUser(me);
       } catch {
-        localStorage.removeItem(STORAGE_KEY);
+        // token invalid/expired and refresh failed → stay logged out
+        logoutRequest();
+      } finally {
+        setLoading(false);
       }
     }
-    setLoading(false);
+    restore();
   }, []);
 
   /**
-   * Mock login. Returns { success, error }.
-   * Sprint 2: replace with POST /api/auth/login/ (returns JWT tokens).
+   * Real login against the Django API. Returns { success, error }.
    */
   const login = async ({ username, password }) => {
-    // Simulate a small network delay for realistic UX
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const match = DEMO_USERS.find(
-      (u) => u.username === username && u.password === password
-    );
-
-    if (!match) {
-      return { success: false, error: "Invalid username or password." };
+    try {
+      const me = await loginRequest({ username, password });
+      setUser(me);
+      return { success: true };
+    } catch (err) {
+      const status = err?.response?.status;
+      const error =
+        status === 401
+          ? "Invalid username or password."
+          : "Unable to sign in. Please check your connection and try again.";
+      return { success: false, error };
     }
-
-    const sessionUser = {
-      username: match.username,
-      name: match.name,
-      role: match.role,
-    };
-    setUser(sessionUser);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionUser));
-    return { success: true };
   };
 
   const logout = () => {
+    logoutRequest();
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
   };
 
   const value = {
