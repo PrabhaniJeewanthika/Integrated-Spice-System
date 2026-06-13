@@ -5,6 +5,7 @@ import {
   FiTrendingUp,
   FiFileText,
   FiBarChart2,
+  FiBell,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -67,6 +68,12 @@ export const NAV_ITEMS = [
     path: "/reports",
     icon: FiBarChart2,
     roles: ["Admin"],
+  },
+  {
+    label: "Notifications",
+    path: "/notifications",
+    icon: FiBell,
+    roles: ["Admin", "Production Staff"],
   },
 ];
 

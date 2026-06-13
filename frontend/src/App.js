@@ -14,6 +14,8 @@ import ProductionPage from "./features/production/ProductionPage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
 import OrdersPage from "./features/orders/OrdersPage";
 import PredictionsPage from "./features/predictions/PredictionsPage";
+import ReportsPage from "./features/reports/ReportsPage";
+import NotificationsPage from "./features/notifications/NotificationsPage";
 
 export default function App() {
   return (
@@ -35,10 +37,8 @@ export default function App() {
           <Route path="/suppliers" element={<SuppliersPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/predictions" element={<PredictionsPage />} />
-          <Route
-            path="/reports"
-            element={<Placeholder title="Reports &amp; Analytics" sprint="Sprint 5" />}
-          />
+          <Route path="/reports"        element={<ReportsPage />} />
+          <Route path="/notifications"  element={<NotificationsPage />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
