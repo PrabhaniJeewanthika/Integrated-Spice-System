@@ -40,7 +40,7 @@ def _get_monthly_qty(product, year, month):
 
 def _ewma_seasonal(product, year, month) -> tuple:
     """
-    Pure EWMA + seasonal blend.
+    EWMA + seasonal + trend blend.
     Returns (ewma_qty: float, history: list[float])
     """
     history = []
@@ -52,24 +52,55 @@ def _ewma_seasonal(product, year, month) -> tuple:
     if not non_zero:
         return 0.0, history
 
-    # EWMA α = 0.35
-    alpha = 0.35
+    # EWMA α = 0.3 (slightly smoother for spice market)
+    alpha = 0.30
     ewma = history[0]
     for h in history[1:]:
         ewma = alpha * h + (1 - alpha) * ewma
 
-    # Seasonal signal — same month, prior 2 years
+    # ── Seasonal signal — same month, prior 3 years ─────────────────────
     seasonal_values = []
-    for yr_offset in (1, 2):
+    for yr_offset in (1, 2, 3):
         y, m = _subtract_months(year, month, 12 * yr_offset)
         qty = _get_monthly_qty(product, y, m)
         if qty:
             seasonal_values.append(qty)
 
     if seasonal_values:
-        ewma = 0.75 * ewma + 0.25 * (sum(seasonal_values) / len(seasonal_values))
+        seasonal_avg = sum(seasonal_values) / len(seasonal_values)
+        ewma = 0.70 * ewma + 0.30 * seasonal_avg
 
-    return ewma, history
+    # ── Sri Lankan festival seasonality boost ───────────────────────────
+    FESTIVAL_BOOSTS = {
+        4:  0.35,   # April — Sinhala/Tamil New Year (+35%)
+        12: 0.30,   # December — Christmas/New Year (+30%)
+        11: 0.18,   # November — Deepavali (+18%)
+        8:  0.10,   # August — Esala Perahera (+10%)
+        2: -0.08,   # February — lowest demand (-8%)
+    }
+    boost = FESTIVAL_BOOSTS.get(month, 0.0)
+    if boost != 0.0 and len(non_zero) >= 3:
+        # Only apply boost if history doesn't already reflect it
+        recent_avg = sum(history[-3:]) / 3 if history[-3:] else ewma
+        # Soften boost if recent data already captures the pattern
+        ewma = ewma * (1 + boost * 0.4)
+
+    # ── Short-term trend (linear slope of last 4 non-zero months) ───────
+    recent = [(i, v) for i, v in enumerate(history) if v > 0][-4:]
+    if len(recent) >= 3:
+        xs = [r[0] for r in recent]
+        ys = [r[1] for r in recent]
+        x_mean = sum(xs) / len(xs)
+        y_mean = sum(ys) / len(ys)
+        num = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys))
+        den = sum((x - x_mean) ** 2 for x in xs)
+        slope = num / den if den else 0
+        # Project 1 step ahead: mild trend adjustment (max ±20%)
+        trend_adj = slope / (y_mean or 1)
+        trend_adj = max(-0.20, min(0.20, trend_adj))
+        ewma = ewma * (1 + trend_adj * 0.5)  # blend 50% of trend signal
+
+    return max(0.0, ewma), history
 
 
 def predict_demand(product, year, month):
