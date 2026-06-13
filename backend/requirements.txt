@@ -33,3 +33,9 @@ joblib>=1.4.2
 # Get key: https://aistudio.google.com
 # Set GEMINI_API_KEY in backend/.env to enable AI-enhanced predictions.
 google-generativeai==0.7.2
+
+# ===== Image uploads (Sprint 5) =====
+Pillow>=10.3.0
+
+# ===== SMS Notifications (Sprint 5) =====
+twilio>=9.0.0
