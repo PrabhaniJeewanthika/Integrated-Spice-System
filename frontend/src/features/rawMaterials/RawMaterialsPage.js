@@ -7,8 +7,9 @@ import {
   NumberInput, NumberInputField, useDisclosure, useToast, Spinner,
   Flex, Tooltip,
 } from "@chakra-ui/react";
-import { FiPlus, FiEdit2, FiArrowUp, FiArrowDown, FiList } from "react-icons/fi";
+import { FiPlus, FiEdit2, FiArrowUp, FiArrowDown, FiList, FiCamera } from "react-icons/fi";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import BarcodeScanner from "../../components/BarcodeScanner";
 
 const UNITS = ["kg", "g", "L", "ml", "units", "bags"];
 
@@ -37,10 +38,12 @@ export default function RawMaterialsPage() {
   const [historyTarget, setHistoryTarget] = useState(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
-  const matModal = useDisclosure();
+  const [scannerOpen, setScannerOpen] = useState(false);
+
+  const matModal  = useDisclosure();
   const moveModal = useDisclosure();
   const histModal = useDisclosure();
-  const toast = useToast();
+  const toast     = useToast();
 
   const load = useCallback(async () => {
     try {
@@ -122,6 +125,24 @@ export default function RawMaterialsPage() {
     }
   }
 
+  function handleBarcodeScan(code) {
+    // Match scanned barcode against material name (case-insensitive) or exact match
+    const matched = materials.find(
+      m => m.name.toLowerCase().includes(code.toLowerCase()) || m.id.toString() === code
+    );
+    if (matched) {
+      toast({ title: `Scanned: ${matched.name}`, status: "info", duration: 2000 });
+      openMovement(matched);
+      setMovement(m => ({ ...m, movement_type: "IN" }));
+    } else {
+      toast({
+        title: `Barcode "${code}" not matched`,
+        description: "No material found for this code.",
+        status: "warning", duration: 3000,
+      });
+    }
+  }
+
   async function openHistory(mat) {
     setHistoryTarget(mat);
     histModal.onOpen();
@@ -152,9 +173,17 @@ export default function RawMaterialsPage() {
           <Heading size="lg">Raw Materials</Heading>
           <Text color="gray.500">{materials.length} materials tracked</Text>
         </Box>
-        <Button leftIcon={<FiPlus />} colorScheme="spice" onClick={openAdd}>
-          Add Material
-        </Button>
+        <HStack>
+          <Tooltip label="Scan barcode to record stock-in">
+            <Button leftIcon={<FiCamera />} colorScheme="blue" variant="outline"
+              size="sm" onClick={() => setScannerOpen(true)}>
+              Scan Barcode
+            </Button>
+          </Tooltip>
+          <Button leftIcon={<FiPlus />} colorScheme="spice" onClick={openAdd}>
+            Add Material
+          </Button>
+        </HStack>
       </Flex>
 
       {/* Low-stock alert */}
@@ -403,6 +432,13 @@ export default function RawMaterialsPage() {
           </ModalFooter>
         </ModalContent>
       </Modal>
+      {/* Barcode Scanner */}
+      <BarcodeScanner
+        isOpen={scannerOpen}
+        onClose={() => setScannerOpen(false)}
+        onScan={handleBarcodeScan}
+        title="Scan Raw Material Barcode"
+      />
     </VStack>
   );
 }
