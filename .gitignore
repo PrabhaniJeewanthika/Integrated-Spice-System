@@ -34,3 +34,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# ===== Root pip freeze (venv dump — not the real requirements) =====
+/requirements.txt
