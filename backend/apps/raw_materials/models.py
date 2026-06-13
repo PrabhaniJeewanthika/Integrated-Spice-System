@@ -15,6 +15,7 @@ class RawMaterial(models.Model):
     name = models.CharField(max_length=200, unique=True)
     unit = models.CharField(max_length=20, choices=UNIT_CHOICES, default="kg")
     description = models.TextField(blank=True)
+    image = models.ImageField(upload_to="raw_materials/", null=True, blank=True)
     current_stock = models.DecimalField(max_digits=12, decimal_places=3, default=0)
     reorder_level = models.DecimalField(max_digits=12, decimal_places=3, default=0)
     created_at = models.DateTimeField(auto_now_add=True)
