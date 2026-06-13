@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Flex,
@@ -22,6 +22,8 @@ import {
   ListItem,
   ListIcon,
   Code,
+  Link,
+  Divider,
 } from "@chakra-ui/react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
@@ -264,6 +266,20 @@ export default function SignIn() {
                 </InputGroup>
               </FormControl>
 
+              {/* Forgot password */}
+              <Flex w="full" justify="flex-end" mt={-2}>
+                <Link
+                  as={RouterLink}
+                  to="/forgot-password"
+                  fontSize="sm"
+                  color="#4CAF1A"
+                  fontWeight="600"
+                  _hover={{ textDecoration: "underline" }}
+                >
+                  Forgot password?
+                </Link>
+              </Flex>
+
               {/* Primary gradient sign-in button */}
               <Button
                 type="submit"
@@ -286,6 +302,21 @@ export default function SignIn() {
               >
                 Sign In
               </Button>
+
+              {/* Register link */}
+              <HStack w="full" justify="center" spacing={1}>
+                <Text fontSize="sm" color="#64748B">Don't have an account?</Text>
+                <Link
+                  as={RouterLink}
+                  to="/register"
+                  fontSize="sm"
+                  color="#4CAF1A"
+                  fontWeight="600"
+                  _hover={{ textDecoration: "underline" }}
+                >
+                  Register
+                </Link>
+              </HStack>
             </VStack>
           </form>
 

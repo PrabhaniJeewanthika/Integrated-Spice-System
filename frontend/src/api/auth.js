@@ -29,3 +29,23 @@ export async function changePassword({ current_password, new_password }) {
 export function logoutRequest() {
   clearTokens();
 }
+
+/** POST /auth/register/  →  { access, refresh, user } */
+export async function registerRequest(data) {
+  const { data: res } = await api.post("/auth/register/", data);
+  return res;
+}
+
+/** POST /auth/password-reset/  →  { detail, dev_link? } */
+export async function passwordResetRequest(email) {
+  const { data } = await api.post("/auth/password-reset/", { email });
+  return data;
+}
+
+/** POST /auth/password-reset/confirm/  →  { detail } */
+export async function passwordResetConfirm({ uid, token, new_password, confirm_password }) {
+  const { data } = await api.post("/auth/password-reset/confirm/", {
+    uid, token, new_password, confirm_password,
+  });
+  return data;
+}
