@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "apps.suppliers",
     "apps.orders",
     "apps.predictions",
+    "apps.reports",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [
@@ -177,3 +179,20 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5 MB per upload
 # Leave blank to run in EWMA-only mode.
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+
+# ---------------------------------------------------------------------------
+# Celery (background tasks: SMS, predictions, report generation)
+# Requires Redis. Falls back gracefully when Redis is unavailable.
+# ---------------------------------------------------------------------------
+CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_ALWAYS_EAGER", "True")  # sync in dev
+CELERY_TASK_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+
+# ---------------------------------------------------------------------------
+# SMS — Twilio (leave blank to use console/simulation mode)
+# ---------------------------------------------------------------------------
+TWILIO_ACCOUNT_SID  = os.getenv("TWILIO_ACCOUNT_SID", "")
+TWILIO_AUTH_TOKEN   = os.getenv("TWILIO_AUTH_TOKEN", "")
+TWILIO_FROM_NUMBER  = os.getenv("TWILIO_FROM_NUMBER", "")
