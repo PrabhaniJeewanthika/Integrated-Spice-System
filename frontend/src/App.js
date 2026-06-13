@@ -11,15 +11,16 @@ import NotFound from "./pages/NotFound";
 import RawMaterialsPage from "./features/rawMaterials/RawMaterialsPage";
 import ProductsPage from "./features/products/ProductsPage";
 import ProductionPage from "./features/production/ProductionPage";
+import SuppliersPage from "./features/suppliers/SuppliersPage";
+import OrdersPage from "./features/orders/OrdersPage";
+import PredictionsPage from "./features/predictions/PredictionsPage";
 
 export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        {/* Public */}
         <Route path="/signin" element={<SignIn />} />
 
-        {/* Protected app area */}
         <Route
           element={
             <ProtectedRoute>
@@ -31,25 +32,15 @@ export default function App() {
           <Route path="/raw-materials" element={<RawMaterialsPage />} />
           <Route path="/production" element={<ProductionPage />} />
           <Route path="/products" element={<ProductsPage />} />
-          <Route
-            path="/suppliers"
-            element={<Placeholder title="Suppliers" sprint="Sprint 4" />}
-          />
-          <Route
-            path="/predictions"
-            element={<Placeholder title="Predictions" sprint="Sprint 4" />}
-          />
-          <Route
-            path="/orders"
-            element={<Placeholder title="Orders" sprint="Sprint 4" />}
-          />
+          <Route path="/suppliers" element={<SuppliersPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/predictions" element={<PredictionsPage />} />
           <Route
             path="/reports"
-            element={<Placeholder title="Reports" sprint="Sprint 5" />}
+            element={<Placeholder title="Reports &amp; Analytics" sprint="Sprint 5" />}
           />
         </Route>
 
-        {/* Default + fallback */}
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
