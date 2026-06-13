@@ -163,3 +163,17 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ---------------------------------------------------------------------------
+# Media files (uploaded product images, etc.)
+# ---------------------------------------------------------------------------
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5 MB per upload
+
+# ---------------------------------------------------------------------------
+# AI Demand Forecasting — Google Gemini 1.5 Flash (free tier)
+# Get API key: https://aistudio.google.com  (no credit card required)
+# Leave blank to run in EWMA-only mode.
+# ---------------------------------------------------------------------------
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
