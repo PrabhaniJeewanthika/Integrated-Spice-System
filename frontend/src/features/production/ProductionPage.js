@@ -21,6 +21,18 @@ import { productionApi } from "../../api/production";
 import { productsApi } from "../../api/products";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 
+// Extract a readable message from any DRF error shape
+function drfError(err, fallback = "Something went wrong.") {
+  const d = err?.response?.data;
+  if (!d) return fallback;
+  if (typeof d === "string") return d;
+  if (d.detail) return Array.isArray(d.detail) ? d.detail[0] : d.detail;
+  if (Array.isArray(d)) return d[0];
+  if (d.non_field_errors) return d.non_field_errors[0];
+  const first = Object.values(d)[0];
+  return Array.isArray(first) ? first[0] : first || fallback;
+}
+
 // ── Stage config ──────────────────────────────────────────────────────────────
 const STAGES = [
   { key: "MIXING",        label: "Mixing",        short: "Mix",  icon: FiActivity,     color: "#3F51B5", light: "#E8EAF6" },
@@ -394,8 +406,7 @@ export default function ProductionPage() {
       setForm(EMPTY_FORM);
       load();
     } catch (err) {
-      const msg = err?.response?.data?.planned_qty?.[0] || "Failed to create batch";
-      toast({ title: msg, status: "error", duration: 3000 });
+      toast({ title: drfError(err, "Failed to create batch"), status: "error", duration: 4000, isClosable: true });
     } finally {
       setSaving(false);
     }
@@ -415,8 +426,7 @@ export default function ProductionPage() {
       toast({ title: `Advanced to ${next?.label || batch.next_stage}`, status: "success", duration: 2000 });
       load();
     } catch (err) {
-      const msg = err?.response?.data?.detail || "Failed to advance stage";
-      toast({ title: msg, status: "error", duration: 4000 });
+      toast({ title: drfError(err, "Failed to advance stage"), status: "error", duration: 5000, isClosable: true });
     } finally {
       setSaving(false);
     }
@@ -436,8 +446,13 @@ export default function ProductionPage() {
       completeModal.onClose();
       load();
     } catch (err) {
-      const msg = err?.response?.data?.detail || "Completion failed";
-      toast({ title: msg, status: "error", duration: 5000 });
+      toast({
+        title: "Completion failed",
+        description: drfError(err, "Could not complete batch. Check raw material stock."),
+        status: "error",
+        duration: 8000,
+        isClosable: true,
+      });
     } finally {
       setSaving(false);
     }

@@ -36,10 +36,11 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
 
         with transaction.atomic():
             if next_stage == ProductionBatch.Stage.COMPLETED:
-                actual_qty = request.data.get("actual_qty", batch.planned_qty)
+                from decimal import Decimal, InvalidOperation
+                raw = request.data.get("actual_qty", batch.planned_qty)
                 try:
-                    actual_qty = float(actual_qty)
-                except (TypeError, ValueError):
+                    actual_qty = Decimal(str(raw))
+                except (InvalidOperation, TypeError, ValueError):
                     return Response(
                         {"detail": "actual_qty must be a number."},
                         status=status.HTTP_400_BAD_REQUEST,
@@ -50,9 +51,9 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
                 batch.actual_qty = actual_qty
                 batch.completed_at = timezone.now()
 
-                # Add finished goods to product stock
+                # Add finished goods to product stock (both Decimal — safe)
                 batch.product.current_stock += actual_qty
-                batch.product.save()
+                batch.product.save(update_fields=["current_stock"])
 
             batch.stage = next_stage
             batch.save()
@@ -69,9 +70,11 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
 
             if material.current_stock < needed:
                 raise ValidationError(
-                    f"Insufficient stock of '{material.name}'. "
-                    f"Need {needed} {material.unit}, "
-                    f"have {material.current_stock} {material.unit}."
+                    {"detail": (
+                        f"Insufficient stock of '{material.name}'. "
+                        f"Need {float(needed):.3g} {material.unit}, "
+                        f"have {float(material.current_stock):.3g} {material.unit}."
+                    )}
                 )
 
             material.current_stock -= needed
