@@ -11,6 +11,12 @@ import os
 
 from dotenv import load_dotenv
 
+try:
+    import dj_database_url  # pyright: ignore[reportMissingImports]
+    _HAS_DJ_DB_URL = True
+except ImportError:
+    _HAS_DJ_DB_URL = False
+
 # ---------------------------------------------------------------------------
 # Paths & environment
 # ---------------------------------------------------------------------------
@@ -63,6 +69,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -97,7 +104,11 @@ ASGI_APPLICATION = "config.asgi.application"
 # Uses PostgreSQL when DB settings are provided; otherwise falls back to
 # SQLite so the project still runs locally without Postgres installed.
 # ---------------------------------------------------------------------------
-if os.getenv("DB_NAME"):
+# Railway / any PaaS supplies DATABASE_URL; individual DB_* vars used locally.
+_DATABASE_URL = os.getenv("DATABASE_URL")
+if _DATABASE_URL and _HAS_DJ_DB_URL:
+    DATABASES = {"default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600)}
+elif os.getenv("DB_NAME"):
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -138,6 +149,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_THROTTLE_RATES": {
+        "auth_burst": "5/minute",
+    },
 }
 
 SIMPLE_JWT = {
@@ -146,10 +160,18 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
+# Password reset token valid for 1 hour
+PASSWORD_RESET_TIMEOUT = 3600
+
 # ---------------------------------------------------------------------------
-# CORS (allow the React dev server to call the API)
+# CORS
+# In DEBUG (dev) we allow all origins so phones/tablets on the LAN work.
+# In production restrict to explicit origins via CORS_ALLOWED_ORIGINS env var.
 # ---------------------------------------------------------------------------
-CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+else:
+    CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
 
 # ---------------------------------------------------------------------------
 # Internationalization
@@ -164,6 +186,7 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
