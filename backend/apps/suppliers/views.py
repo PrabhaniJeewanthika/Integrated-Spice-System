@@ -101,8 +101,9 @@ class SupplierViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], url_path="send-sms")
     def send_sms_action(self, request, pk=None):
         supplier = self.get_object()
-        material_id = request.data.get("material_id")
-        required_qty = request.data.get("required_qty", "")
+        material_id   = request.data.get("material_id")
+        required_qty  = request.data.get("required_qty", "")
+        phone_override = (request.data.get("phone_override") or "").strip() or None
 
         if not material_id:
             return Response(
@@ -113,7 +114,7 @@ class SupplierViewSet(viewsets.ModelViewSet):
         except RawMaterial.DoesNotExist:
             return Response({"detail": "Material not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        log = send_sms(supplier, material, required_qty)
+        log = send_sms(supplier, material, required_qty, phone_override=phone_override)
         return Response(SMSLogSerializer(log).data, status=status.HTTP_201_CREATED)
 
     # ── SMS history ───────────────────────────────────────────────────────────
