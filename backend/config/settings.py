@@ -52,6 +52,9 @@ INSTALLED_APPS = [
     "apps.raw_materials",
     "apps.products",
     "apps.production",
+    "apps.suppliers",
+    "apps.orders",
+    "apps.predictions",
 ]
 
 MIDDLEWARE = [
