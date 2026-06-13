@@ -37,7 +37,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
             return Response({"detail": "Product not found."}, status=status.HTTP_404_NOT_FOUND)
 
         year, month = data["year"], data["month"]
-        predicted_qty, confidence, history = predict_demand(product, year, month)
+        predicted_qty, confidence, history, model_label = predict_demand(product, year, month)
 
         with transaction.atomic():
             pred, _ = DemandPrediction.objects.update_or_create(
@@ -48,7 +48,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
                     "predicted_qty": predicted_qty,
                     "confidence": confidence,
                     "history_used": history,
-                    "model_used": "EWMA+Seasonal",
+                    "model_used": model_label,
                 },
             )
             # Recompute supply needs
@@ -74,6 +74,23 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
             .get(pk=pred.pk)
         )
         return Response(DemandPredictionSerializer(pred).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["get"], url_path="model-status")
+    def model_status(self, request):
+        """Return active ML model info: name, MAPE, training date."""
+        import sys, os
+        backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(
+            os.path.abspath(__file__))))
+        if backend_dir not in sys.path:
+            sys.path.insert(0, backend_dir)
+        try:
+            from ml.predictor import model_info
+            info = model_info()
+            if info:
+                return Response({"status": "trained", **info})
+        except Exception:
+            pass
+        return Response({"status": "not_trained", "best_model": "EWMA+Seasonal (fallback)"})
 
     @action(detail=True, methods=["patch"], url_path="actual")
     def record_actual(self, request, pk=None):

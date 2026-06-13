@@ -17,3 +17,19 @@ python-dotenv==1.0.1
 # ===== Background tasks (Sprint 4+) =====
 celery==5.4.0
 redis==5.0.4
+
+# ===== ML Model Training (Sprint 5) =====
+scikit-learn>=1.4.2
+xgboost>=2.0.3
+lightgbm>=4.3.0
+prophet>=1.1.5
+statsmodels>=0.14.2
+pandas>=2.2.2
+numpy>=1.26.4
+joblib>=1.4.2
+
+# ===== AI Demand Forecasting (Sprint 5) =====
+# Google Gemini 1.5 Flash — free tier (15 RPM, 1M tokens/day)
+# Get key: https://aistudio.google.com
+# Set GEMINI_API_KEY in backend/.env to enable AI-enhanced predictions.
+google-generativeai==0.7.2
