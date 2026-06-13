@@ -22,14 +22,21 @@ class ProductSerializer(serializers.ModelSerializer):
         url = obj.image.url
         return request.build_absolute_uri(url) if request else url
 
+    profit_margin = serializers.SerializerMethodField()
+
+    def get_profit_margin(self, obj):
+        return obj.profit_margin
+
     class Meta:
         model = Product
         fields = [
-            "id", "name", "barcode", "description", "unit",
-            "current_stock", "image", "image_url", "recipe",
+            "id", "name", "barcode", "category", "description", "unit",
+            "selling_price", "cost_price", "profit_margin",
+            "current_stock", "min_stock_level",
+            "image", "image_url", "recipe",
             "created_at", "updated_at",
         ]
-        read_only_fields = ["id", "current_stock", "recipe", "image_url", "created_at", "updated_at"]
+        read_only_fields = ["id", "current_stock", "recipe", "image_url", "profit_margin", "created_at", "updated_at"]
         extra_kwargs = {
             "image": {"write_only": True, "required": False},
         }

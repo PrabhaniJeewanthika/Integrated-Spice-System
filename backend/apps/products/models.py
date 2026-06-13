@@ -12,14 +12,37 @@ class Product(models.Model):
         ("units", "Units"),
     ]
 
-    name = models.CharField(max_length=200, unique=True)
-    barcode = models.CharField(max_length=100, blank=True, null=True, unique=True)
-    description = models.TextField(blank=True)
-    unit = models.CharField(max_length=20, choices=UNIT_CHOICES, default="packets")
-    current_stock = models.DecimalField(max_digits=12, decimal_places=3, default=0)
-    image = models.ImageField(upload_to="products/", blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    CATEGORY_CHOICES = [
+        ("curry_powder", "Curry Powders"),
+        ("whole_spice",  "Whole Spices"),
+        ("chilli",       "Chilli Products"),
+        ("herb",         "Herbs"),
+        ("seed",         "Seeds"),
+        ("blend",        "Spice Blends"),
+        ("other",        "Other"),
+    ]
+
+    name             = models.CharField(max_length=200, unique=True)
+    barcode          = models.CharField(max_length=100, blank=True, null=True, unique=True)
+    category         = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default="other")
+    description      = models.TextField(blank=True)
+    unit             = models.CharField(max_length=20, choices=UNIT_CHOICES, default="packets")
+    selling_price    = models.DecimalField(max_digits=10, decimal_places=2, default=0,
+                           help_text="Customer selling price per unit (LKR)")
+    cost_price       = models.DecimalField(max_digits=10, decimal_places=2, default=0,
+                           help_text="Estimated production cost per unit (LKR)")
+    current_stock    = models.DecimalField(max_digits=12, decimal_places=3, default=0)
+    min_stock_level  = models.DecimalField(max_digits=12, decimal_places=3, default=0,
+                           help_text="Alert threshold for finished-goods stock")
+    image            = models.ImageField(upload_to="products/", blank=True, null=True)
+    created_at       = models.DateTimeField(auto_now_add=True)
+    updated_at       = models.DateTimeField(auto_now=True)
+
+    @property
+    def profit_margin(self):
+        if self.selling_price and self.cost_price and self.selling_price > 0:
+            return round(float((self.selling_price - self.cost_price) / self.selling_price * 100), 1)
+        return None
 
     class Meta:
         ordering = ["name"]

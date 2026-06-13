@@ -6,11 +6,14 @@ class OrderSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True)
 
     class Meta:
-        model = Order
+        model  = Order
         fields = [
-            "id", "customer_name", "customer_phone",
+            "id",
+            "customer_name", "customer_phone", "customer_email",
             "product", "product_name", "quantity",
-            "status", "order_date", "notes",
-            "created_at", "updated_at",
+            "unit_price", "total_amount",
+            "status", "payment_status",
+            "order_date", "delivery_date",
+            "notes", "created_at", "updated_at",
         ]
-        read_only_fields = ["id", "product_name", "created_at", "updated_at"]
+        read_only_fields = ["id", "product_name", "total_amount", "created_at", "updated_at"]

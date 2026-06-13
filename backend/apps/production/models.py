@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
 from apps.products.models import Product
 
 
@@ -44,3 +45,45 @@ class ProductionBatch(models.Model):
             return self.ACTIVE_STAGES[idx + 1] if idx + 1 < len(self.ACTIVE_STAGES) else None
         except ValueError:
             return None
+
+
+class QualityCheck(models.Model):
+    """Quality inspection record for a production batch at the QUALITY_CHECK stage."""
+
+    class Result(models.TextChoices):
+        PENDING  = "PENDING",  "Pending Review"
+        PASS     = "PASS",     "Passed"
+        FAIL     = "FAIL",     "Failed — Rework Needed"
+        REJECTED = "REJECTED", "Rejected — Dispose"
+
+    class Grade(models.TextChoices):
+        A = "A", "A — Excellent"
+        B = "B", "B — Good"
+        C = "C", "C — Acceptable"
+        D = "D", "D — Below Standard"
+
+    batch       = models.OneToOneField(ProductionBatch, on_delete=models.CASCADE, related_name="quality_check")
+    inspector   = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                      null=True, related_name="quality_checks")
+    result      = models.CharField(max_length=10, choices=Result.choices, default=Result.PENDING)
+
+    # Grading
+    color_grade  = models.CharField(max_length=2, choices=Grade.choices, blank=True)
+    aroma_grade  = models.CharField(max_length=2, choices=Grade.choices, blank=True)
+    texture_grade = models.CharField(max_length=2, choices=Grade.choices, blank=True)
+
+    # Measurements
+    moisture_pct   = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True,
+                         validators=[MinValueValidator(0), MaxValueValidator(100)],
+                         help_text="Moisture content %")
+    foreign_matter = models.BooleanField(default=False, help_text="Foreign matter detected?")
+
+    notes       = models.TextField(blank=True)
+    checked_at  = models.DateTimeField(auto_now_add=True)
+    updated_at  = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-checked_at"]
+
+    def __str__(self):
+        return f"QC Batch #{self.batch_id} — {self.result}"
