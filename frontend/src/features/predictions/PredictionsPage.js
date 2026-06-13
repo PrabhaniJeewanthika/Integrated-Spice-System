@@ -129,14 +129,14 @@ export default function PredictionsPage() {
   const [loadingHist, setLoadingHist] = useState(true);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState(null);
+  const [mlStatus, setMlStatus] = useState(null);  // ML model info
 
   const [selProduct, setSelProduct] = useState("");
   const [selYear, setSelYear] = useState(String(nextYear));
   const [selMonth, setSelMonth] = useState(String(nextMonth));
 
-  // SMS preview modal
   const smsModal = useDisclosure();
-  const [smsTarget, setSmsTarget] = useState(null); // { supplier, item }
+  const [smsTarget, setSmsTarget] = useState(null);
   const [smsMessage, setSmsMessage] = useState("");
   const [sendingEmail, setSendingSms] = useState(false);
 
@@ -150,8 +150,12 @@ export default function PredictionsPage() {
   }, []);
 
   useEffect(() => {
-    productsApi.list().then(r => { setProducts(r.data); if (r.data.length) setSelProduct(String(r.data[0].id)); });
+    productsApi.list().then(r => {
+      setProducts(r.data);
+      if (r.data.length) setSelProduct(String(r.data[0].id));
+    });
     loadHistory();
+    predictionsApi.modelStatus().then(r => setMlStatus(r.data)).catch(() => {});
   }, [loadHistory]);
 
   async function runPrediction() {
@@ -200,10 +204,63 @@ export default function PredictionsPage() {
 
   return (
     <VStack align="stretch" spacing={6}>
-      <Box>
-        <Heading size="lg">Demand &amp; Supply Prediction</Heading>
-        <Text color="gray.500">EWMA + seasonal model → auto-rank suppliers → send SMS</Text>
-      </Box>
+      <Flex justify="space-between" align="flex-start" wrap="wrap" gap={3}>
+        <Box>
+          <Heading size="lg" color="#1E293B">Demand &amp; Supply Prediction</Heading>
+          <Text color="#64748B">
+            EWMA + Seasonal model · Gemini AI enhanced · Auto-rank suppliers · SMS notification
+          </Text>
+        </Box>
+        <HStack spacing={2}>
+          <Badge colorScheme="purple" variant="subtle" px={3} py={1} borderRadius="md" fontSize="xs">
+            AI-Enhanced
+          </Badge>
+          <Badge colorScheme="green" variant="subtle" px={3} py={1} borderRadius="md" fontSize="xs">
+            Gemini 1.5 Flash
+          </Badge>
+        </HStack>
+      </Flex>
+
+      {/* ML Model Status Banner */}
+      {mlStatus && (
+        <Box
+          bg={mlStatus.status === "trained" ? "#002B6B" : "gray.700"}
+          borderRadius="xl"
+          p={4}
+          color="white"
+        >
+          <Flex align="center" justify="space-between" wrap="wrap" gap={3}>
+            <HStack spacing={4}>
+              <Box>
+                <Text fontSize="xs" color="whiteAlpha.700" textTransform="uppercase" letterSpacing="wide">
+                  Active Prediction Model
+                </Text>
+                <Text fontWeight="bold" fontSize="md">{mlStatus.best_model}</Text>
+              </Box>
+              {mlStatus.status === "trained" && (
+                <>
+                  <Box borderLeftWidth="1px" borderColor="whiteAlpha.300" pl={4}>
+                    <Text fontSize="xs" color="whiteAlpha.700">MAPE (error)</Text>
+                    <Text fontWeight="bold" color={mlStatus.mape < 20 ? "#4CAF1A" : mlStatus.mape < 35 ? "#F39C12" : "#E74C3C"}>
+                      {mlStatus.mape}%
+                    </Text>
+                  </Box>
+                  <Box borderLeftWidth="1px" borderColor="whiteAlpha.300" pl={4}>
+                    <Text fontSize="xs" color="whiteAlpha.700">Trained on</Text>
+                    <Text fontWeight="bold">{mlStatus.n_products} products × {mlStatus.n_months} months</Text>
+                  </Box>
+                </>
+              )}
+            </HStack>
+            <HStack spacing={2}>
+              <Badge colorScheme={mlStatus.status === "trained" ? "green" : "gray"} variant="solid">
+                {mlStatus.status === "trained" ? "ML Active" : "Fallback Mode"}
+              </Badge>
+              <Badge colorScheme="purple" variant="solid">70% ML + 30% EWMA</Badge>
+            </HStack>
+          </Flex>
+        </Box>
+      )}
 
       {/* Run Prediction Panel */}
       <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="xl" boxShadow="sm" p={6}>
@@ -247,7 +304,12 @@ export default function PredictionsPage() {
               <Heading size="sm">
                 Demand Forecast — {result.product_name} for {MONTHS[result.month - 1]} {result.year}
               </Heading>
-              <Badge colorScheme="spice" px={3} py={1} fontSize="sm">{result.model_used}</Badge>
+              <Badge
+                colorScheme={result.model_used?.includes("AI") ? "purple" : "green"}
+                px={3} py={1} fontSize="sm"
+              >
+                {result.model_used}
+              </Badge>
             </HStack>
             <SimpleGrid columns={{ base: 1, sm: 3 }} spacing={5}>
               <Stat>
