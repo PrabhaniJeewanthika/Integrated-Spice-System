@@ -1,38 +1,23 @@
 import { useEffect, useState } from "react";
 import {
-  Box,
-  Heading,
-  Text,
-  SimpleGrid,
-  Stat,
-  StatLabel,
-  StatNumber,
-  StatHelpText,
-  Flex,
-  Icon,
-  Button,
-  VStack,
-  Badge,
-  Spinner,
+  Box, Heading, Text, SimpleGrid, Stat, StatLabel, StatNumber,
+  StatHelpText, Flex, Icon, Button, VStack, Badge, Spinner,
 } from "@chakra-ui/react";
-import {
-  FiPackage,
-  FiTruck,
-  FiTrendingUp,
-  FiSend,
-} from "react-icons/fi";
+import { FiPackage, FiTruck, FiTrendingUp, FiFileText } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { rawMaterialsApi } from "../api/rawMaterials";
 import { productsApi } from "../api/products";
 import { productionApi } from "../api/production";
+import { suppliersApi } from "../api/suppliers";
+import { ordersApi } from "../api/orders";
 
 const QUICK_LINKS = [
-  { label: "Add Raw Material", icon: GiHerbsBundle, path: "/raw-materials", note: "Sprint 3" },
-  { label: "Start Production Batch", icon: GiFactory, path: "/production", note: "Sprint 3" },
-  { label: "Run Demand Prediction", icon: FiTrendingUp, path: "/predictions", note: "Sprint 4" },
-  { label: "Notify Supplier (SMS)", icon: FiSend, path: "/suppliers", note: "Sprint 4" },
+  { label: "Run Demand Prediction", icon: FiTrendingUp, path: "/predictions", note: "Sprint 4 ✓" },
+  { label: "Add Supplier", icon: FiTruck, path: "/suppliers", note: "Sprint 4 ✓" },
+  { label: "New Order", icon: FiFileText, path: "/orders", note: "Sprint 4 ✓" },
+  { label: "Start Production Batch", icon: GiFactory, path: "/production", note: "Sprint 3 ✓" },
 ];
 
 export default function Dashboard() {
@@ -40,35 +25,40 @@ export default function Dashboard() {
   const navigate = useNavigate();
 
   const [stats, setStats] = useState({
-    materials: "—",
-    activeBatches: "—",
-    products: "—",
-    lowStock: null,
+    materials: "—", activeBatches: "—", products: "—",
+    suppliers: "—", pendingOrders: "—", lowStock: null,
   });
-  const [loadingStats, setLoadingStats] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchStats() {
       try {
-        const [mRes, pRes, bRes] = await Promise.all([
+        const [mRes, pRes, bRes, sRes, oRes] = await Promise.all([
           rawMaterialsApi.list(),
           productsApi.list(),
           productionApi.list(),
+          suppliersApi.list(),
+          ordersApi.list(),
         ]);
-        const active = bRes.data.filter(
+        const lowStock = mRes.data.filter((m) => m.is_low_stock).length;
+        const activeBatches = bRes.data.filter(
           (b) => b.stage !== "COMPLETED" && b.stage !== "CANCELLED"
         ).length;
-        const lowStock = mRes.data.filter((m) => m.is_low_stock).length;
+        const pendingOrders = oRes.data.filter(
+          (o) => o.status === "PENDING" || o.status === "CONFIRMED"
+        ).length;
         setStats({
           materials: mRes.data.length,
-          activeBatches: active,
+          activeBatches,
           products: pRes.data.length,
+          suppliers: sRes.data.filter((s) => s.is_active).length,
+          pendingOrders,
           lowStock,
         });
       } catch {
-        // Leave stats as "—" if fetching fails
+        // leave as "—" on error
       } finally {
-        setLoadingStats(false);
+        setLoading(false);
       }
     }
     fetchStats();
@@ -77,7 +67,7 @@ export default function Dashboard() {
   const STATS = [
     {
       label: "Raw Materials",
-      value: loadingStats ? <Spinner size="sm" /> : stats.materials,
+      value: loading ? <Spinner size="sm" /> : stats.materials,
       hint: stats.lowStock > 0 ? `${stats.lowStock} below reorder level` : "All stocked",
       icon: GiHerbsBundle,
       alert: stats.lowStock > 0,
@@ -85,39 +75,50 @@ export default function Dashboard() {
     },
     {
       label: "Active Production",
-      value: loadingStats ? <Spinner size="sm" /> : stats.activeBatches,
+      value: loading ? <Spinner size="sm" /> : stats.activeBatches,
       hint: "Batches in progress",
       icon: GiFactory,
       path: "/production",
     },
     {
       label: "Finished Products",
-      value: loadingStats ? <Spinner size="sm" /> : stats.products,
+      value: loading ? <Spinner size="sm" /> : stats.products,
       hint: "Product lines",
       icon: FiPackage,
       path: "/products",
     },
     {
       label: "Suppliers",
-      value: "—",
-      hint: "Coming in Sprint 4",
+      value: loading ? <Spinner size="sm" /> : stats.suppliers,
+      hint: "Active suppliers",
       icon: FiTruck,
       path: "/suppliers",
+    },
+    {
+      label: "Open Orders",
+      value: loading ? <Spinner size="sm" /> : stats.pendingOrders,
+      hint: "Pending / Confirmed",
+      icon: FiFileText,
+      path: "/orders",
+    },
+    {
+      label: "Demand Prediction",
+      value: "AI",
+      hint: "EWMA + Seasonal model",
+      icon: FiTrendingUp,
+      path: "/predictions",
     },
   ];
 
   return (
     <VStack align="stretch" spacing={8}>
-      {/* Header */}
       <Box>
         <Heading size="lg">Welcome, {user.name} 👋</Heading>
-        <Text color="gray.500">
-          Here is an overview of Spice Paradise operations.
-        </Text>
+        <Text color="gray.500">Spice Paradise — Integrated Operations Overview</Text>
       </Box>
 
       {/* Stat cards */}
-      <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={5}>
+      <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} spacing={5}>
         {STATS.map((stat) => (
           <Flex
             key={stat.label}
@@ -129,9 +130,9 @@ export default function Dashboard() {
             p={5}
             align="center"
             gap={4}
-            cursor={stat.path ? "pointer" : "default"}
-            _hover={stat.path ? { boxShadow: "md", borderColor: "spice.300" } : {}}
-            onClick={() => stat.path && navigate(stat.path)}
+            cursor="pointer"
+            _hover={{ boxShadow: "md", borderColor: "spice.300" }}
+            onClick={() => navigate(stat.path)}
           >
             <Flex
               boxSize={12}
@@ -157,9 +158,7 @@ export default function Dashboard() {
 
       {/* Quick actions */}
       <Box>
-        <Heading size="md" mb={4}>
-          Quick Actions
-        </Heading>
+        <Heading size="md" mb={4}>Quick Actions</Heading>
         <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} spacing={5}>
           {QUICK_LINKS.map((link) => (
             <Button
@@ -175,31 +174,21 @@ export default function Dashboard() {
             >
               <Icon as={link.icon} boxSize={6} />
               <Text>{link.label}</Text>
-              <Badge colorScheme="orange" variant="subtle">
-                {link.note}
-              </Badge>
+              <Badge colorScheme="green" variant="subtle">{link.note}</Badge>
             </Button>
           ))}
         </SimpleGrid>
       </Box>
 
       {/* Sprint status */}
-      <Box
-        bg="white"
-        borderWidth="1px"
-        borderColor="gray.200"
-        borderRadius="xl"
-        boxShadow="sm"
-        p={6}
-      >
-        <Heading size="sm" mb={2}>
-          Sprint 3 — Inventory &amp; Production Modules
-        </Heading>
+      <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="xl" boxShadow="sm" p={6}>
+        <Heading size="sm" mb={2}>Sprint 4 — Suppliers, Orders &amp; AI Predictions ✅</Heading>
         <Text color="gray.500">
-          Raw materials, finished products, recipe (BOM) management, and
-          production batch tracking with auto stock deduction are now live.
-          Supplier ranking, SMS notifications, and demand prediction arrive in
-          Sprint 4.
+          Supplier profiles with reliability scores and per-material pricing, a weighted
+          4-factor supplier ranking algorithm, 12-month order history, EWMA+seasonal demand
+          forecasting, automatic supply-need calculation from BOM, and SMS notification to the
+          top-ranked supplier — all live. Barcode scanning, reports and dashboards arrive in
+          Sprint 5.
         </Text>
       </Box>
     </VStack>
