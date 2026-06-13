@@ -1,52 +1,309 @@
 import { useEffect, useState, useCallback } from "react";
 import {
-  Box, Heading, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
-  IconButton, HStack, VStack, Text, Modal, ModalOverlay, ModalContent,
-  ModalHeader, ModalBody, ModalFooter, ModalCloseButton, FormControl,
-  FormLabel, Select, Textarea, NumberInput, NumberInputField,
-  useDisclosure, useToast, Spinner, Flex, Badge, Alert, AlertIcon,
-  AlertDescription,
+  Box, Flex, HStack, VStack, Text, Heading, Button,
+  Icon, IconButton, Badge, Spinner,
+  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
+  ModalFooter, ModalCloseButton,
+  FormControl, FormLabel, Select, Textarea,
+  NumberInput, NumberInputField,
+  Table, Thead, Tbody, Tr, Th, Td, TableContainer,
+  SimpleGrid, Tooltip, useDisclosure, useToast,
+  Alert, AlertIcon, AlertDescription,
+  Divider,
 } from "@chakra-ui/react";
-import { FiPlus, FiChevronsRight, FiX, FiCheck } from "react-icons/fi";
+import {
+  FiPlus, FiCheck, FiX, FiClock, FiPackage,
+  FiActivity, FiShield, FiCheckCircle, FiXCircle,
+  FiChevronRight, FiAlertTriangle, FiList,
+} from "react-icons/fi";
+import { GiFactory } from "react-icons/gi";
 import { productionApi } from "../../api/production";
 import { productsApi } from "../../api/products";
 
-const STAGE_COLORS = {
-  MIXING: "blue",
-  PACKAGING: "purple",
-  QUALITY_CHECK: "orange",
-  COMPLETED: "green",
-  CANCELLED: "red",
-};
+// ── Stage config ─────────────────────────────────────────────────────────────
+const STAGES = [
+  {
+    key: "MIXING",
+    label: "Mixing",
+    short: "Mix",
+    icon: FiActivity,
+    color: "#3F51B5",
+    light: "#E8EAF6",
+    desc: "Blending spice ingredients",
+  },
+  {
+    key: "PACKAGING",
+    label: "Packaging",
+    short: "Pack",
+    icon: FiPackage,
+    color: "#7B1FA2",
+    light: "#F3E5F5",
+    desc: "Filling and sealing packets",
+  },
+  {
+    key: "QUALITY_CHECK",
+    label: "Quality Check",
+    short: "QC",
+    icon: FiShield,
+    color: "#E65100",
+    light: "#FBE9E7",
+    desc: "Inspection & approval",
+  },
+  {
+    key: "COMPLETED",
+    label: "Completed",
+    short: "Done",
+    icon: FiCheckCircle,
+    color: "#2E7D32",
+    light: "#E8F5E9",
+    desc: "Ready for dispatch",
+  },
+];
 
-const STAGE_LABELS = {
-  MIXING: "Mixing",
-  PACKAGING: "Packaging",
-  QUALITY_CHECK: "Quality Check",
-  COMPLETED: "Completed",
-  CANCELLED: "Cancelled",
-};
+const STAGE_MAP = Object.fromEntries(STAGES.map((s) => [s.key, s]));
 
-function StageBadge({ stage }) {
+// ── Stage pipeline component ──────────────────────────────────────────────────
+function StagePipeline({ stage }) {
+  const activeIdx = STAGES.findIndex((s) => s.key === stage);
   return (
-    <Badge colorScheme={STAGE_COLORS[stage] || "gray"}>
-      {STAGE_LABELS[stage] || stage}
+    <Flex align="flex-start" w="full">
+      {STAGES.map((s, idx) => {
+        const isDone   = idx < activeIdx;
+        const isActive = idx === activeIdx;
+        const dotColor = isDone ? "#4CAF1A" : isActive ? s.color : "#E2E8F0";
+        const textColor = isDone ? "green.600" : isActive ? s.color : "gray.300";
+        const lineColor = idx < activeIdx ? "#4CAF1A" : "#E2E8F0";
+
+        return (
+          <Flex key={s.key} align="flex-start" flex={idx < STAGES.length - 1 ? "1" : "0"}>
+            <Flex direction="column" align="center" minW="52px">
+              {/* Circle */}
+              <Box
+                w="36px" h="36px"
+                borderRadius="full"
+                bg={dotColor}
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                border="2px solid"
+                borderColor={dotColor}
+                boxShadow={isActive ? `0 0 0 5px ${s.color}22` : "none"}
+                transition="all .3s"
+                flexShrink={0}
+              >
+                <Icon
+                  as={isDone ? FiCheck : s.icon}
+                  color={isDone || isActive ? "white" : "gray.300"}
+                  fontSize="15px"
+                />
+              </Box>
+              {/* Label */}
+              <Text
+                fontSize="10px"
+                fontWeight={isActive ? "700" : "500"}
+                color={textColor}
+                mt="5px"
+                textAlign="center"
+                lineHeight="1.2"
+                whiteSpace="nowrap"
+              >
+                {s.short}
+              </Text>
+              {isActive && (
+                <Text fontSize="9px" color={s.color} fontWeight="600" mt="2px">
+                  Active
+                </Text>
+              )}
+            </Flex>
+
+            {/* Connector line */}
+            {idx < STAGES.length - 1 && (
+              <Box flex="1" h="2px" bg={lineColor} mt="17px" mx="2px" transition="background .3s" />
+            )}
+          </Flex>
+        );
+      })}
+    </Flex>
+  );
+}
+
+// ── Status badge ──────────────────────────────────────────────────────────────
+function StageBadge({ stage }) {
+  if (stage === "CANCELLED") {
+    return <Badge colorScheme="red" borderRadius="full" px={2}>Cancelled</Badge>;
+  }
+  const s = STAGE_MAP[stage];
+  if (!s) return <Badge>{stage}</Badge>;
+  return (
+    <Badge
+      px={2}
+      borderRadius="full"
+      fontSize="11px"
+      bg={s.light}
+      color={s.color}
+      fontWeight="700"
+    >
+      {s.label}
     </Badge>
   );
 }
 
+// ── KPI stat card ─────────────────────────────────────────────────────────────
+function KpiCard({ label, value, icon, color, sub }) {
+  return (
+    <Box bg="white" borderRadius="14px" p={4} border="1px solid" borderColor="gray.100"
+      boxShadow="0 1px 6px rgba(0,0,0,.05)">
+      <HStack spacing={3} align="flex-start">
+        <Flex w="40px" h="40px" borderRadius="12px" bg={`${color}18`}
+          align="center" justify="center" flexShrink={0}>
+          <Icon as={icon} color={color} fontSize="18px" />
+        </Flex>
+        <Box>
+          <Text fontSize="22px" fontWeight="800" lineHeight="1" color="#1E293B">{value}</Text>
+          <Text fontSize="12px" fontWeight="600" color="gray.500" mt="3px">{label}</Text>
+          {sub && <Text fontSize="11px" color="gray.400" mt="1px">{sub}</Text>}
+        </Box>
+      </HStack>
+    </Box>
+  );
+}
+
+// ── Active batch card ─────────────────────────────────────────────────────────
+function BatchCard({ batch, onAdvance, onCancel, saving }) {
+  const s = STAGE_MAP[batch.stage] || {};
+  const started = new Date(batch.started_at);
+  const hoursAgo = Math.round((Date.now() - started) / 36e5);
+  const timeLabel = hoursAgo < 1 ? "Just started"
+    : hoursAgo < 24 ? `${hoursAgo}h ago`
+    : `${Math.floor(hoursAgo / 24)}d ago`;
+
+  const nextMeta = batch.next_stage ? STAGE_MAP[batch.next_stage] : null;
+
+  return (
+    <Box
+      bg="white"
+      borderRadius="16px"
+      border="1px solid"
+      borderColor="gray.100"
+      overflow="hidden"
+      boxShadow="0 2px 12px rgba(0,0,0,.06)"
+      transition="box-shadow .2s"
+      _hover={{ boxShadow: "0 4px 20px rgba(0,0,0,.1)" }}
+    >
+      {/* Card header */}
+      <Flex
+        px={5} py={3}
+        align="center"
+        justify="space-between"
+        bg={s.light || "gray.50"}
+        borderBottom="1px solid"
+        borderColor="gray.100"
+      >
+        <HStack spacing={3}>
+          <Flex
+            w="32px" h="32px"
+            borderRadius="9px"
+            bg={s.color || "#999"}
+            align="center"
+            justify="center"
+          >
+            <Icon as={s.icon || FiActivity} color="white" fontSize="15px" />
+          </Flex>
+          <Box>
+            <Text fontSize="13px" fontWeight="800" color="#1E293B" lineHeight="1.2">
+              {batch.product_name}
+            </Text>
+            <Text fontSize="11px" color="gray.400">Batch #{batch.id}</Text>
+          </Box>
+        </HStack>
+        <HStack spacing={2}>
+          <Badge bg={s.color} color="white" borderRadius="full" px={2} fontSize="10px">
+            {s.label || batch.stage}
+          </Badge>
+          <Tooltip label="Cancel batch" placement="top">
+            <IconButton
+              icon={<FiX />}
+              size="xs"
+              variant="ghost"
+              colorScheme="red"
+              borderRadius="full"
+              onClick={() => onCancel(batch)}
+              aria-label="Cancel"
+            />
+          </Tooltip>
+        </HStack>
+      </Flex>
+
+      {/* Stage pipeline */}
+      <Box px={5} pt={5} pb={3}>
+        <StagePipeline stage={batch.stage} />
+      </Box>
+
+      <Divider />
+
+      {/* Meta row */}
+      <Flex px={5} py={3} justify="space-between" align="center" wrap="wrap" gap={2}>
+        <HStack spacing={4} fontSize="12px" color="gray.500">
+          <HStack spacing={1}>
+            <Icon as={FiClock} fontSize="11px" />
+            <Text>{timeLabel}</Text>
+          </HStack>
+          <HStack spacing={1}>
+            <Icon as={FiPackage} fontSize="11px" />
+            <Text fontWeight="600" color="#1E293B">
+              {Number(batch.planned_qty).toFixed(0)} units planned
+            </Text>
+          </HStack>
+        </HStack>
+
+        {/* Advance button */}
+        {batch.next_stage && (
+          <Button
+            size="sm"
+            borderRadius="10px"
+            fontWeight="700"
+            fontSize="12px"
+            bg={batch.next_stage === "COMPLETED" ? "#4CAF1A" : nextMeta?.color || "blue.500"}
+            color="white"
+            _hover={{ opacity: 0.88 }}
+            leftIcon={batch.next_stage === "COMPLETED" ? <FiCheck /> : <FiChevronRight />}
+            rightIcon={batch.next_stage !== "COMPLETED" ? undefined : undefined}
+            onClick={() => onAdvance(batch)}
+            isLoading={saving}
+          >
+            {batch.next_stage === "COMPLETED"
+              ? "Mark Complete"
+              : `Advance to ${STAGE_MAP[batch.next_stage]?.label || batch.next_stage}`}
+          </Button>
+        )}
+      </Flex>
+
+      {batch.notes && (
+        <Box px={5} pb={3}>
+          <Text fontSize="11px" color="gray.400" fontStyle="italic">
+            Note: {batch.notes}
+          </Text>
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+// ── Modals ────────────────────────────────────────────────────────────────────
 const EMPTY_FORM = { product: "", planned_qty: "", notes: "" };
 
+// ── Main page ─────────────────────────────────────────────────────────────────
 export default function ProductionPage() {
-  const [batches, setBatches] = useState([]);
+  const [batches,  setBatches]  = useState([]);
   const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [loading,  setLoading]  = useState(true);
+  const [saving,   setSaving]   = useState(false);
+  const [form,     setForm]     = useState(EMPTY_FORM);
   const [completingBatch, setCompletingBatch] = useState(null);
   const [actualQty, setActualQty] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
 
-  const batchModal = useDisclosure();
+  const batchModal   = useDisclosure();
   const completeModal = useDisclosure();
   const toast = useToast();
 
@@ -71,7 +328,13 @@ export default function ProductionPage() {
     setSaving(true);
     try {
       await productionApi.create(form);
-      toast({ title: "Production batch created", status: "success", duration: 2000 });
+      toast({
+        title: "Production batch started",
+        description: `Batch created — now in Mixing stage.`,
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
       batchModal.onClose();
       setForm(EMPTY_FORM);
       load();
@@ -84,7 +347,6 @@ export default function ProductionPage() {
   }
 
   async function advance(batch) {
-    // If advancing to COMPLETED, ask for actual_qty first
     if (batch.next_stage === "COMPLETED") {
       setCompletingBatch(batch);
       setActualQty(String(batch.planned_qty));
@@ -94,7 +356,12 @@ export default function ProductionPage() {
     setSaving(true);
     try {
       await productionApi.advanceStage(batch.id, {});
-      toast({ title: "Stage advanced", status: "success", duration: 2000 });
+      const next = STAGE_MAP[batch.next_stage];
+      toast({
+        title: `Advanced to ${next?.label || batch.next_stage}`,
+        status: "success",
+        duration: 2000,
+      });
       load();
     } catch (err) {
       const msg = err?.response?.data?.detail || "Failed to advance stage";
@@ -108,7 +375,13 @@ export default function ProductionPage() {
     setSaving(true);
     try {
       await productionApi.advanceStage(completingBatch.id, { actual_qty: actualQty });
-      toast({ title: "Batch completed! Raw materials deducted.", status: "success", duration: 3000 });
+      toast({
+        title: "Batch completed",
+        description: "Raw materials have been deducted from stock.",
+        status: "success",
+        duration: 4000,
+        isClosable: true,
+      });
       completeModal.onClose();
       load();
     } catch (err) {
@@ -120,10 +393,10 @@ export default function ProductionPage() {
   }
 
   async function cancelBatch(batch) {
-    if (!window.confirm(`Cancel Batch #${batch.id}?`)) return;
+    if (!window.confirm(`Cancel Batch #${batch.id} — ${batch.product_name}?`)) return;
     try {
       await productionApi.cancel(batch.id);
-      toast({ title: "Batch cancelled", status: "info", duration: 2000 });
+      toast({ title: `Batch #${batch.id} cancelled`, status: "info", duration: 2000 });
       load();
     } catch {
       toast({ title: "Failed to cancel batch", status: "error", duration: 3000 });
@@ -131,165 +404,348 @@ export default function ProductionPage() {
   }
 
   const activeBatches = batches.filter((b) => b.stage !== "COMPLETED" && b.stage !== "CANCELLED");
-  const doneBatches = batches.filter((b) => b.stage === "COMPLETED" || b.stage === "CANCELLED");
+  const doneBatches   = batches.filter((b) => b.stage === "COMPLETED" || b.stage === "CANCELLED");
+  const completedToday = doneBatches.filter((b) => {
+    if (!b.completed_at) return false;
+    const d = new Date(b.completed_at);
+    const now = new Date();
+    return d.toDateString() === now.toDateString();
+  }).length;
+
+  // Stage breakdown for KPIs
+  const byStage = STAGES.slice(0, 3).map((s) => ({
+    ...s,
+    count: activeBatches.filter((b) => b.stage === s.key).length,
+  }));
 
   if (loading) {
     return (
-      <Flex justify="center" align="center" minH="200px">
-        <Spinner size="xl" color="spice.500" />
+      <Flex justify="center" align="center" minH="300px" direction="column" gap={3}>
+        <Spinner size="xl" color="spice.500" thickness="3px" />
+        <Text color="gray.400" fontSize="sm">Loading production batches…</Text>
       </Flex>
     );
   }
 
   return (
     <VStack align="stretch" spacing={6}>
-      {/* Header */}
+
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
       <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <Box>
-          <Heading size="lg">Production</Heading>
-          <Text color="gray.500">
-            {activeBatches.length} active batch{activeBatches.length !== 1 ? "es" : ""}
-          </Text>
-        </Box>
-        <Button leftIcon={<FiPlus />} colorScheme="spice" onClick={batchModal.onOpen}>
+        <HStack spacing={3}>
+          <Flex w="44px" h="44px" borderRadius="12px"
+            bg="linear-gradient(135deg,#001840,#002B6B)"
+            align="center" justify="center">
+            <Icon as={GiFactory} color="white" fontSize="22px" />
+          </Flex>
+          <Box>
+            <Heading size="lg" color="#1E293B">Production</Heading>
+            <Text fontSize="sm" color="gray.400">
+              {activeBatches.length} active batch{activeBatches.length !== 1 ? "es" : ""} in pipeline
+            </Text>
+          </Box>
+        </HStack>
+        <Button
+          leftIcon={<FiPlus />}
+          colorScheme="spice"
+          borderRadius="10px"
+          fontWeight="700"
+          onClick={batchModal.onOpen}
+        >
           Start Batch
         </Button>
       </Flex>
 
+      {/* ── KPI row ────────────────────────────────────────────────────────── */}
+      <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
+        <KpiCard
+          label="Active Batches"
+          value={activeBatches.length}
+          icon={GiFactory}
+          color="#002B6B"
+          sub="In pipeline now"
+        />
+        <KpiCard
+          label="Completed Today"
+          value={completedToday}
+          icon={FiCheckCircle}
+          color="#4CAF1A"
+          sub="Finished this session"
+        />
+        <KpiCard
+          label="Total Batches"
+          value={batches.length}
+          icon={FiList}
+          color="#7B1FA2"
+          sub="All time"
+        />
+        <KpiCard
+          label="Quality Checks"
+          value={byStage[2].count}
+          icon={FiShield}
+          color="#E65100"
+          sub="Awaiting approval"
+        />
+      </SimpleGrid>
+
+      {/* ── Stage legend ───────────────────────────────────────────────────── */}
       {activeBatches.length > 0 && (
-        <Alert status="info" borderRadius="lg">
-          <AlertIcon />
-          <AlertDescription>
-            Raw materials are automatically deducted from stock when a batch is completed.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Active Batches */}
-      {activeBatches.length > 0 && (
-        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="xl" boxShadow="sm">
-          <Box px={5} py={3} borderBottomWidth="1px" borderColor="gray.100">
-            <Text fontWeight="semibold">Active Batches</Text>
-          </Box>
-          <TableContainer>
-            <Table variant="simple" size="sm">
-              <Thead bg="gray.50">
-                <Tr>
-                  <Th>Batch #</Th>
-                  <Th>Product</Th>
-                  <Th isNumeric>Planned Qty</Th>
-                  <Th>Stage</Th>
-                  <Th>Started</Th>
-                  <Th>Actions</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
-                {activeBatches.map((batch) => (
-                  <Tr key={batch.id} _hover={{ bg: "gray.50" }}>
-                    <Td fontFamily="mono" color="gray.500">#{batch.id}</Td>
-                    <Td fontWeight="medium">{batch.product_name}</Td>
-                    <Td isNumeric>{Number(batch.planned_qty).toFixed(0)}</Td>
-                    <Td><StageBadge stage={batch.stage} /></Td>
-                    <Td color="gray.500" fontSize="xs">
-                      {new Date(batch.started_at).toLocaleDateString()}
-                    </Td>
-                    <Td>
-                      <HStack spacing={1}>
-                        {batch.next_stage && (
-                          <Button
-                            size="xs"
-                            colorScheme={batch.next_stage === "COMPLETED" ? "green" : "blue"}
-                            leftIcon={batch.next_stage === "COMPLETED" ? <FiCheck /> : <FiChevronsRight />}
-                            onClick={() => advance(batch)}
-                            isLoading={saving}
-                          >
-                            {batch.next_stage === "COMPLETED"
-                              ? "Complete"
-                              : `→ ${STAGE_LABELS[batch.next_stage]}`}
-                          </Button>
-                        )}
-                        <IconButton
-                          icon={<FiX />}
-                          size="xs"
-                          colorScheme="red"
-                          variant="ghost"
-                          title="Cancel batch"
-                          onClick={() => cancelBatch(batch)}
-                        />
-                      </HStack>
-                    </Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-          </TableContainer>
-        </Box>
-      )}
-
-      {/* Completed / Cancelled */}
-      {doneBatches.length > 0 && (
-        <Box bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="xl" boxShadow="sm">
-          <Box px={5} py={3} borderBottomWidth="1px" borderColor="gray.100">
-            <Text fontWeight="semibold" color="gray.600">History</Text>
-          </Box>
-          <TableContainer>
-            <Table variant="simple" size="sm">
-              <Thead bg="gray.50">
-                <Tr>
-                  <Th>Batch #</Th>
-                  <Th>Product</Th>
-                  <Th isNumeric>Planned</Th>
-                  <Th isNumeric>Actual</Th>
-                  <Th>Status</Th>
-                  <Th>Completed</Th>
-                </Tr>
-              </Thead>
-              <Tbody>
-                {doneBatches.map((batch) => (
-                  <Tr key={batch.id} opacity={batch.stage === "CANCELLED" ? 0.6 : 1}>
-                    <Td fontFamily="mono" color="gray.500">#{batch.id}</Td>
-                    <Td>{batch.product_name}</Td>
-                    <Td isNumeric>{Number(batch.planned_qty).toFixed(0)}</Td>
-                    <Td isNumeric>
-                      {batch.actual_qty != null ? Number(batch.actual_qty).toFixed(0) : "—"}
-                    </Td>
-                    <Td><StageBadge stage={batch.stage} /></Td>
-                    <Td color="gray.500" fontSize="xs">
-                      {batch.completed_at
-                        ? new Date(batch.completed_at).toLocaleDateString()
-                        : "—"}
-                    </Td>
-                  </Tr>
-                ))}
-              </Tbody>
-            </Table>
-          </TableContainer>
-        </Box>
-      )}
-
-      {batches.length === 0 && (
         <Box
-          bg="white" borderWidth="1px" borderColor="gray.200" borderRadius="xl"
-          boxShadow="sm" py={16} textAlign="center"
+          bg="white"
+          borderRadius="14px"
+          border="1px solid"
+          borderColor="gray.100"
+          px={5}
+          py={4}
+          boxShadow="0 1px 6px rgba(0,0,0,.05)"
         >
-          <Text color="gray.400">No production batches yet. Click "Start Batch" to begin.</Text>
+          <Text fontSize="11px" fontWeight="700" color="gray.400" textTransform="uppercase"
+            letterSpacing="1px" mb={3}>
+            Stage Overview
+          </Text>
+          <HStack spacing={6} wrap="wrap">
+            {byStage.map((s) => (
+              <HStack key={s.key} spacing={2}>
+                <Flex
+                  w="28px" h="28px"
+                  borderRadius="8px"
+                  bg={s.light}
+                  align="center"
+                  justify="center"
+                >
+                  <Icon as={s.icon} color={s.color} fontSize="13px" />
+                </Flex>
+                <Box>
+                  <Text fontSize="16px" fontWeight="800" color="#1E293B" lineHeight="1">{s.count}</Text>
+                  <Text fontSize="11px" color="gray.400">{s.label}</Text>
+                </Box>
+              </HStack>
+            ))}
+            <Divider orientation="vertical" h="36px" />
+            <Alert
+              status="info"
+              py={2}
+              px={3}
+              borderRadius="10px"
+              fontSize="12px"
+              flex="1"
+              minW="200px"
+            >
+              <AlertIcon boxSize="14px" />
+              <AlertDescription>
+                Raw materials are auto-deducted when a batch is completed.
+              </AlertDescription>
+            </Alert>
+          </HStack>
         </Box>
       )}
 
-      {/* Create Batch Modal */}
-      <Modal isOpen={batchModal.isOpen} onClose={batchModal.onClose} size="md">
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Start Production Batch</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody>
-            <VStack spacing={4}>
+      {/* ── Active batch cards ─────────────────────────────────────────────── */}
+      {activeBatches.length > 0 && (
+        <Box>
+          <Text fontSize="13px" fontWeight="700" color="gray.500" textTransform="uppercase"
+            letterSpacing="0.8px" mb={3}>
+            Active Pipeline — {activeBatches.length} batch{activeBatches.length !== 1 ? "es" : ""}
+          </Text>
+          <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={4}>
+            {activeBatches.map((batch) => (
+              <BatchCard
+                key={batch.id}
+                batch={batch}
+                onAdvance={advance}
+                onCancel={cancelBatch}
+                saving={saving}
+              />
+            ))}
+          </SimpleGrid>
+        </Box>
+      )}
+
+      {/* ── Empty state ────────────────────────────────────────────────────── */}
+      {batches.length === 0 && (
+        <Flex
+          direction="column"
+          align="center"
+          justify="center"
+          bg="white"
+          borderRadius="16px"
+          border="2px dashed"
+          borderColor="gray.200"
+          py={16}
+          gap={4}
+        >
+          <Flex
+            w="64px" h="64px"
+            borderRadius="18px"
+            bg="gray.50"
+            align="center"
+            justify="center"
+          >
+            <Icon as={GiFactory} fontSize="28px" color="gray.300" />
+          </Flex>
+          <Box textAlign="center">
+            <Text fontWeight="700" color="gray.500" fontSize="lg">No production batches yet</Text>
+            <Text color="gray.400" fontSize="sm" mt={1}>
+              Click "Start Batch" to begin the production pipeline
+            </Text>
+          </Box>
+          <Button leftIcon={<FiPlus />} colorScheme="spice" onClick={batchModal.onOpen}>
+            Start First Batch
+          </Button>
+        </Flex>
+      )}
+
+      {/* ── History ────────────────────────────────────────────────────────── */}
+      {doneBatches.length > 0 && (
+        <Box
+          bg="white"
+          borderRadius="16px"
+          border="1px solid"
+          borderColor="gray.100"
+          overflow="hidden"
+          boxShadow="0 1px 6px rgba(0,0,0,.05)"
+        >
+          <Flex
+            px={5} py={4}
+            justify="space-between"
+            align="center"
+            borderBottom={historyOpen ? "1px solid" : "none"}
+            borderColor="gray.100"
+            cursor="pointer"
+            onClick={() => setHistoryOpen((o) => !o)}
+            _hover={{ bg: "gray.50" }}
+            transition="background .15s"
+          >
+            <HStack spacing={3}>
+              <Flex w="32px" h="32px" borderRadius="9px" bg="gray.100" align="center" justify="center">
+                <Icon as={FiList} color="gray.500" fontSize="15px" />
+              </Flex>
+              <Box>
+                <Text fontWeight="700" fontSize="sm" color="#1E293B">Batch History</Text>
+                <Text fontSize="11px" color="gray.400">
+                  {doneBatches.length} completed or cancelled batch{doneBatches.length !== 1 ? "es" : ""}
+                </Text>
+              </Box>
+            </HStack>
+            <Icon
+              as={FiChevronRight}
+              color="gray.400"
+              transform={historyOpen ? "rotate(90deg)" : "rotate(0deg)"}
+              transition="transform .2s"
+            />
+          </Flex>
+
+          {historyOpen && (
+            <TableContainer>
+              <Table variant="simple" size="sm">
+                <Thead>
+                  <Tr>
+                    <Th>Batch</Th>
+                    <Th>Product</Th>
+                    <Th isNumeric>Planned</Th>
+                    <Th isNumeric>Actual</Th>
+                    <Th isNumeric>Yield %</Th>
+                    <Th>Status</Th>
+                    <Th>Completed</Th>
+                  </Tr>
+                </Thead>
+                <Tbody>
+                  {doneBatches.map((batch) => {
+                    const planned = Number(batch.planned_qty);
+                    const actual  = batch.actual_qty != null ? Number(batch.actual_qty) : null;
+                    const yield_  = actual != null && planned > 0
+                      ? Math.round((actual / planned) * 100) : null;
+                    const yieldColor = yield_ == null ? "gray.400"
+                      : yield_ >= 95 ? "green.600"
+                      : yield_ >= 80 ? "orange.500"
+                      : "red.500";
+
+                    return (
+                      <Tr
+                        key={batch.id}
+                        opacity={batch.stage === "CANCELLED" ? 0.55 : 1}
+                        _hover={{ bg: "gray.50" }}
+                      >
+                        <Td>
+                          <Text fontSize="12px" fontFamily="mono" color="gray.400">
+                            #{batch.id}
+                          </Text>
+                        </Td>
+                        <Td>
+                          <Text fontSize="13px" fontWeight="600" color="#1E293B">
+                            {batch.product_name}
+                          </Text>
+                        </Td>
+                        <Td isNumeric fontSize="sm">{planned.toFixed(0)}</Td>
+                        <Td isNumeric fontSize="sm" fontWeight="600">
+                          {actual != null ? actual.toFixed(0) : "—"}
+                        </Td>
+                        <Td isNumeric>
+                          {yield_ != null ? (
+                            <Text fontSize="sm" fontWeight="700" color={yieldColor}>
+                              {yield_}%
+                            </Text>
+                          ) : "—"}
+                        </Td>
+                        <Td><StageBadge stage={batch.stage} /></Td>
+                        <Td>
+                          <Text fontSize="11px" color="gray.400">
+                            {batch.completed_at
+                              ? new Date(batch.completed_at).toLocaleDateString("en-US", {
+                                  month: "short", day: "numeric", year: "numeric",
+                                })
+                              : "—"}
+                          </Text>
+                        </Td>
+                      </Tr>
+                    );
+                  })}
+                </Tbody>
+              </Table>
+            </TableContainer>
+          )}
+        </Box>
+      )}
+
+      {/* ── Create Batch Modal ─────────────────────────────────────────────── */}
+      <Modal isOpen={batchModal.isOpen} onClose={batchModal.onClose} size="md" isCentered>
+        <ModalOverlay backdropFilter="blur(4px)" />
+        <ModalContent borderRadius="16px" overflow="hidden">
+          <ModalHeader
+            bg="linear-gradient(135deg, #001840, #002B6B)"
+            color="white"
+            fontSize="md"
+            fontWeight="700"
+            py={4}
+          >
+            <HStack spacing={2}>
+              <Icon as={GiFactory} />
+              <Text>Start Production Batch</Text>
+            </HStack>
+          </ModalHeader>
+          <ModalCloseButton color="white" />
+          <ModalBody py={6}>
+            <VStack spacing={5}>
+              {/* Stage preview */}
+              <Box w="full" p={4} bg="gray.50" borderRadius="12px">
+                <Text fontSize="11px" fontWeight="700" color="gray.400" textTransform="uppercase"
+                  letterSpacing="1px" mb={3}>
+                  Production Pipeline
+                </Text>
+                <StagePipeline stage="MIXING" />
+                <Text fontSize="11px" color="gray.400" mt={3} textAlign="center">
+                  Batch will start in Mixing stage
+                </Text>
+              </Box>
+
               <FormControl isRequired>
-                <FormLabel>Product</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="600" color="#475569">Product</FormLabel>
                 <Select
                   value={form.product}
                   onChange={(e) => setForm((f) => ({ ...f, product: e.target.value }))}
-                  placeholder="Select product"
+                  placeholder="Select product…"
+                  borderRadius="10px"
+                  fontSize="sm"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -298,34 +754,39 @@ export default function ProductionPage() {
                   ))}
                 </Select>
               </FormControl>
+
               <FormControl isRequired>
-                <FormLabel>Planned Quantity (units)</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="600" color="#475569">Planned Quantity (units)</FormLabel>
                 <NumberInput
                   value={form.planned_qty}
                   onChange={(val) => setForm((f) => ({ ...f, planned_qty: val }))}
                   min={1}
                 >
-                  <NumberInputField placeholder="e.g. 100" />
+                  <NumberInputField placeholder="e.g. 500" borderRadius="10px" fontSize="sm" />
                 </NumberInput>
               </FormControl>
+
               <FormControl>
-                <FormLabel>Notes</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="600" color="#475569">Notes (optional)</FormLabel>
                 <Textarea
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   rows={2}
-                  placeholder="Any additional notes…"
+                  placeholder="Any batch-specific instructions…"
+                  borderRadius="10px"
+                  fontSize="sm"
                 />
               </FormControl>
             </VStack>
           </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" mr={3} onClick={batchModal.onClose}>Cancel</Button>
+          <ModalFooter gap={3} borderTop="1px solid" borderColor="gray.100">
+            <Button variant="ghost" onClick={batchModal.onClose} size="sm">Cancel</Button>
             <Button
               colorScheme="spice"
               isLoading={saving}
               onClick={createBatch}
               isDisabled={!form.product || !form.planned_qty}
+              leftIcon={<FiPlus />}
             >
               Start Batch
             </Button>
@@ -333,33 +794,66 @@ export default function ProductionPage() {
         </ModalContent>
       </Modal>
 
-      {/* Complete Batch Modal (confirm actual qty) */}
-      <Modal isOpen={completeModal.isOpen} onClose={completeModal.onClose} size="sm">
-        <ModalOverlay />
-        <ModalContent>
-          <ModalHeader>Complete Batch #{completingBatch?.id}</ModalHeader>
-          <ModalCloseButton />
-          <ModalBody>
-            <VStack spacing={4}>
-              <Text fontSize="sm" color="gray.600">
-                Enter the actual quantity produced. Raw materials will be automatically
-                deducted from stock based on the recipe.
-              </Text>
+      {/* ── Complete Batch Modal ───────────────────────────────────────────── */}
+      <Modal isOpen={completeModal.isOpen} onClose={completeModal.onClose} size="sm" isCentered>
+        <ModalOverlay backdropFilter="blur(4px)" />
+        <ModalContent borderRadius="16px" overflow="hidden">
+          <ModalHeader
+            bg="linear-gradient(135deg, #2E7D32, #4CAF1A)"
+            color="white"
+            fontSize="md"
+            fontWeight="700"
+            py={4}
+          >
+            <HStack spacing={2}>
+              <Icon as={FiCheckCircle} />
+              <Text>Complete Batch #{completingBatch?.id}</Text>
+            </HStack>
+          </ModalHeader>
+          <ModalCloseButton color="white" />
+          <ModalBody py={6}>
+            <VStack spacing={5}>
+              <Alert status="warning" borderRadius="10px" fontSize="sm">
+                <AlertIcon />
+                <AlertDescription>
+                  Raw materials will be <strong>permanently deducted</strong> from
+                  inventory based on the recipe.
+                </AlertDescription>
+              </Alert>
+
+              <Box w="full" p={4} bg="gray.50" borderRadius="12px">
+                <Flex justify="space-between" fontSize="sm">
+                  <Text color="gray.500">Product</Text>
+                  <Text fontWeight="700">{completingBatch?.product_name}</Text>
+                </Flex>
+                <Flex justify="space-between" fontSize="sm" mt={2}>
+                  <Text color="gray.500">Planned Qty</Text>
+                  <Text fontWeight="600">{completingBatch?.planned_qty} units</Text>
+                </Flex>
+              </Box>
+
               <FormControl>
-                <FormLabel>Actual Quantity</FormLabel>
+                <FormLabel fontSize="sm" fontWeight="600" color="#475569">
+                  Actual Quantity Produced
+                </FormLabel>
                 <NumberInput
                   value={actualQty}
                   onChange={setActualQty}
                   min={0.001}
                 >
-                  <NumberInputField />
+                  <NumberInputField borderRadius="10px" fontSize="sm" />
                 </NumberInput>
               </FormControl>
             </VStack>
           </ModalBody>
-          <ModalFooter>
-            <Button variant="ghost" mr={3} onClick={completeModal.onClose}>Cancel</Button>
-            <Button colorScheme="green" isLoading={saving} onClick={completeBatch}>
+          <ModalFooter gap={3} borderTop="1px solid" borderColor="gray.100">
+            <Button variant="ghost" onClick={completeModal.onClose} size="sm">Cancel</Button>
+            <Button
+              colorScheme="green"
+              isLoading={saving}
+              onClick={completeBatch}
+              leftIcon={<FiCheck />}
+            >
               Confirm &amp; Complete
             </Button>
           </ModalFooter>
