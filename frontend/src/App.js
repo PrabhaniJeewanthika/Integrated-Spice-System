@@ -4,8 +4,10 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import DashboardLayout from "./layouts/DashboardLayout";
 
 import SignIn from "./pages/SignIn";
+import RegisterPage from "./pages/RegisterPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import Dashboard from "./pages/Dashboard";
-import Placeholder from "./pages/Placeholder";
 import NotFound from "./pages/NotFound";
 
 import RawMaterialsPage from "./features/rawMaterials/RawMaterialsPage";
@@ -17,13 +19,19 @@ import PredictionsPage from "./features/predictions/PredictionsPage";
 import ReportsPage from "./features/reports/ReportsPage";
 import NotificationsPage from "./features/notifications/NotificationsPage";
 import SettingsPage from "./features/settings/SettingsPage";
+import PurchasesPage from "./features/purchases/PurchasesPage";
 
 export default function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/signin" element={<SignIn />} />
+        {/* Public auth routes */}
+        <Route path="/signin"          element={<SignIn />} />
+        <Route path="/register"        element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password"  element={<ResetPasswordPage />} />
 
+        {/* Protected app routes */}
         <Route
           element={
             <ProtectedRoute>
@@ -31,16 +39,17 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard"    element={<Dashboard />} />
           <Route path="/raw-materials" element={<RawMaterialsPage />} />
-          <Route path="/production" element={<ProductionPage />} />
-          <Route path="/products" element={<ProductsPage />} />
-          <Route path="/suppliers" element={<SuppliersPage />} />
-          <Route path="/orders" element={<OrdersPage />} />
-          <Route path="/predictions" element={<PredictionsPage />} />
-          <Route path="/reports"        element={<ReportsPage />} />
-          <Route path="/notifications"  element={<NotificationsPage />} />
-          <Route path="/settings"       element={<SettingsPage />} />
+          <Route path="/production"   element={<ProductionPage />} />
+          <Route path="/products"     element={<ProductsPage />} />
+          <Route path="/suppliers"    element={<SuppliersPage />} />
+          <Route path="/orders"       element={<OrdersPage />} />
+          <Route path="/predictions"  element={<PredictionsPage />} />
+          <Route path="/reports"      element={<ReportsPage />} />
+          <Route path="/purchases"     element={<PurchasesPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/settings"     element={<SettingsPage />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
