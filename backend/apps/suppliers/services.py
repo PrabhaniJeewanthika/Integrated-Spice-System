@@ -100,32 +100,34 @@ def build_sms_message(supplier, material, required_qty):
     )
 
 
-def send_sms(supplier, material, required_qty):
-    """
-    Send (or mock-send) an SMS and persist the log.
-    In production: replace the mock block with the Dialog Ideamart / Twilio call.
-    """
+def _normalize_phone(phone: str) -> str:
+    import re
+    digits = re.sub(r"[^0-9]", "", phone)
+    if phone.strip().startswith("+"):
+        return "+" + digits
+    if digits.startswith("94"):
+        return "+" + digits
+    if digits.startswith("0"):
+        return "+94" + digits[1:]
+    return "+" + digits
+
+
+def send_sms(supplier, material, required_qty, phone_override=None):
+    """Send an SMS via Twilio (or console fallback) and persist the log."""
     from .models import SMSLog
+    from apps.notifications.sms import send_sms as _twilio_send
 
     message = build_sms_message(supplier, material, required_qty)
+    raw_phone = phone_override.strip() if phone_override else supplier.phone
+    recipient = _normalize_phone(raw_phone)
 
     log = SMSLog(
         supplier=supplier,
         material=material,
-        phone=supplier.phone,
+        phone=recipient,
         message=message,
     )
-
-    try:
-        # --- Production: uncomment and configure one of the lines below ---
-        # _send_dialog_ideamart(supplier.phone, message)
-        # _send_twilio(supplier.phone, message)
-        # -------------------------------------------------------------------
-        # MOCK: SMS sending simulated (no real API call in development)
-        log.status = SMSLog.Status.SENT
-    except Exception as exc:
-        log.status = SMSLog.Status.FAILED
-        log.error_message = str(exc)
-
+    ok = _twilio_send(recipient, message)
+    log.status = SMSLog.Status.SENT if ok else SMSLog.Status.FAILED
     log.save()
     return log
