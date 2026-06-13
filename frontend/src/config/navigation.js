@@ -7,6 +7,7 @@ import {
   FiBarChart2,
   FiBell,
   FiSettings,
+  FiShoppingCart,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -61,6 +62,13 @@ export const NAV_ITEMS = [
     icon: FiFileText,
     group: "Commerce",
     roles: ["Admin", "Order Manager"],
+  },
+  {
+    label: "Purchases",
+    path: "/purchases",
+    icon: FiShoppingCart,
+    group: "Commerce",
+    roles: ["Admin"],
   },
 
   // ── Intelligence ──────────────────────────────────────────────────────────

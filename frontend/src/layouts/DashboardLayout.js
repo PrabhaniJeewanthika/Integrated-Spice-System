@@ -5,11 +5,12 @@ import {
   Avatar, AvatarBadge, Drawer, DrawerOverlay, DrawerContent,
   useDisclosure, useBreakpointValue, Badge, Tooltip,
   Menu, MenuButton, MenuList, MenuItem, MenuDivider,
-  Divider,
+  Divider, useColorMode, useColorModeValue,
 } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import {
   FiMenu, FiBell, FiChevronRight, FiLogOut, FiUser, FiSettings, FiX,
+  FiSun, FiMoon,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
 import { useAuth } from "../context/AuthContext";
@@ -29,6 +30,7 @@ const PAGE_TITLES = {
   "/orders":        "Orders",
   "/predictions":   "Predictions",
   "/reports":       "Reports & Analytics",
+  "/purchases":     "Purchase Orders",
   "/notifications": "Notifications",
   "/settings":      "Settings",
 };
@@ -230,6 +232,14 @@ export default function DashboardLayout() {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const isDesktop = useBreakpointValue({ base: false, lg: true });
   const [unreadCount, setUnreadCount] = useState(0);
+  const { colorMode, toggleColorMode } = useColorMode();
+
+  const mainBg      = useColorModeValue("#F0F4F8", "#0F172A");
+  const topbarBg    = useColorModeValue("white", "#1E293B");
+  const topbarBorder = useColorModeValue("gray.100", "gray.700");
+  const titleColor  = useColorModeValue("#1E293B", "white");
+  const subtitleColor = useColorModeValue("gray.400", "gray.500");
+  const toggleHover = useColorModeValue("gray.100", "gray.700");
 
   const navItems = getNavForRole(user.role);
   const pageTitle = PAGE_TITLES[location.pathname] || "Paradise Spices";
@@ -264,7 +274,7 @@ export default function DashboardLayout() {
   const roleInfo = roleColors[user.role] || { bg: "#4CAF1A", label: user.role };
 
   return (
-    <Flex minH="100vh" bg="#F0F4F8">
+    <Flex minH="100vh" bg={mainBg}>
       {/* Desktop sidebar */}
       {isDesktop && (
         <Box
@@ -308,9 +318,9 @@ export default function DashboardLayout() {
           align="center"
           gap={3}
           px={{ base: 4, md: 5 }}
-          bg="white"
+          bg={topbarBg}
           borderBottom="1px solid"
-          borderColor="gray.100"
+          borderColor={topbarBorder}
           position="sticky"
           top={0}
           zIndex={20}
@@ -333,14 +343,14 @@ export default function DashboardLayout() {
             <Text
               fontWeight="700"
               fontSize={{ base: "md", md: "lg" }}
-              color="#1E293B"
+              color={titleColor}
               noOfLines={1}
             >
               {pageTitle}
             </Text>
             <Text
               fontSize="11px"
-              color="gray.400"
+              color={subtitleColor}
               display={{ base: "none", md: "block" }}
               noOfLines={1}
             >
@@ -350,6 +360,22 @@ export default function DashboardLayout() {
 
           {/* Right controls */}
           <HStack spacing={2}>
+
+            {/* Dark mode toggle */}
+            <Tooltip
+              label={colorMode === "light" ? "Switch to dark mode" : "Switch to light mode"}
+              placement="bottom"
+            >
+              <IconButton
+                variant="ghost"
+                aria-label="Toggle color mode"
+                icon={colorMode === "light" ? <FiMoon /> : <FiSun />}
+                fontSize="17px"
+                color={subtitleColor}
+                onClick={toggleColorMode}
+                _hover={{ bg: toggleHover }}
+              />
+            </Tooltip>
 
             {/* Bell */}
             <Tooltip
@@ -410,10 +436,10 @@ export default function DashboardLayout() {
                     <AvatarBadge boxSize="10px" bg="green.400" border="2px solid white" />
                   </Avatar>
                   <Box display={{ base: "none", sm: "block" }} textAlign="left">
-                    <Text fontSize="sm" fontWeight="600" lineHeight="1.2" color="#1E293B">
+                    <Text fontSize="sm" fontWeight="600" lineHeight="1.2" color={titleColor}>
                       {user.name}
                     </Text>
-                    <Text fontSize="11px" color="gray.400" lineHeight="1">
+                    <Text fontSize="11px" color={subtitleColor} lineHeight="1">
                       {user.role}
                     </Text>
                   </Box>
@@ -436,7 +462,7 @@ export default function DashboardLayout() {
               >
                 {/* User info header */}
                 <Box px={4} pb={3} pt={1} borderBottom="1px solid" borderColor="gray.100" mb={1}>
-                  <Text fontWeight="700" fontSize="sm" color="#1E293B">{user.name}</Text>
+                  <Text fontWeight="700" fontSize="sm" color={titleColor}>{user.name}</Text>
                   <Text fontSize="11px" color="gray.400">{user.email || user.username}</Text>
                   <Badge
                     mt={1}

@@ -56,6 +56,11 @@ const paradiseGold = {
 // ── Theme ────────────────────────────────────────────────────────────────────
 
 const theme = extendTheme({
+  config: {
+    initialColorMode: "light",
+    useSystemColorMode: false,
+  },
+
   colors: {
     // "spice" → Paradise Green (preserves all existing colorScheme="spice" usage)
     spice: paradiseGreen,
@@ -124,6 +129,10 @@ const theme = extendTheme({
       body: {
         bg: "#F5F7FA",
         color: "#1E293B",
+        _dark: {
+          bg: "#0F172A",
+          color: "#F1F5F9",
+        },
       },
     },
   },
@@ -212,7 +221,10 @@ const theme = extendTheme({
     },
 
     Heading: {
-      baseStyle: { color: "#1E293B" },
+      baseStyle: {
+        color: "#1E293B",
+        _dark: { color: "#F1F5F9" },
+      },
     },
   },
 });
