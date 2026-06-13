@@ -5,8 +5,9 @@ import {
   Avatar, AvatarBadge, Drawer, DrawerOverlay, DrawerContent,
   useDisclosure, useBreakpointValue, Badge, Tooltip,
   Menu, MenuButton, MenuList, MenuItem, MenuDivider,
-  Divider, keyframes,
+  Divider,
 } from "@chakra-ui/react";
+import { keyframes } from "@emotion/react";
 import {
   FiMenu, FiBell, FiChevronRight, FiLogOut, FiUser, FiSettings, FiX,
 } from "react-icons/fi";
@@ -105,7 +106,7 @@ function NavItem({ item, onNavigate, unreadCount }) {
 function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   // Group items by their `group` field
   const groups = [];
-  let current = null;
+  let current = "__INIT__";
   for (const item of navItems) {
     if (item.group !== current) {
       current = item.group;

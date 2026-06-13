@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "apps.predictions",
     "apps.reports",
     "apps.notifications",
+    "apps.purchases",
 ]
 
 MIDDLEWARE = [
