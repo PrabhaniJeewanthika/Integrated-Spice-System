@@ -17,6 +17,7 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     unit = models.CharField(max_length=20, choices=UNIT_CHOICES, default="packets")
     current_stock = models.DecimalField(max_digits=12, decimal_places=3, default=0)
+    image = models.ImageField(upload_to="products/", blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
