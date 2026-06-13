@@ -1,0 +1,36 @@
+# ===== Node / React (frontend) =====
+node_modules/
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+.npm/
+.eslintcache
+
+# ===== Python / Django (backend, Sprint 2+) =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+
+# ===== Environment & secrets =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Logs =====
+*.log
+npm-debug.log*
+
+# ===== IDE / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
