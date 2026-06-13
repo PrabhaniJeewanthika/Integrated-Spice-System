@@ -49,6 +49,9 @@ INSTALLED_APPS = [
     "corsheaders",
     # Local apps
     "apps.accounts",
+    "apps.raw_materials",
+    "apps.products",
+    "apps.production",
 ]
 
 MIDDLEWARE = [
