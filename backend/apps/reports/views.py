@@ -118,10 +118,10 @@ class SupplierPerformanceView(APIView):
     """Supplier ranking table + best price per material."""
 
     def get(self, request):
-        suppliers = Supplier.objects.prefetch_related("prices__material").all()
+        suppliers = Supplier.objects.prefetch_related("material_prices__material").all()
         data = []
         for s in suppliers:
-            prices = s.prices.all()
+            prices = s.material_prices.all()
             avg_price = prices.aggregate(avg=Avg("unit_price"))["avg"] or 0
             in_stock = prices.filter(availability="IN_STOCK").count()
             total = prices.count()
