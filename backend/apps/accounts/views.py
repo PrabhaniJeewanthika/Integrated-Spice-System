@@ -17,6 +17,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import ActivityLog
+from .permissions import IsAdmin
 from .serializers import ActivityLogSerializer, CustomTokenObtainPairSerializer, UserSerializer
 
 User = get_user_model()
@@ -422,3 +423,44 @@ class PasswordResetConfirmView(APIView):
         ActivityLog.log(ActivityLog.Action.PASSWORD_RESET, user=user,
                         detail="Password reset confirmed", request=request)
         return Response({"detail": "Password reset successful. You can now sign in."})
+
+
+# ── Admin: user management ────────────────────────────────────────────────────
+
+class AdminUserListView(APIView):
+    """GET /api/auth/users/  — Admin: list all users with security fields."""
+    permission_classes = [IsAdmin]
+
+    def get(self, _request):
+        users = User.objects.all().order_by("username")
+        return Response(UserSerializer(users, many=True).data)
+
+
+class AdminUserDetailView(APIView):
+    """PATCH /api/auth/users/<pk>/  — Admin: update role, is_active, unlock account."""
+    permission_classes = [IsAdmin]
+
+    _ALLOWED_FIELDS = {"role", "is_active", "first_name", "last_name", "email"}
+
+    def patch(self, request, pk):
+        if str(pk) == str(request.user.pk):
+            return Response({"error": "You cannot edit your own account here."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            user = User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        for field in self._ALLOWED_FIELDS:
+            if field in request.data:
+                setattr(user, field, request.data[field])
+
+        # Unlock: clear failed login counter + lock timestamp
+        if request.data.get("unlock"):
+            user.failed_login_count = 0
+            user.locked_until       = None
+
+        user.save()
+        ActivityLog.log(ActivityLog.Action.PROFILE_UPDATE, user=request.user,
+                        detail=f"Admin updated user {user.username}", request=request)
+        return Response(UserSerializer(user).data)
