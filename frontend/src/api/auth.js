@@ -49,3 +49,15 @@ export async function passwordResetConfirm({ uid, token, new_password, confirm_p
   });
   return data;
 }
+
+/** GET /auth/preferences/  →  { key: value, … } */
+export async function getPreferences() {
+  const { data } = await api.get("/auth/preferences/");
+  return data;
+}
+
+/** PATCH /auth/preferences/  →  merged preference object */
+export async function updatePreferences(patch) {
+  const { data } = await api.patch("/auth/preferences/", patch);
+  return data;
+}

@@ -22,8 +22,13 @@ class User(AbstractUser):
         help_text="Determines which system functions the user can access.",
     )
 
-    # Placeholder for Sprint 2 MFA work (full TOTP/OTP flow added later)
     mfa_enabled = models.BooleanField(default=False)
+
+    preferences = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="User UI preferences (notification toggles, display options).",
+    )
 
     def __str__(self):
         return f"{self.username} ({self.role})"
