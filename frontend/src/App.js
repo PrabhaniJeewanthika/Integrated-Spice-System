@@ -21,6 +21,7 @@ import NotificationsPage from "./features/notifications/NotificationsPage";
 import SettingsPage from "./features/settings/SettingsPage";
 import PurchasesPage from "./features/purchases/PurchasesPage";
 import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
+import BarcodesPage from "./features/barcodes/BarcodesPage";
 
 export default function App() {
   return (
@@ -57,6 +58,11 @@ export default function App() {
           <Route path="/products"      element={
             <ProtectedRoute roles={["Admin", "Production Staff"]}>
               <ProductsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/barcodes"      element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <BarcodesPage />
             </ProtectedRoute>
           } />
           <Route path="/suppliers"     element={

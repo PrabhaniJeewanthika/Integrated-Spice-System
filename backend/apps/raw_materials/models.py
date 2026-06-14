@@ -24,7 +24,11 @@ class RawMaterial(models.Model):
         ("bags", "Bags"),
     ]
 
-    name = models.CharField(max_length=200, unique=True)
+    name    = models.CharField(max_length=200, unique=True)
+    barcode = models.CharField(
+        max_length=100, unique=True, null=True, blank=True,
+        help_text="Unique barcode / SKU for scanner integration",
+    )
     unit = models.CharField(max_length=20, choices=UNIT_CHOICES, default="kg")
     category = models.CharField(
         max_length=50, choices=CATEGORY_CHOICES, blank=True, default=""

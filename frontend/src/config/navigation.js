@@ -9,6 +9,7 @@ import {
   FiSettings,
   FiShoppingCart,
   FiTarget,
+  FiZap,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -47,6 +48,14 @@ export const NAV_ITEMS = [
     icon: FiPackage,
     group: "Operations",
     roles: ["Admin", "Production Staff", "Order Manager"],
+  },
+
+  {
+    label: "Barcodes",
+    path: "/barcodes",
+    icon: FiZap,
+    group: "Operations",
+    roles: ["Admin", "Production Staff"],
   },
 
   // ── Commerce ──────────────────────────────────────────────────────────────
