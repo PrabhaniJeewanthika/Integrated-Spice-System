@@ -15,8 +15,8 @@ import {
 } from "@chakra-ui/react";
 import {
   FiPlus, FiEdit2, FiFileText, FiTrendingUp,
-  FiClock, FiX, FiBarChart2,
-  FiChevronDown, FiRefreshCw, FiDownload, FiList, FiChevronRight,
+  FiClock, FiX, FiBarChart2, FiChevronLeft, FiChevronRight,
+  FiChevronDown, FiRefreshCw, FiDownload, FiList, FiSearch,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar,
@@ -35,14 +35,14 @@ function drfError(err, fallback = "Something went wrong.") {
   return Array.isArray(first) ? first[0] : first || fallback;
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
+// ── Constants ──────────────────────────────────────────────────────────────────
 const STATUS_CONFIG = {
   PENDING:   { label: "Pending",   scheme: "yellow", color: "#D69E2E", next: ["CONFIRMED","CANCELLED"] },
   CONFIRMED: { label: "Confirmed", scheme: "blue",   color: "#3182CE", next: ["FULFILLED","CANCELLED"] },
   FULFILLED: { label: "Fulfilled", scheme: "green",  color: "#38A169", next: [] },
   CANCELLED: { label: "Cancelled", scheme: "red",    color: "#E53E3E", next: [] },
 };
-const STATUS_KEYS = ["PENDING", "CONFIRMED", "FULFILLED", "CANCELLED"];
+const STATUS_KEYS = ["PENDING","CONFIRMED","FULFILLED","CANCELLED"];
 
 const PAYMENT_CONFIG = {
   UNPAID:   { label: "Unpaid",   scheme: "red"    },
@@ -52,6 +52,7 @@ const PAYMENT_CONFIG = {
 };
 
 const CHART_COLORS = ["#3F51B5","#4CAF1A","#E65100","#7B1FA2","#C62828","#D4A53A","#00796B","#F57F17"];
+const PAGE_SIZE = 50;
 
 const EMPTY_FORM = {
   customer_name: "", customer_phone: "", customer_email: "",
@@ -136,7 +137,9 @@ function OrderKanbanCard({ order, onEdit, onStatusMove, onCancel, textMuted, car
       <Text fontWeight="700" fontSize="13px" noOfLines={1}>{order.customer_name}</Text>
       <Text fontSize="12px" color={textMuted} noOfLines={1} mt="1px">{order.product_name}</Text>
       <HStack justify="space-between" mt={2}>
-        <Text fontSize="12px" color={textMuted}>×{Number(order.quantity).toFixed(0)} {order.product_unit}</Text>
+        <Text fontSize="12px" color={textMuted}>
+          ×{Number(order.quantity).toFixed(0)} {order.product_unit}
+        </Text>
         <Text fontSize="13px" fontWeight="700" color="green.600">
           LKR {Number(order.total_amount).toLocaleString("en-US", { maximumFractionDigits: 0 })}
         </Text>
@@ -318,45 +321,109 @@ export default function OrdersPage() {
   const tabBorderColor = useColorModeValue("gray.200", "gray.700");
   const inputBg        = useColorModeValue("white", "gray.800");
 
-  const [orders,           setOrders]          = useState([]);
-  const [products,         setProducts]        = useState([]);
-  const [analytics,        setAnalytics]       = useState(null);
-  const [loading,          setLoading]         = useState(true);
+  // ── Page data ─────────────────────────────────────────────────────────────
+  const [orders,       setOrders]       = useState([]);
+  const [totalCount,   setTotalCount]   = useState(0);
+  const [products,     setProducts]     = useState([]);
+  const [statusCounts, setStatusCounts] = useState({});
+  const [kanbanOrders, setKanbanOrders] = useState([]);
+
+  // ── Loading flags ──────────────────────────────────────────────────────────
+  const [loading,          setLoading]          = useState(true);
+  const [loadError,        setLoadError]        = useState(null);
+  const [kanbanLoading,    setKanbanLoading]    = useState(false);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
-  const [saving,           setSaving]          = useState(false);
-  const [activeTab,        setActiveTab]       = useState(0);
-  const [analyticsDays,    setAnalyticsDays]   = useState(30);
+  const [saving,           setSaving]           = useState(false);
 
-  const [filterStatus, setFilterStatus] = useState("ALL");
-  const [search,       setSearch]       = useState("");
+  // ── UI state ───────────────────────────────────────────────────────────────
+  const [activeTab,     setActiveTab]     = useState(0);
+  const [currentPage,   setCurrentPage]   = useState(1);
+  const [filterStatus,  setFilterStatus]  = useState("ALL");
+  const [searchDraft,   setSearchDraft]   = useState("");
+  const [search,        setSearch]        = useState("");
+  const [analytics,     setAnalytics]     = useState(null);
+  const [analyticsDays, setAnalyticsDays] = useState(30);
 
-  const [editOrder, setEditOrder] = useState(null);
-  const [editForm,  setEditForm]  = useState(EMPTY_FORM);
-  const [createForm,setCreateForm] = useState(EMPTY_FORM);
-  const [cancelTarget, setCancelTarget] = useState(null);
-
+  // ── Report filters ─────────────────────────────────────────────────────────
   const [rptStatus,   setRptStatus]   = useState("");
   const [rptProduct,  setRptProduct]  = useState("");
   const [rptCustomer, setRptCustomer] = useState("");
   const [rptDateFrom, setRptDateFrom] = useState("");
   const [rptDateTo,   setRptDateTo]   = useState("");
+  const [rptOrders,   setRptOrders]   = useState([]);
+  const [rptLoading,  setRptLoading]  = useState(false);
 
-  const cancelRef  = useRef();
+  // ── Modals / refs ──────────────────────────────────────────────────────────
+  const [editOrder,    setEditOrder]    = useState(null);
+  const [editForm,     setEditForm]     = useState(EMPTY_FORM);
+  const [createForm,   setCreateForm]   = useState(EMPTY_FORM);
+  const [cancelTarget, setCancelTarget] = useState(null);
+
+  const cancelRef   = useRef();
   const createModal = useDisclosure();
   const editModal   = useDisclosure();
   const cancelDlg   = useDisclosure();
   const toast       = useToast();
 
+  // ── Debounce search input ─────────────────────────────────────────────────
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setSearch(searchDraft);
+      setCurrentPage(1);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [searchDraft]);
+
+  // Reset page when filter changes
+  useEffect(() => { setCurrentPage(1); }, [filterStatus]);
+
   // ── Loaders ───────────────────────────────────────────────────────────────
   const loadOrders = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
     try {
-      const [oRes, pRes] = await Promise.all([ordersApi.list(), productsApi.list()]);
-      setOrders(Array.isArray(oRes.data) ? oRes.data : (oRes.data.results || []));
-      setProducts(Array.isArray(pRes.data) ? pRes.data : (pRes.data.results || []));
-    } catch {
-      toast({ title: "Failed to load orders", status: "error", duration: 3000 });
+      const params = { page: currentPage, page_size: PAGE_SIZE };
+      if (filterStatus !== "ALL") params.status = filterStatus;
+      if (search.trim()) params.search = search.trim();
+
+      const [oRes, sRes] = await Promise.all([
+        ordersApi.list(params),
+        ordersApi.summary(),
+      ]);
+
+      setOrders(oRes.data.results || []);
+      setTotalCount(oRes.data.count || 0);
+      setStatusCounts(sRes.data.by_status || {});
+    } catch (err) {
+      const msg = err?.code === "ECONNABORTED"
+        ? "Request timed out — is the backend running?"
+        : err?.response
+          ? `Server error ${err.response.status}`
+          : "Cannot reach server — run: python manage.py runserver";
+      setLoadError(msg);
     } finally {
       setLoading(false);
+    }
+  }, [currentPage, filterStatus, search]);
+
+  const loadProducts = useCallback(async () => {
+    try {
+      const { data } = await productsApi.list();
+      setProducts(Array.isArray(data) ? data : (data?.results || []));
+    } catch (_err) {
+      // non-blocking
+    }
+  }, []);
+
+  const loadKanban = useCallback(async () => {
+    setKanbanLoading(true);
+    try {
+      const { data } = await ordersApi.kanban();
+      setKanbanOrders(data.results || []);
+    } catch (err) {
+      toast({ title: "Failed to load kanban", status: "error", duration: 3000 });
+    } finally {
+      setKanbanLoading(false);
     }
   }, [toast]);
 
@@ -366,51 +433,47 @@ export default function OrdersPage() {
     try {
       const { data } = await ordersApi.analytics(analyticsDays);
       setAnalytics(data);
-    } catch {
+    } catch (err) {
       toast({ title: "Failed to load analytics", status: "error", duration: 3000 });
     } finally {
       setAnalyticsLoading(false);
     }
   }, [analyticsDays, toast]);
 
+  const loadReport = useCallback(async () => {
+    setRptLoading(true);
+    try {
+      const params = {};
+      if (rptStatus)   params.status   = rptStatus;
+      if (rptProduct)  params.product  = rptProduct;
+      if (rptDateFrom) params.date_from = rptDateFrom;
+      if (rptDateTo)   params.date_to   = rptDateTo;
+      if (rptCustomer.trim()) params.search = rptCustomer.trim();
+      const { data } = await ordersApi.export(params);
+      setRptOrders(data.results || []);
+    } catch (err) {
+      toast({ title: "Failed to load report", status: "error", duration: 3000 });
+    } finally {
+      setRptLoading(false);
+    }
+  }, [rptStatus, rptProduct, rptCustomer, rptDateFrom, rptDateTo, toast]);
+
+  // ── Effects ───────────────────────────────────────────────────────────────
   useEffect(() => { loadOrders(); }, [loadOrders]);
+  useEffect(() => { loadProducts(); }, [loadProducts]);
   useEffect(() => {
-    if (activeTab === 2 || activeTab === 3) loadAnalytics();
-  }, [activeTab, analyticsDays]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (activeTab === 1) loadKanban();
+    if (activeTab === 2) loadAnalytics();
+    if (activeTab === 3) loadReport();
+  }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (activeTab === 2) loadAnalytics();
+  }, [analyticsDays]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Derived data ──────────────────────────────────────────────────────────
-  const filteredOrders = useMemo(() => {
-    let list = orders;
-    if (filterStatus !== "ALL") list = list.filter((o) => o.status === filterStatus);
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter((o) =>
-        o.customer_name.toLowerCase().includes(q) ||
-        (o.product_name || "").toLowerCase().includes(q) ||
-        String(o.id).includes(q)
-      );
-    }
-    return list;
-  }, [orders, filterStatus, search]);
-
-  const reportOrders = useMemo(() => {
-    let list = orders;
-    if (rptStatus)   list = list.filter((o) => o.status === rptStatus);
-    if (rptProduct)  list = list.filter((o) => String(o.product) === rptProduct);
-    if (rptDateFrom) list = list.filter((o) => o.order_date >= rptDateFrom);
-    if (rptDateTo)   list = list.filter((o) => o.order_date <= rptDateTo);
-    if (rptCustomer.trim()) {
-      const q = rptCustomer.toLowerCase();
-      list = list.filter((o) => o.customer_name.toLowerCase().includes(q));
-    }
-    return list;
-  }, [orders, rptStatus, rptProduct, rptCustomer, rptDateFrom, rptDateTo]);
-
-  const statusCounts = useMemo(() => {
-    const c = { ALL: orders.length };
-    STATUS_KEYS.forEach((k) => { c[k] = orders.filter((o) => o.status === k).length; });
-    return c;
-  }, [orders]);
+  // ── Pagination helpers ────────────────────────────────────────────────────
+  const totalPages  = Math.ceil(totalCount / PAGE_SIZE) || 1;
+  const startRecord = (currentPage - 1) * PAGE_SIZE + 1;
+  const endRecord   = Math.min(currentPage * PAGE_SIZE, totalCount);
 
   // ── CRUD ──────────────────────────────────────────────────────────────────
   async function createOrder() {
@@ -479,6 +542,7 @@ export default function OrdersPage() {
       await ordersApi.updateStatus(id, newStatus);
       toast({ title: `Moved to ${STATUS_CONFIG[newStatus]?.label}`, status: "success", duration: 1800 });
       loadOrders();
+      if (activeTab === 1) loadKanban();
     } catch (err) {
       toast({ title: drfError(err, "Status update failed"), status: "error", duration: 3000 });
     }
@@ -491,6 +555,7 @@ export default function OrdersPage() {
       toast({ title: `Order #${cancelTarget.id} cancelled`, status: "info", duration: 2000 });
       cancelDlg.onClose();
       loadOrders();
+      if (activeTab === 1) loadKanban();
     } catch (err) {
       toast({ title: drfError(err, "Cancel failed"), status: "error", duration: 3000 });
     } finally {
@@ -505,7 +570,7 @@ export default function OrdersPage() {
       "Unit Price","Total (LKR)","Order Date","Delivery Date",
       "Status","Payment Status","Amount Paid","Shipping","Notes",
     ];
-    const rows = reportOrders.map((o) => [
+    const rows = rptOrders.map((o) => [
       o.id, o.customer_name, o.customer_phone || "", o.customer_email || "",
       o.product_name, Number(o.quantity).toFixed(2),
       Number(o.unit_price).toFixed(2), Number(o.total_amount).toFixed(2),
@@ -523,11 +588,23 @@ export default function OrdersPage() {
     );
   }
 
-  if (loading) {
+  // ── Error / loading states ────────────────────────────────────────────────
+  if (loading && orders.length === 0) {
     return (
-      <Flex justify="center" align="center" minH="200px" direction="column" gap={3}>
+      <Flex justify="center" align="center" minH="300px" direction="column" gap={3}>
         <Spinner size="xl" color="blue.500" thickness="3px" />
         <Text color="gray.400" fontSize="sm">Loading orders…</Text>
+      </Flex>
+    );
+  }
+
+  if (loadError && orders.length === 0) {
+    return (
+      <Flex justify="center" align="center" minH="300px" direction="column" gap={4}>
+        <Text fontSize="3xl">⚠️</Text>
+        <Text fontWeight="700" fontSize="md" color="red.500">Failed to load orders</Text>
+        <Text fontSize="sm" color="gray.500" textAlign="center" maxW="400px">{loadError}</Text>
+        <Button colorScheme="blue" borderRadius="10px" onClick={loadOrders}>Retry</Button>
       </Flex>
     );
   }
@@ -539,7 +616,9 @@ export default function OrdersPage() {
       <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
         <Box>
           <Heading size="lg">Order Management</Heading>
-          <Text fontSize="sm" color={textMuted}>{orders.length} total orders</Text>
+          <Text fontSize="sm" color={textMuted}>
+            {totalCount.toLocaleString()} total orders
+          </Text>
         </Box>
         <Button leftIcon={<FiPlus />} colorScheme="blue" borderRadius="10px" fontWeight="700"
           onClick={() => { setCreateForm(EMPTY_FORM); createModal.onOpen(); }}>
@@ -549,19 +628,23 @@ export default function OrdersPage() {
 
       <Tabs index={activeTab} onChange={setActiveTab} isLazy variant="enclosed" colorScheme="blue">
         <TabList borderColor={tabBorderColor}>
-          <Tab fontWeight="600" fontSize="sm"><Icon as={FiFileText}    mr={2} />Customer Orders</Tab>
+          <Tab fontWeight="600" fontSize="sm"><Icon as={FiFileText}     mr={2} />Customer Orders</Tab>
           <Tab fontWeight="600" fontSize="sm"><Icon as={FiChevronRight} mr={2} />Order Workflow</Tab>
-          <Tab fontWeight="600" fontSize="sm"><Icon as={FiBarChart2}   mr={2} />Analytics</Tab>
-          <Tab fontWeight="600" fontSize="sm"><Icon as={FiList}        mr={2} />Reports</Tab>
+          <Tab fontWeight="600" fontSize="sm"><Icon as={FiBarChart2}    mr={2} />Analytics</Tab>
+          <Tab fontWeight="600" fontSize="sm"><Icon as={FiList}         mr={2} />Reports</Tab>
         </TabList>
 
         <TabPanels>
 
-          {/* ── Tab 1: Customer Orders ───────────────────────────────────── */}
+          {/* ── Tab 1: Customer Orders (paginated) ──────────────────────── */}
           <TabPanel px={0} pt={5}>
+            {/* Filters */}
             <Flex gap={2} mb={4} wrap="wrap" align="center">
               {["ALL", ...STATUS_KEYS].map((s) => {
                 const cfg = s === "ALL" ? { label: "All", scheme: "gray" } : STATUS_CONFIG[s];
+                const cnt = s === "ALL"
+                  ? Object.values(statusCounts).reduce((a, b) => a + b, 0)
+                  : (statusCounts[s] ?? 0);
                 return (
                   <Button key={s} size="sm" borderRadius="full" fontWeight="700"
                     colorScheme={filterStatus === s ? cfg.scheme : "gray"}
@@ -571,16 +654,26 @@ export default function OrdersPage() {
                     <Badge ml={2} borderRadius="full" fontSize="10px"
                       bg={filterStatus === s ? "whiteAlpha.300" : "gray.100"}
                       color={filterStatus === s ? "white" : "gray.600"}>
-                      {statusCounts[s] ?? 0}
+                      {cnt}
                     </Badge>
                   </Button>
                 );
               })}
-              <Input value={search} onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search customer / product…" borderRadius="10px" maxW="240px"
-                bg={inputBg} fontSize="sm" ml="auto" />
+              <HStack ml="auto" spacing={2}>
+                <Input
+                  value={searchDraft}
+                  onChange={(e) => setSearchDraft(e.target.value)}
+                  placeholder="Search customer / phone…"
+                  borderRadius="10px" maxW="220px" bg={inputBg} fontSize="sm"
+                  leftElement={<Icon as={FiSearch} color="gray.400" ml={3} />}
+                />
+                <IconButton icon={<FiRefreshCw />} variant="ghost" size="sm"
+                  onClick={loadOrders} aria-label="Refresh"
+                  isLoading={loading} />
+              </HStack>
             </Flex>
 
+            {/* Table */}
             <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
               <TableContainer>
                 <Table variant="simple" size="sm">
@@ -599,13 +692,25 @@ export default function OrdersPage() {
                     </Tr>
                   </Thead>
                   <Tbody>
-                    {filteredOrders.length === 0 ? (
+                    {loading ? (
+                      <Tr><Td colSpan={10}>
+                        <Center py={6}><Spinner size="md" color="blue.400" /></Center>
+                      </Td></Tr>
+                    ) : orders.length === 0 ? (
                       <Tr><Td colSpan={10}>
                         <Center py={8} color="gray.400">
-                          <Text fontSize="sm">No orders match your filter.</Text>
+                          <VStack spacing={1}>
+                            <Text fontSize="sm">No orders match your filter.</Text>
+                            {(search || filterStatus !== "ALL") && (
+                              <Button size="xs" variant="link" colorScheme="blue"
+                                onClick={() => { setSearchDraft(""); setSearch(""); setFilterStatus("ALL"); }}>
+                                Clear filters
+                              </Button>
+                            )}
+                          </VStack>
                         </Center>
                       </Td></Tr>
-                    ) : filteredOrders.map((o) => {
+                    ) : orders.map((o) => {
                       const cfg      = STATUS_CONFIG[o.status] || {};
                       const nextList = cfg.next || [];
                       return (
@@ -632,7 +737,7 @@ export default function OrdersPage() {
                           <Td><PaymentBadge paymentStatus={o.payment_status} /></Td>
                           <Td>
                             <HStack spacing={1}>
-                              <Tooltip label="Edit order">
+                              <Tooltip label="Edit">
                                 <IconButton icon={<FiEdit2 />} size="xs" variant="ghost"
                                   colorScheme="gray" onClick={() => openEdit(o)} aria-label="Edit" />
                               </Tooltip>
@@ -670,45 +775,85 @@ export default function OrdersPage() {
                 </Table>
               </TableContainer>
             </Box>
+
+            {/* Pagination */}
+            {totalCount > PAGE_SIZE && (
+              <Flex justify="space-between" align="center" mt={4} wrap="wrap" gap={2}>
+                <Text fontSize="13px" color={textMuted}>
+                  Showing {startRecord}–{endRecord} of {totalCount.toLocaleString()} orders
+                </Text>
+                <HStack spacing={2}>
+                  <Button size="sm" leftIcon={<FiChevronLeft />} borderRadius="8px"
+                    isDisabled={currentPage <= 1}
+                    onClick={() => setCurrentPage((p) => p - 1)}>
+                    Prev
+                  </Button>
+                  <Text fontSize="13px" color={textMuted} minW="80px" textAlign="center">
+                    Page {currentPage} / {totalPages}
+                  </Text>
+                  <Button size="sm" rightIcon={<FiChevronRight />} borderRadius="8px"
+                    isDisabled={currentPage >= totalPages}
+                    onClick={() => setCurrentPage((p) => p + 1)}>
+                    Next
+                  </Button>
+                </HStack>
+              </Flex>
+            )}
           </TabPanel>
 
-          {/* ── Tab 2: Order Workflow (Kanban) ───────────────────────────── */}
+          {/* ── Tab 2: Order Workflow (Kanban — active orders only) ──────── */}
           <TabPanel px={0} pt={5}>
-            <SimpleGrid columns={{ base: 1, md: 2, xl: 4 }} spacing={4}>
-              {STATUS_KEYS.map((statusKey) => {
-                const cfg     = STATUS_CONFIG[statusKey];
-                const colOrds = orders.filter((o) => o.status === statusKey);
-                const colRev  = colOrds.reduce((s, o) => s + parseFloat(o.total_amount || 0), 0);
-                return (
-                  <Box key={statusKey}>
-                    <Flex justify="space-between" align="center" mb={3} px={3} py={2.5}
-                      borderRadius="10px" bg={`${cfg.color}14`}
-                      borderBottom="2px solid" borderColor={cfg.color}>
-                      <Text fontWeight="800" fontSize="sm" color={cfg.color}>{cfg.label}</Text>
-                      <Badge colorScheme={cfg.scheme} borderRadius="full" px={2}>{colOrds.length}</Badge>
-                    </Flex>
-                    {colOrds.length > 0 && (
-                      <Text fontSize="11px" color={textMuted} mb={2} ml={1}>
-                        LKR {colRev.toLocaleString("en-US", { maximumFractionDigits: 0 })} total
-                      </Text>
-                    )}
-                    <VStack spacing={3} align="stretch">
-                      {colOrds.length === 0 ? (
-                        <Center py={8} color="gray.300" flexDirection="column" gap={2}>
-                          <Icon as={FiFileText} boxSize={7} />
-                          <Text fontSize="12px">No orders</Text>
-                        </Center>
-                      ) : colOrds.map((o) => (
-                        <OrderKanbanCard key={o.id} order={o}
-                          onEdit={openEdit} onStatusMove={handleStatusMove}
-                          onCancel={(ord) => { setCancelTarget(ord); cancelDlg.onOpen(); }}
-                          textMuted={textMuted} cardBg={cardBg} borderColor={borderColor} />
-                      ))}
-                    </VStack>
-                  </Box>
-                );
-              })}
-            </SimpleGrid>
+            <Flex justify="space-between" align="center" mb={5}>
+              <Text fontSize="sm" color={textMuted}>
+                Active orders (Pending + Confirmed) — up to 300 shown
+              </Text>
+              <Button size="sm" leftIcon={<FiRefreshCw />} variant="ghost"
+                onClick={loadKanban} isLoading={kanbanLoading}>
+                Refresh
+              </Button>
+            </Flex>
+
+            {kanbanLoading ? (
+              <Flex justify="center" py={16}><Spinner size="lg" color="blue.400" /></Flex>
+            ) : (
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
+                {["PENDING","CONFIRMED"].map((statusKey) => {
+                  const cfg     = STATUS_CONFIG[statusKey];
+                  const colOrds = kanbanOrders.filter((o) => o.status === statusKey);
+                  const colRev  = colOrds.reduce((s, o) => s + parseFloat(o.total_amount || 0), 0);
+                  return (
+                    <Box key={statusKey}>
+                      <Flex justify="space-between" align="center" mb={3} px={3} py={2.5}
+                        borderRadius="10px" bg={`${cfg.color}14`}
+                        borderBottom="2px solid" borderColor={cfg.color}>
+                        <Text fontWeight="800" fontSize="sm" color={cfg.color}>{cfg.label}</Text>
+                        <Badge colorScheme={cfg.scheme} borderRadius="full" px={2}>
+                          {colOrds.length}
+                        </Badge>
+                      </Flex>
+                      {colOrds.length > 0 && (
+                        <Text fontSize="11px" color={textMuted} mb={2} ml={1}>
+                          LKR {colRev.toLocaleString("en-US", { maximumFractionDigits: 0 })} total
+                        </Text>
+                      )}
+                      <VStack spacing={3} align="stretch" maxH="70vh" overflowY="auto">
+                        {colOrds.length === 0 ? (
+                          <Center py={8} color="gray.300" flexDirection="column" gap={2}>
+                            <Icon as={FiFileText} boxSize={7} />
+                            <Text fontSize="12px">No {cfg.label.toLowerCase()} orders</Text>
+                          </Center>
+                        ) : colOrds.map((o) => (
+                          <OrderKanbanCard key={o.id} order={o}
+                            onEdit={openEdit} onStatusMove={handleStatusMove}
+                            onCancel={(ord) => { setCancelTarget(ord); cancelDlg.onOpen(); }}
+                            textMuted={textMuted} cardBg={cardBg} borderColor={borderColor} />
+                        ))}
+                      </VStack>
+                    </Box>
+                  );
+                })}
+              </SimpleGrid>
+            )}
           </TabPanel>
 
           {/* ── Tab 3: Analytics ─────────────────────────────────────────── */}
@@ -717,7 +862,7 @@ export default function OrdersPage() {
               <Text fontWeight="700" fontSize="sm">Order & Revenue Analytics</Text>
               <HStack spacing={2}>
                 <Text fontSize="12px" color={textMuted}>Period:</Text>
-                {[7, 30, 90].map((d) => (
+                {[7,30,90].map((d) => (
                   <Button key={d} size="sm" borderRadius="full" fontWeight="600"
                     colorScheme={analyticsDays === d ? "blue" : "gray"}
                     variant={analyticsDays === d ? "solid" : "outline"}
@@ -736,7 +881,6 @@ export default function OrdersPage() {
               </Flex>
             ) : !analytics ? null : (
               <VStack align="stretch" spacing={6}>
-                {/* KPIs */}
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
                   <KpiCard label="Revenue (Period)" icon={FiTrendingUp} color="#4CAF1A"
                     value={`LKR ${Number(analytics.summary.period_revenue).toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
@@ -752,7 +896,6 @@ export default function OrdersPage() {
                     sub="Awaiting confirmation" cardBg={cardBg} borderColor={borderColor} />
                 </SimpleGrid>
 
-                {/* Status summary */}
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3}>
                   {STATUS_KEYS.map((s) => {
                     const cfg = STATUS_CONFIG[s];
@@ -761,14 +904,13 @@ export default function OrdersPage() {
                       <Box key={s} bg={cardBg} borderRadius="12px" p={3}
                         border="1px solid" borderColor={borderColor}
                         borderLeft="3px solid" borderLeftColor={cfg.color}>
-                        <Text fontSize="20px" fontWeight="800">{cnt}</Text>
+                        <Text fontSize="20px" fontWeight="800">{cnt.toLocaleString()}</Text>
                         <Text fontSize="12px" color={textMuted}>{cfg.label}</Text>
                       </Box>
                     );
                   })}
                 </SimpleGrid>
 
-                {/* Daily revenue trend */}
                 {analytics.daily_trend.length > 0 && (
                   <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
                     <Text fontWeight="700" fontSize="sm" mb={4}>
@@ -796,7 +938,6 @@ export default function OrdersPage() {
                   </Box>
                 )}
 
-                {/* Monthly + Customers + Products + Payment */}
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
                   {analytics.monthly_revenue.length > 0 && (
                     <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
@@ -808,7 +949,7 @@ export default function OrdersPage() {
                           <XAxis dataKey="month_label" tick={{ fontSize: 9 }} angle={-35} textAnchor="end" />
                           <YAxis tick={{ fontSize: 10 }} />
                           <ReTooltip content={<ChartTip />} />
-                          <Bar dataKey="revenue" name="Revenue (LKR)" radius={[4, 4, 0, 0]}>
+                          <Bar dataKey="revenue" name="Revenue (LKR)" radius={[4,4,0,0]}>
                             {analytics.monthly_revenue.map((_, i) => (
                               <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                             ))}
@@ -824,7 +965,7 @@ export default function OrdersPage() {
                       <ResponsiveContainer width="100%" height={220}>
                         <BarChart layout="vertical"
                           data={analytics.top_customers.map((c) => ({
-                            name: c.customer_name.length > 14 ? c.customer_name.slice(0, 13) + "…" : c.customer_name,
+                            name: c.customer_name.length > 14 ? c.customer_name.slice(0,13)+"…" : c.customer_name,
                             revenue: c.total_revenue,
                           }))}
                           margin={{ top: 5, right: 50, left: 110, bottom: 5 }}>
@@ -832,7 +973,7 @@ export default function OrdersPage() {
                           <XAxis type="number" tick={{ fontSize: 10 }} />
                           <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={110} />
                           <ReTooltip content={<ChartTip />} />
-                          <Bar dataKey="revenue" name="Revenue (LKR)" radius={[0, 4, 4, 0]}>
+                          <Bar dataKey="revenue" name="Revenue (LKR)" radius={[0,4,4,0]}>
                             {analytics.top_customers.map((_, i) => (
                               <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                             ))}
@@ -848,7 +989,7 @@ export default function OrdersPage() {
                       <ResponsiveContainer width="100%" height={220}>
                         <BarChart layout="vertical"
                           data={analytics.top_products.map((p) => ({
-                            name: p.name.length > 14 ? p.name.slice(0, 13) + "…" : p.name,
+                            name: p.name.length > 14 ? p.name.slice(0,13)+"…" : p.name,
                             revenue: p.total_revenue,
                           }))}
                           margin={{ top: 5, right: 50, left: 110, bottom: 5 }}>
@@ -856,7 +997,7 @@ export default function OrdersPage() {
                           <XAxis type="number" tick={{ fontSize: 10 }} />
                           <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={110} />
                           <ReTooltip content={<ChartTip />} />
-                          <Bar dataKey="revenue" name="Revenue (LKR)" radius={[0, 4, 4, 0]}>
+                          <Bar dataKey="revenue" name="Revenue (LKR)" radius={[0,4,4,0]}>
                             {analytics.top_products.map((_, i) => (
                               <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                             ))}
@@ -866,21 +1007,20 @@ export default function OrdersPage() {
                     </Box>
                   )}
 
-                  {/* Payment breakdown */}
                   <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
                     <Text fontWeight="700" fontSize="sm" mb={4}>Payment Status Breakdown</Text>
                     <VStack align="stretch" spacing={3}>
                       {Object.entries(PAYMENT_CONFIG).map(([k, cfg]) => {
                         const cnt  = analytics.by_payment[k] || 0;
-                        const tot  = orders.length || 1;
+                        const tot  = Object.values(analytics.by_payment).reduce((a,b)=>a+b,0) || 1;
                         const pct  = Math.round((cnt / tot) * 100);
-                        const barColor = k === "PAID" ? "green.400" : k === "PARTIAL" ? "orange.400" :
-                                         k === "REFUNDED" ? "purple.400" : "red.400";
+                        const barColor = k==="PAID" ? "green.400" : k==="PARTIAL" ? "orange.400" :
+                                         k==="REFUNDED" ? "purple.400" : "red.400";
                         return (
                           <Box key={k}>
                             <Flex justify="space-between" mb={1}>
                               <Badge colorScheme={cfg.scheme} fontSize="9px">{cfg.label}</Badge>
-                              <Text fontSize="12px" color={textMuted}>{cnt} ({pct}%)</Text>
+                              <Text fontSize="12px" color={textMuted}>{cnt.toLocaleString()} ({pct}%)</Text>
                             </Flex>
                             <Box h="6px" borderRadius="full" bg="gray.100">
                               <Box h="6px" borderRadius="full" w={`${pct}%`} bg={barColor} />
@@ -897,7 +1037,7 @@ export default function OrdersPage() {
 
           {/* ── Tab 4: Reports ───────────────────────────────────────────── */}
           <TabPanel px={0} pt={5}>
-            <Flex gap={3} mb={5} wrap="wrap" align="flex-end">
+            <Flex gap={3} mb={4} wrap="wrap" align="flex-end">
               <FormControl w="180px">
                 <FormLabel fontSize="11px" fontWeight="600" mb={1}>Customer</FormLabel>
                 <Input size="sm" borderRadius="8px" bg={inputBg} fontSize="12px"
@@ -934,28 +1074,36 @@ export default function OrdersPage() {
                 <Input type="date" size="sm" borderRadius="8px" bg={inputBg} fontSize="12px"
                   value={rptDateTo} onChange={(e) => setRptDateTo(e.target.value)} />
               </FormControl>
+              <Button size="sm" colorScheme="blue" borderRadius="8px"
+                onClick={loadReport} isLoading={rptLoading}>
+                Apply Filters
+              </Button>
               <Button size="sm" leftIcon={<FiDownload />} colorScheme="green"
-                borderRadius="8px" onClick={exportCSV}>
+                borderRadius="8px" onClick={exportCSV} isDisabled={rptOrders.length === 0}>
                 Export CSV
               </Button>
               {(rptStatus || rptProduct || rptCustomer || rptDateFrom || rptDateTo) && (
                 <Button size="sm" leftIcon={<FiX />} variant="ghost" colorScheme="red"
-                  onClick={() => { setRptStatus(""); setRptProduct(""); setRptCustomer(""); setRptDateFrom(""); setRptDateTo(""); }}>
+                  onClick={() => {
+                    setRptStatus(""); setRptProduct(""); setRptCustomer("");
+                    setRptDateFrom(""); setRptDateTo("");
+                    setRptOrders([]);
+                  }}>
                   Clear
                 </Button>
               )}
             </Flex>
 
-            <Flex justify="space-between" align="center" mb={3}>
-              <Text fontSize="12px" color={textMuted}>
-                {reportOrders.length} order{reportOrders.length !== 1 ? "s" : ""} · LKR{" "}
-                {reportOrders
+            {rptOrders.length > 0 && (
+              <Text fontSize="12px" color={textMuted} mb={3}>
+                {rptOrders.length} order{rptOrders.length !== 1 ? "s" : ""} found · LKR{" "}
+                {rptOrders
                   .filter((o) => ["CONFIRMED","FULFILLED"].includes(o.status))
                   .reduce((s, o) => s + parseFloat(o.total_amount || 0), 0)
                   .toLocaleString("en-US", { maximumFractionDigits: 0 })}{" "}
                 confirmed revenue
               </Text>
-            </Flex>
+            )}
 
             <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
               <TableContainer>
@@ -972,17 +1120,20 @@ export default function OrdersPage() {
                       <Th>Delivery</Th>
                       <Th>Status</Th>
                       <Th>Payment</Th>
-                      <Th isNumeric>Paid (LKR)</Th>
                     </Tr>
                   </Thead>
                   <Tbody>
-                    {reportOrders.length === 0 ? (
-                      <Tr><Td colSpan={11}>
+                    {rptLoading ? (
+                      <Tr><Td colSpan={10}>
+                        <Center py={6}><Spinner size="md" color="blue.400" /></Center>
+                      </Td></Tr>
+                    ) : rptOrders.length === 0 ? (
+                      <Tr><Td colSpan={10}>
                         <Center py={8} color="gray.400">
-                          <Text fontSize="sm">No orders match your filters.</Text>
+                          <Text fontSize="sm">Set filters above and click Apply Filters to search.</Text>
                         </Center>
                       </Td></Tr>
-                    ) : reportOrders.map((o) => (
+                    ) : rptOrders.map((o) => (
                       <Tr key={o.id} _hover={{ bg: hoverBg }}>
                         <Td fontWeight="700" fontSize="12px" color={textMuted}>#{o.id}</Td>
                         <Td>
@@ -1003,11 +1154,6 @@ export default function OrdersPage() {
                         <Td fontSize="12px" color={textMuted}>{o.delivery_date || "—"}</Td>
                         <Td><StatusBadge status={o.status} /></Td>
                         <Td><PaymentBadge paymentStatus={o.payment_status} /></Td>
-                        <Td isNumeric fontSize="12px">
-                          {Number(o.payment_amount || 0) > 0
-                            ? Number(o.payment_amount).toLocaleString("en-US", { maximumFractionDigits: 0 })
-                            : "—"}
-                        </Td>
                       </Tr>
                     ))}
                   </Tbody>
@@ -1015,6 +1161,7 @@ export default function OrdersPage() {
               </TableContainer>
             </Box>
           </TabPanel>
+
         </TabPanels>
       </Tabs>
 
@@ -1072,7 +1219,7 @@ export default function OrdersPage() {
             <AlertDialogHeader fontSize="md" fontWeight="700">Cancel Order</AlertDialogHeader>
             <AlertDialogBody fontSize="sm">
               Cancel <strong>Order #{cancelTarget?.id}</strong> for{" "}
-              <strong>{cancelTarget?.customer_name}</strong>? This sets the order to CANCELLED.
+              <strong>{cancelTarget?.customer_name}</strong>?
             </AlertDialogBody>
             <AlertDialogFooter gap={3}>
               <Button ref={cancelRef} onClick={cancelDlg.onClose} size="sm">Keep Order</Button>
