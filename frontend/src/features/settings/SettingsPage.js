@@ -7,17 +7,21 @@ import {
   SimpleGrid, Progress, Alert, AlertIcon, AlertDescription,
   Modal, ModalOverlay, ModalContent, ModalHeader,
   ModalBody, ModalFooter, ModalCloseButton, useDisclosure,
-  InputGroup, InputRightElement, Spinner,
+  InputGroup, InputRightElement, Spinner, Table, Thead, Tbody, Tr, Th, Td,
+  PinInput, PinInputField,
 } from "@chakra-ui/react";
 import {
-  FiUser, FiMail, FiShield, FiBell, FiInfo,
-  FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
-  FiCheckCircle, FiActivity, FiDownload,
-  FiCpu, FiDatabase, FiCode, FiWifi, FiWifiOff,
+  FiUser, FiShield, FiBell, FiInfo, FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
+  FiCheckCircle, FiActivity, FiDownload, FiCpu, FiDatabase, FiCode, FiWifi,
+  FiWifiOff, FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
+import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../../context/AuthContext";
-import { updateProfile, changePassword, getPreferences, updatePreferences } from "../../api/auth";
+import {
+  updateProfile, changePassword, getPreferences, updatePreferences,
+  getMFASetup, verifyMFASetup, disableMFA, getActivityLog,
+} from "../../api/auth";
 
 // ── Role config ───────────────────────────────────────────────────────────────
 const ROLE_META = {
@@ -247,36 +251,186 @@ function ProfileTab({ user }) {
   );
 }
 
+// ── Action badge colours for activity log ────────────────────────────────────
+const ACTION_META = {
+  LOGIN:           { label: "Login",            color: "green",  icon: FiLogIn       },
+  LOGIN_FAILED:    { label: "Failed Login",      color: "red",    icon: FiAlertTriangle },
+  LOGOUT:          { label: "Logout",            color: "gray",   icon: FiLogIn       },
+  PASSWORD_CHANGE: { label: "Password Changed",  color: "orange", icon: FiKey         },
+  PROFILE_UPDATE:  { label: "Profile Updated",   color: "blue",   icon: FiUser        },
+  MFA_ENABLED:     { label: "MFA Enabled",       color: "purple", icon: FiLock        },
+  MFA_DISABLED:    { label: "MFA Disabled",      color: "yellow", icon: FiUnlock      },
+  ACCOUNT_LOCKED:  { label: "Account Locked",    color: "red",    icon: FiAlertTriangle },
+  PASSWORD_RESET:  { label: "Password Reset",    color: "teal",   icon: FiKey         },
+};
+
+// ── MFA Setup component ───────────────────────────────────────────────────────
+function MFASection({ user, onMFAChange }) {
+  const toast  = useToast();
+  const [setup, setSetup]   = useState(null);   // { secret, uri, mfa_enabled }
+  const [step, setStep]     = useState("idle"); // idle | qr | verify | disable
+  const [otp, setOtp]       = useState("");
+  const [busy, setBusy]     = useState(false);
+
+  const startSetup = async () => {
+    setBusy(true);
+    try {
+      const data = await getMFASetup();
+      setSetup(data);
+      setStep(data.mfa_enabled ? "disable" : "qr");
+    } catch { toast({ title: "Failed to load MFA setup", status: "error", duration: 3000 }); }
+    finally { setBusy(false); }
+  };
+
+  const confirmEnable = async () => {
+    if (otp.length < 6) return;
+    setBusy(true);
+    try {
+      await verifyMFASetup(otp);
+      toast({ title: "MFA enabled", description: "Your account is now protected with 2FA.", status: "success", duration: 4000, isClosable: true });
+      setStep("idle"); setOtp(""); onMFAChange(true);
+    } catch (err) {
+      toast({ title: err?.response?.data?.error || "Invalid code", status: "error", duration: 3000 });
+      setOtp("");
+    } finally { setBusy(false); }
+  };
+
+  const confirmDisable = async () => {
+    if (otp.length < 6) return;
+    setBusy(true);
+    try {
+      await disableMFA(otp);
+      toast({ title: "MFA disabled", status: "info", duration: 3000, isClosable: true });
+      setStep("idle"); setOtp(""); onMFAChange(false);
+    } catch (err) {
+      toast({ title: err?.response?.data?.error || "Invalid code", status: "error", duration: 3000 });
+      setOtp("");
+    } finally { setBusy(false); }
+  };
+
+  if (step === "qr" && setup) {
+    return (
+      <VStack spacing={5} align="stretch">
+        <Alert status="info" borderRadius="10px" fontSize="sm">
+          <AlertIcon />
+          <AlertDescription>Scan this QR code with Google Authenticator, Authy, or any TOTP app.</AlertDescription>
+        </Alert>
+        <Flex justify="center">
+          <Box p={4} bg="white" borderRadius="12px" border="1px solid" borderColor="gray.200">
+            <QRCodeSVG value={setup.uri} size={180} />
+          </Box>
+        </Flex>
+        <Box bg="gray.50" borderRadius="10px" p={4} fontSize="xs" color="gray.500" textAlign="center">
+          Manual key: <Text as="span" fontWeight="700" fontFamily="mono" color="#1E293B">{setup.secret}</Text>
+        </Box>
+        <Text fontSize="sm" color="#475569" textAlign="center">Enter the 6-digit code from your app to confirm:</Text>
+        <HStack justify="center">
+          <PinInput otp size="md" value={otp} onChange={setOtp} onComplete={confirmEnable}>
+            {[0,1,2,3,4,5].map((i) => (
+              <PinInputField key={i} borderColor="#CBD5E1" focusBorderColor="#4CAF1A" borderRadius="8px" fontWeight="700" />
+            ))}
+          </PinInput>
+        </HStack>
+        <HStack>
+          <Button variant="ghost" size="sm" onClick={() => { setStep("idle"); setOtp(""); }}>Cancel</Button>
+          <Button colorScheme="spice" size="sm" leftIcon={<FiLock />}
+            onClick={confirmEnable} isLoading={busy} isDisabled={otp.length < 6} flex={1}>
+            Enable MFA
+          </Button>
+        </HStack>
+      </VStack>
+    );
+  }
+
+  if (step === "disable") {
+    return (
+      <VStack spacing={4} align="stretch">
+        <Alert status="warning" borderRadius="10px" fontSize="sm">
+          <AlertIcon />
+          <AlertDescription>Enter your current authenticator code to disable MFA.</AlertDescription>
+        </Alert>
+        <HStack justify="center">
+          <PinInput otp size="md" value={otp} onChange={setOtp} onComplete={confirmDisable}>
+            {[0,1,2,3,4,5].map((i) => (
+              <PinInputField key={i} borderColor="#CBD5E1" focusBorderColor="red.400" borderRadius="8px" fontWeight="700" />
+            ))}
+          </PinInput>
+        </HStack>
+        <HStack>
+          <Button variant="ghost" size="sm" onClick={() => { setStep("idle"); setOtp(""); }}>Cancel</Button>
+          <Button colorScheme="red" size="sm" leftIcon={<FiUnlock />}
+            onClick={confirmDisable} isLoading={busy} isDisabled={otp.length < 6} flex={1}>
+            Disable MFA
+          </Button>
+        </HStack>
+      </VStack>
+    );
+  }
+
+  // Idle state
+  return (
+    <Flex align="center" justify="space-between" p={4}
+      bg={user.mfa_enabled ? "green.50" : "orange.50"} borderRadius="12px"
+      border="1px solid" borderColor={user.mfa_enabled ? "green.100" : "orange.100"}>
+      <HStack spacing={3}>
+        <Icon as={user.mfa_enabled ? FiLock : FiUnlock}
+          color={user.mfa_enabled ? "green.500" : "orange.400"} boxSize={5} />
+        <Box>
+          <Text fontSize="sm" fontWeight="700" color="#1E293B">
+            {user.mfa_enabled ? "MFA is Enabled" : "MFA is Disabled"}
+          </Text>
+          <Text fontSize="xs" color="gray.500">
+            {user.mfa_enabled ? "Your account is protected with TOTP authentication." : "Enable for extra login security."}
+          </Text>
+        </Box>
+      </HStack>
+      <Button size="sm" colorScheme={user.mfa_enabled ? "red" : "spice"}
+        variant={user.mfa_enabled ? "outline" : "solid"}
+        isLoading={busy} onClick={startSetup}>
+        {user.mfa_enabled ? "Disable" : "Enable MFA"}
+      </Button>
+    </Flex>
+  );
+}
+
 // ── Security tab ──────────────────────────────────────────────────────────────
 function SecurityTab() {
+  const { user } = useAuth();
   const toast = useToast();
-  const [form, setForm]   = useState({ current: "", next: "", confirm: "" });
+  const [form, setForm]     = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [mfaEnabled, setMfaEnabled] = useState(user?.mfa_enabled ?? false);
+  const [logs, setLogs]     = useState([]);
+  const [logsLoading, setLogsLoading] = useState(true);
+
+  useEffect(() => {
+    getActivityLog()
+      .then(setLogs)
+      .catch(() => {})
+      .finally(() => setLogsLoading(false));
+  }, []);
 
   const validate = () => {
     const e = {};
-    if (!form.current)                         e.current = "Current password is required.";
-    if (!form.next || form.next.length < 8)    e.next    = "At least 8 characters required.";
-    if (form.next !== form.confirm)            e.confirm = "Passwords do not match.";
+    if (!form.current)                      e.current = "Current password is required.";
+    if (!form.next || form.next.length < 8) e.next    = "At least 8 characters required.";
+    if (form.next !== form.confirm)         e.confirm = "Passwords do not match.";
     return e;
   };
 
   const handleSubmit = async () => {
     const e = validate();
     if (Object.keys(e).length) { setErrors(e); return; }
-    setErrors({});
-    setSaving(true);
+    setErrors({}); setSaving(true);
     try {
       await changePassword({ current_password: form.current, new_password: form.next });
-      toast({ title: "Password changed", description: "Your password has been updated.", status: "success", duration: 4000, isClosable: true, borderRadius: "10px" });
+      toast({ title: "Password changed", description: "Updated successfully.", status: "success", duration: 4000, isClosable: true, borderRadius: "10px" });
       setForm({ current: "", next: "", confirm: "" });
+      setLogs((prev) => [{ id: Date.now(), action: "PASSWORD_CHANGE", detail: "", created_at: new Date().toISOString(), ip_address: null }, ...prev]);
     } catch (err) {
-      const msg = err?.response?.data?.error || "Incorrect current password.";
-      setErrors({ current: msg });
-    } finally {
-      setSaving(false);
-    }
+      setErrors({ current: err?.response?.data?.error || "Incorrect current password." });
+    } finally { setSaving(false); }
   };
 
   const strength =
@@ -286,10 +440,16 @@ function SecurityTab() {
 
   return (
     <VStack spacing={5} align="stretch">
+      {/* MFA */}
+      <SectionCard title="Multi-Factor Authentication (TOTP)" icon={FiShield}>
+        <MFASection user={{ ...user, mfa_enabled: mfaEnabled }} onMFAChange={setMfaEnabled} />
+      </SectionCard>
+
+      {/* Change password */}
       <SectionCard title="Change Password" icon={FiKey}>
         <Alert status="info" borderRadius="10px" mb={5} fontSize="sm">
           <AlertIcon />
-          <AlertDescription>Use at least 8 characters with numbers and symbols.</AlertDescription>
+          <AlertDescription>bcrypt-encrypted · min 8 chars · uppercase, number &amp; symbol required</AlertDescription>
         </Alert>
         <VStack spacing={4} maxW="420px">
           <PasswordField label="Current Password" value={form.current} error={errors.current}
@@ -315,18 +475,48 @@ function SecurityTab() {
         </VStack>
       </SectionCard>
 
-      <SectionCard title="Active Sessions" icon={FiActivity}>
-        <Flex align="center" justify="space-between" p={4} bg="green.50"
-          borderRadius="12px" border="1px solid" borderColor="green.100">
-          <HStack spacing={3}>
-            <Icon as={FiCheckCircle} color="green.500" />
-            <Box>
-              <Text fontSize="sm" fontWeight="600" color="#1E293B">Current Session</Text>
-              <Text fontSize="xs" color="gray.400">This browser — Active now</Text>
-            </Box>
-          </HStack>
-          <Badge colorScheme="green" borderRadius="full">Active</Badge>
-        </Flex>
+      {/* Activity log */}
+      <SectionCard title="Account Activity Log" icon={FiActivity}>
+        {logsLoading ? (
+          <Flex justify="center" py={6}><Spinner color="blue.400" /></Flex>
+        ) : logs.length === 0 ? (
+          <Text fontSize="sm" color="gray.400" textAlign="center" py={4}>No activity recorded yet.</Text>
+        ) : (
+          <Box overflowX="auto">
+            <Table size="sm" variant="simple">
+              <Thead>
+                <Tr>
+                  <Th>Event</Th>
+                  <Th>Detail</Th>
+                  <Th>IP Address</Th>
+                  <Th>Time</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {logs.map((log) => {
+                  const meta = ACTION_META[log.action] || { label: log.action, color: "gray", icon: FiClock };
+                  return (
+                    <Tr key={log.id}>
+                      <Td>
+                        <HStack spacing={2}>
+                          <Icon as={meta.icon} color={`${meta.color}.500`} fontSize="13px" />
+                          <Badge colorScheme={meta.color} borderRadius="full" fontSize="10px">{meta.label}</Badge>
+                        </HStack>
+                      </Td>
+                      <Td><Text fontSize="xs" color="gray.500">{log.detail || "—"}</Text></Td>
+                      <Td><Text fontSize="xs" fontFamily="mono" color="gray.500">{log.ip_address || "—"}</Text></Td>
+                      <Td>
+                        <Text fontSize="xs" color="gray.400">
+                          {new Date(log.created_at).toLocaleString("en-US", { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" })}
+                        </Text>
+                      </Td>
+                    </Tr>
+                  );
+                })}
+              </Tbody>
+            </Table>
+          </Box>
+        )}
       </SectionCard>
     </VStack>
   );

@@ -1,10 +1,25 @@
-import api, { setTokens, clearTokens } from "./client";
+import api, { setTokens, clearTokens, getRefreshToken } from "./client";
 
-/** POST /auth/login/ → stores tokens, returns the user object. */
-export async function loginRequest({ username, password }) {
-  const { data } = await api.post("/auth/login/", { username, password });
+/** POST /auth/login/ → stores tokens or returns mfa_required flag. */
+export async function loginRequest({ username, password, remember_me = false }) {
+  const { data } = await api.post("/auth/login/", { username, password, remember_me });
+  if (data.mfa_required) return data;           // { mfa_required: true, mfa_token }
   setTokens({ access: data.access, refresh: data.refresh });
   return data.user;
+}
+
+/** POST /auth/mfa-verify/ → completes MFA login, stores tokens. */
+export async function mfaLoginVerify({ mfa_token, otp_code }) {
+  const { data } = await api.post("/auth/mfa-verify/", { mfa_token, otp_code });
+  setTokens({ access: data.access, refresh: data.refresh });
+  return data.user;
+}
+
+/** POST /auth/logout/ — blacklists the current refresh token. */
+export async function logoutRequest() {
+  const refresh = getRefreshToken();
+  try { await api.post("/auth/logout/", { refresh }); } catch { /* ignore */ }
+  clearTokens();
 }
 
 /** GET /auth/me/ → current authenticated user (used to restore session). */
@@ -23,11 +38,6 @@ export async function updateProfile(fields) {
 export async function changePassword({ current_password, new_password }) {
   const { data } = await api.post("/auth/change-password/", { current_password, new_password });
   return data;
-}
-
-/** Clear local tokens (server-side JWTs are stateless). */
-export function logoutRequest() {
-  clearTokens();
 }
 
 /** POST /auth/register/  →  { access, refresh, user } */
@@ -59,5 +69,29 @@ export async function getPreferences() {
 /** PATCH /auth/preferences/  →  merged preference object */
 export async function updatePreferences(patch) {
   const { data } = await api.patch("/auth/preferences/", patch);
+  return data;
+}
+
+/** GET  /auth/mfa-setup/ → { secret, uri, mfa_enabled } */
+export async function getMFASetup() {
+  const { data } = await api.get("/auth/mfa-setup/");
+  return data;
+}
+
+/** POST /auth/mfa-setup/verify/ { otp_code } → activates MFA */
+export async function verifyMFASetup(otp_code) {
+  const { data } = await api.post("/auth/mfa-setup/verify/", { otp_code });
+  return data;
+}
+
+/** DELETE /auth/mfa-setup/ { otp_code } → disables MFA */
+export async function disableMFA(otp_code) {
+  const { data } = await api.delete("/auth/mfa-setup/", { data: { otp_code } });
+  return data;
+}
+
+/** GET /auth/activity/ → last 50 activity log entries */
+export async function getActivityLog() {
+  const { data } = await api.get("/auth/activity/");
   return data;
 }
