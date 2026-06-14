@@ -65,6 +65,7 @@ INSTALLED_APPS = [
     "apps.reports",
     "apps.notifications",
     "apps.purchases",
+    "apps.barcodes",
 ]
 
 MIDDLEWARE = [
