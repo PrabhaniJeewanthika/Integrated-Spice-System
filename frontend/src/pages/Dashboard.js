@@ -118,9 +118,9 @@ function StatCard({ label, value, hint, icon, color, loading, onClick, alert, tr
         >
           {label}
         </Text>
-        <Text fontSize="2xl" fontWeight="800" color={textColor} lineHeight="1.1">
+        <Box fontSize="2xl" fontWeight="800" color={textColor} lineHeight="1.1">
           {loading ? <Spinner size="sm" color={color} /> : value}
-        </Text>
+        </Box>
         {hint && (
           <HStack spacing={1} mt="2px">
             {trend === "up" && <Icon as={FiArrowUp} color="green.500" boxSize="10px" />}
