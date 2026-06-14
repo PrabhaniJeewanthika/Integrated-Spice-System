@@ -102,8 +102,20 @@ export async function getUsers() {
   return data;
 }
 
+/** POST /auth/users/ → create new user (Admin only) */
+export async function createUser(payload) {
+  const { data } = await api.post("/auth/users/", payload);
+  return data;
+}
+
 /** PATCH /auth/users/<id>/ → update role/is_active/unlock (Admin only) */
 export async function updateUser(id, patch) {
   const { data } = await api.patch(`/auth/users/${id}/`, patch);
+  return data;
+}
+
+/** DELETE /auth/users/<id>/ → permanently delete user (Admin only) */
+export async function deleteUser(id) {
+  const { data } = await api.delete(`/auth/users/${id}/`);
   return data;
 }
