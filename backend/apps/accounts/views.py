@@ -89,8 +89,22 @@ class HealthView(APIView):
     """GET /api/auth/health/"""
     permission_classes = [AllowAny]
 
-    def get(self, request):
+    def get(self, _request):
         return Response({"status": "ok"})
+
+
+class PreferencesView(APIView):
+    """GET/PATCH /api/auth/preferences/  — user UI preference store."""
+
+    def get(self, request):
+        return Response(request.user.preferences or {})
+
+    def patch(self, request):
+        prefs = dict(request.user.preferences or {})
+        prefs.update(request.data)
+        request.user.preferences = prefs
+        request.user.save(update_fields=["preferences"])
+        return Response(prefs)
 
 
 # ── New views ─────────────────────────────────────────────────────────────────
