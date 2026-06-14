@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "corsheaders",
+    "rest_framework_simplejwt.token_blacklist",
     # Local apps
     "apps.accounts",
     "apps.raw_materials",
@@ -173,8 +174,8 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME":  timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES":      ("Bearer",),
-    "ROTATE_REFRESH_TOKENS":  True,    # new refresh token on every use
-    "BLACKLIST_AFTER_ROTATION": False,
+    "ROTATE_REFRESH_TOKENS":    True,   # new refresh token on every use
+    "BLACKLIST_AFTER_ROTATION": True,   # invalidate old refresh token immediately
 }
 
 # ---------------------------------------------------------------------------
