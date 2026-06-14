@@ -132,12 +132,21 @@ else:
 # ---------------------------------------------------------------------------
 AUTH_USER_MODEL = "accounts.User"
 
+# bcrypt as primary hasher — existing PBKDF2 hashes auto-upgrade on next login
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Password reset token valid for 1 hour
+PASSWORD_RESET_TIMEOUT = 3600
 
 # ---------------------------------------------------------------------------
 # Django REST Framework + JWT
@@ -149,19 +158,40 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
     "DEFAULT_THROTTLE_RATES": {
+        "anon":       "60/minute",
+        "user":       "300/minute",
         "auth_burst": "5/minute",
     },
 }
 
 SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "ACCESS_TOKEN_LIFETIME":  timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    "AUTH_HEADER_TYPES": ("Bearer",),
+    "AUTH_HEADER_TYPES":      ("Bearer",),
+    "ROTATE_REFRESH_TOKENS":  True,    # new refresh token on every use
+    "BLACKLIST_AFTER_ROTATION": False,
 }
 
-# Password reset token valid for 1 hour
-PASSWORD_RESET_TIMEOUT = 3600
+# ---------------------------------------------------------------------------
+# HTTPS / Security headers (active in production; harmless in dev)
+# ---------------------------------------------------------------------------
+if not DEBUG:
+    SECURE_SSL_REDIRECT              = True
+    SECURE_PROXY_SSL_HEADER          = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_HSTS_SECONDS              = 31_536_000   # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS   = True
+    SECURE_HSTS_PRELOAD              = True
+    SESSION_COOKIE_SECURE            = True
+    CSRF_COOKIE_SECURE               = True
+
+SECURE_CONTENT_TYPE_NOSNIFF  = True
+X_FRAME_OPTIONS              = "DENY"
+SECURE_REFERRER_POLICY       = "strict-origin-when-cross-origin"
 
 # ---------------------------------------------------------------------------
 # CORS
