@@ -328,3 +328,231 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         ]
 
         return Response({"history": history, "seasonal_avg": seasonal_avg})
+
+    # ── Supply plan: aggregated material requirements ─────────────────────────
+
+    @action(detail=False, methods=["get"], url_path="supply-plan")
+    def supply_plan(self, request):
+        """
+        Aggregate SupplyPrediction items across all products for a given month.
+        Uses cached predictions only — run demand predictions first via /predictions/ranking/.
+        """
+        from decimal import Decimal as D
+        from apps.suppliers.models import SupplierMaterialPrice
+
+        today = date.today()
+        year  = int(request.query_params.get("year",  today.year))
+        month = int(request.query_params.get("month", today.month))
+
+        preds = (
+            DemandPrediction.objects
+            .filter(year=year, month=month)
+            .prefetch_related(
+                "supply_items__material",
+                "supply_items__recommended_supplier",
+            )
+            .select_related("product")
+        )
+
+        mat_map: dict = {}
+        for pred in preds:
+            for sp in pred.supply_items.all():
+                mid = sp.material_id
+                if mid not in mat_map:
+                    m = sp.material
+                    mat_map[mid] = {
+                        "material_id":   mid,
+                        "material_name": m.name,
+                        "material_unit": m.unit,
+                        "category":      m.category,
+                        "current_stock": float(m.current_stock),
+                        "reorder_level": float(m.reorder_level),
+                        "safety_stock":  float(m.safety_stock or 0),
+                        "total_required": D("0"),
+                        "products_using": [],
+                        "recommended_supplier_id":   None,
+                        "recommended_supplier_name": None,
+                        "unit_price": None,
+                    }
+                mat_map[mid]["total_required"] += sp.required_qty
+                mat_map[mid]["products_using"].append({
+                    "product_name":   pred.product.name,
+                    "required_qty":   float(sp.required_qty),
+                    "predicted_demand": float(pred.predicted_qty),
+                })
+                if sp.recommended_supplier and not mat_map[mid]["recommended_supplier_id"]:
+                    sid = sp.recommended_supplier_id
+                    mat_map[mid]["recommended_supplier_id"]   = sid
+                    mat_map[mid]["recommended_supplier_name"] = sp.recommended_supplier.name
+                    # Fetch unit price from supplier price list
+                    try:
+                        smp = SupplierMaterialPrice.objects.get(supplier_id=sid, material_id=mid)
+                        mat_map[mid]["unit_price"] = float(smp.unit_price)
+                    except SupplierMaterialPrice.DoesNotExist:
+                        pass
+
+        result = []
+        for data in mat_map.values():
+            req = float(data.pop("total_required"))
+            cur = data["current_stock"]
+            shortfall = max(0.0, req - cur)
+            # Overstock: more than double what's needed AND above reorder
+            overstock = max(0.0, cur - req * 2) if req > 0 else 0.0
+            data["total_required"] = round(req, 3)
+            data["shortfall"]      = round(shortfall, 3)
+            data["overstock"]      = round(overstock, 3)
+            data["coverage_pct"]   = min(100, round(cur / req * 100, 1)) if req > 0 else 100
+            result.append(data)
+
+        result.sort(key=lambda x: (-x["shortfall"], x["coverage_pct"]))
+        shortage_count   = sum(1 for r in result if r["shortfall"] > 0)
+        sufficient_count = len(result) - shortage_count
+
+        return Response({
+            "year":               year,
+            "month":              month,
+            "month_label":        f"{MONTHS_SHORT[month - 1]} {year}",
+            "products_forecasted": preds.count(),
+            "total_materials":    len(result),
+            "shortage_count":     shortage_count,
+            "sufficient_count":   sufficient_count,
+            "materials":          result,
+        })
+
+    # ── Material alerts: live stock health ───────────────────────────────────
+
+    @action(detail=False, methods=["get"], url_path="material-alerts")
+    def material_alerts(self, request):
+        """Live raw-material stock health: low, safety breach, overstock, expiring."""
+        from datetime import timedelta
+        from apps.raw_materials.models import RawMaterial
+
+        today           = date.today()
+        expiry_horizon  = today + timedelta(days=30)
+
+        low_stock, safety_breach, overstock_list, expiring = [], [], [], []
+
+        for m in RawMaterial.objects.all():
+            cur   = float(m.current_stock)
+            reord = float(m.reorder_level)
+            safe  = float(m.safety_stock or 0)
+
+            base = {
+                "id": m.id, "name": m.name, "unit": m.unit,
+                "category": m.category, "current_stock": cur,
+            }
+
+            if reord > 0 and cur <= reord:
+                low_stock.append({
+                    **base,
+                    "reorder_level":  reord,
+                    "deficit":        round(max(0, reord - cur), 3),
+                    "pct_of_reorder": round(cur / reord * 100, 1) if reord else 0,
+                })
+
+            if safe > 0 and cur < safe:
+                safety_breach.append({
+                    **base,
+                    "safety_stock": safe,
+                    "deficit":      round(safe - cur, 3),
+                })
+
+            if reord > 0 and cur > reord * 3:
+                overstock_list.append({
+                    **base,
+                    "reorder_level":    reord,
+                    "excess":           round(cur - reord, 3),
+                    "months_of_supply": round(cur / reord, 1),
+                })
+
+            if m.expiry_date and m.expiry_date <= expiry_horizon:
+                days_left = (m.expiry_date - today).days
+                expiring.append({
+                    **base,
+                    "expiry_date": str(m.expiry_date),
+                    "days_left":   days_left,
+                })
+
+        return Response({
+            "low_stock":     sorted(low_stock,     key=lambda x:  x["pct_of_reorder"]),
+            "safety_breach": sorted(safety_breach, key=lambda x: -x["deficit"]),
+            "overstock":     sorted(overstock_list,key=lambda x: -x["excess"]),
+            "expiring_soon": sorted(expiring,      key=lambda x:  x["days_left"]),
+            "summary": {
+                "low_stock_count":     len(low_stock),
+                "safety_breach_count": len(safety_breach),
+                "overstock_count":     len(overstock_list),
+                "expiring_count":      len(expiring),
+            },
+        })
+
+    # ── Production feasibility: units producible from current stock ──────────
+
+    @action(detail=False, methods=["get"], url_path="production-feasibility")
+    def production_feasibility(self, request):
+        """
+        For each product, compute the maximum units producible from current
+        raw-material inventory using BOM quantities.
+        """
+        products = (
+            Product.objects
+            .prefetch_related("recipe__material")
+            .all()
+        )
+        results = []
+
+        for product in products:
+            recipe_items = list(product.recipe.select_related("material").all())
+
+            if not recipe_items:
+                results.append({
+                    "product_id":         product.id,
+                    "product_name":       product.name,
+                    "category":           product.category,
+                    "unit":               product.unit,
+                    "current_stock":      float(product.current_stock),
+                    "min_stock_level":    float(product.min_stock_level),
+                    "max_producible":     None,
+                    "bottleneck_material": None,
+                    "recipe_items":       [],
+                })
+                continue
+
+            limits, items_detail = [], []
+            for item in recipe_items:
+                mat = item.material
+                qpu = float(item.quantity_per_unit)
+                can_make = float(mat.current_stock) / qpu if qpu > 0 else float("inf")
+                limits.append((can_make, mat))
+                items_detail.append({
+                    "material_name":     mat.name,
+                    "material_unit":     mat.unit,
+                    "required_per_unit": qpu,
+                    "current_stock":     float(mat.current_stock),
+                    "can_support":       round(can_make, 1) if can_make != float("inf") else None,
+                    "is_bottleneck":     False,
+                })
+
+            if limits:
+                min_can_make, min_mat = min(limits, key=lambda x: x[0])
+                max_producible = round(min_can_make, 1)
+                for detail, (c, mat) in zip(items_detail, limits):
+                    detail["is_bottleneck"] = (mat.id == min_mat.id)
+            else:
+                max_producible = 0
+                min_mat = None
+
+            results.append({
+                "product_id":          product.id,
+                "product_name":        product.name,
+                "category":            product.category,
+                "unit":                product.unit,
+                "current_stock":       float(product.current_stock),
+                "min_stock_level":     float(product.min_stock_level),
+                "max_producible":      max_producible,
+                "bottleneck_material": min_mat.name if min_mat else None,
+                "recipe_items":        items_detail,
+            })
+
+        results.sort(key=lambda x: (x["max_producible"] or 0))
+        return Response(results)

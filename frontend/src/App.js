@@ -20,6 +20,7 @@ import ReportsPage from "./features/reports/ReportsPage";
 import NotificationsPage from "./features/notifications/NotificationsPage";
 import SettingsPage from "./features/settings/SettingsPage";
 import PurchasesPage from "./features/purchases/PurchasesPage";
+import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
 
 export default function App() {
   return (
@@ -66,6 +67,11 @@ export default function App() {
           <Route path="/predictions"   element={
             <ProtectedRoute roles={["Admin", "Production Staff"]}>
               <PredictionsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/supply"        element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <SupplyPredictionPage />
             </ProtectedRoute>
           } />
 
