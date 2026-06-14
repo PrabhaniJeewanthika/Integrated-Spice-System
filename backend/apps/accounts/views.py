@@ -1,7 +1,11 @@
 import re
+from datetime import timedelta
 
+import pyotp
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.core.signing import BadSignature, SignatureExpired, dumps, loads
+from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
@@ -12,21 +16,25 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .serializers import CustomTokenObtainPairSerializer, UserSerializer
+from .models import ActivityLog
+from .serializers import ActivityLogSerializer, CustomTokenObtainPairSerializer, UserSerializer
 
 User = get_user_model()
 _token_generator = PasswordResetTokenGenerator()
 
+_MFA_SALT    = "spice_mfa_login"
+_MFA_MAX_AGE = 300  # 5 minutes
 
-# ── Security helpers ─────────────────────────────────────────────────────────
+
+# ── Throttle ──────────────────────────────────────────────────────────────────
 
 class AuthBurstThrottle(AnonRateThrottle):
-    """Max 5 requests/minute on public auth endpoints (register, reset)."""
     scope = "auth_burst"
 
 
+# ── Password helpers ──────────────────────────────────────────────────────────
+
 def _check_password_strength(password):
-    """Return the first unmet rule message, or None if all rules pass."""
     rules = [
         (r".{8,}",        "Password must be at least 8 characters."),
         (r"[A-Z]",        "Password must contain an uppercase letter."),
@@ -40,62 +48,168 @@ def _check_password_strength(password):
     return None
 
 
-# ── Existing views ────────────────────────────────────────────────────────────
+def _issue_tokens(user, remember_me=False):
+    """Issue access + refresh JWT pair, extending refresh lifetime for Remember Me."""
+    refresh = RefreshToken.for_user(user)
+    refresh["role"]     = user.role
+    refresh["username"] = user.username
+    if remember_me:
+        refresh.set_exp(lifetime=timedelta(days=30))
+    return {"access": str(refresh.access_token), "refresh": str(refresh)}
+
+
+# ── Login (with account locking, activity log, MFA check, Remember Me) ───────
 
 class LoginView(TokenObtainPairView):
-    """POST /api/auth/login/  →  { access, refresh, user }"""
     serializer_class = CustomTokenObtainPairSerializer
 
+    def post(self, request, *args, **kwargs):
+        raw_username = request.data.get("username", "").strip()
+        remember_me  = bool(request.data.get("remember_me", False))
+
+        # Pre-check: is this user locked?
+        try:
+            candidate = User.objects.get(username__iexact=raw_username)
+            if candidate.is_locked:
+                remaining = max(1, int((candidate.locked_until - timezone.now()).total_seconds() / 60))
+                ActivityLog.log(ActivityLog.Action.LOGIN_FAILED, user=candidate,
+                                detail="Account locked", request=request)
+                return Response(
+                    {"error": f"Account is locked. Try again in {remaining} minute(s)."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+        except User.DoesNotExist:
+            candidate = None
+
+        response = super().post(request, *args, **kwargs)
+
+        if response.status_code == 200:
+            user = candidate or User.objects.filter(username__iexact=raw_username).first()
+            if user:
+                user.clear_login_failures()
+
+                # MFA gating — return a short-lived signed token instead of full JWT
+                if user.mfa_enabled and user.mfa_secret:
+                    mfa_token = dumps({"uid": user.pk, "rm": remember_me}, salt=_MFA_SALT)
+                    ActivityLog.log(ActivityLog.Action.LOGIN, user=user,
+                                    detail="MFA step required", request=request)
+                    return Response({"mfa_required": True, "mfa_token": mfa_token})
+
+                # Normal login — re-issue tokens (handles Remember Me lifetime)
+                tokens = _issue_tokens(user, remember_me)
+                ActivityLog.log(ActivityLog.Action.LOGIN, user=user,
+                                detail="Remember Me" if remember_me else "", request=request)
+                return Response({**tokens, "user": UserSerializer(user).data})
+
+        else:
+            # Increment failure counter / lock
+            if candidate:
+                prev = candidate.failed_login_count
+                candidate.record_failed_login()
+                if candidate.is_locked:
+                    ActivityLog.log(ActivityLog.Action.ACCOUNT_LOCKED, user=candidate,
+                                    detail="Locked after 5 failed attempts", request=request)
+                else:
+                    ActivityLog.log(ActivityLog.Action.LOGIN_FAILED, user=candidate,
+                                    detail=f"Attempt {prev + 1}/5", request=request)
+            else:
+                ActivityLog.log(ActivityLog.Action.LOGIN_FAILED,
+                                username=raw_username, detail="Unknown user", request=request)
+
+        return response
+
+
+# ── MFA login verify ──────────────────────────────────────────────────────────
+
+class MFALoginVerifyView(APIView):
+    """POST /api/auth/mfa-verify/  { mfa_token, otp_code }"""
+    permission_classes = [AllowAny]
+    throttle_classes   = [AuthBurstThrottle]
+
+    def post(self, request):
+        mfa_token = request.data.get("mfa_token", "")
+        otp_code  = str(request.data.get("otp_code", "")).strip()
+
+        try:
+            payload = loads(mfa_token, salt=_MFA_SALT, max_age=_MFA_MAX_AGE)
+        except (BadSignature, SignatureExpired):
+            return Response({"error": "MFA session expired. Please sign in again."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            user = User.objects.get(pk=payload["uid"])
+        except User.DoesNotExist:
+            return Response({"error": "Invalid session."}, status=status.HTTP_400_BAD_REQUEST)
+
+        totp = pyotp.TOTP(user.mfa_secret)
+        if not totp.verify(otp_code, valid_window=1):
+            ActivityLog.log(ActivityLog.Action.LOGIN_FAILED, user=user,
+                            detail="Invalid MFA code", request=request)
+            return Response({"error": "Invalid authenticator code."}, status=status.HTTP_400_BAD_REQUEST)
+
+        remember_me = bool(payload.get("rm", False))
+        tokens = _issue_tokens(user, remember_me)
+        ActivityLog.log(ActivityLog.Action.LOGIN, user=user,
+                        detail="MFA verified", request=request)
+        return Response({**tokens, "user": UserSerializer(user).data})
+
+
+# ── Logout ────────────────────────────────────────────────────────────────────
+
+class LogoutView(APIView):
+    """POST /api/auth/logout/  { refresh }  — blacklists the refresh token."""
+
+    def post(self, request):
+        refresh_token = request.data.get("refresh")
+        if refresh_token:
+            try:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+            except Exception:
+                pass
+        ActivityLog.log(ActivityLog.Action.LOGOUT, user=request.user, request=request)
+        return Response({"detail": "Logged out."})
+
+
+# ── Current user ──────────────────────────────────────────────────────────────
 
 class MeView(APIView):
-    """GET/PATCH /api/auth/me/"""
-
     def get(self, request):
         return Response(UserSerializer(request.user).data)
 
     def patch(self, request):
-        user = request.user
+        user    = request.user
         allowed = ("first_name", "last_name", "email")
         for field in allowed:
             if field in request.data:
                 setattr(user, field, request.data[field])
         user.save(update_fields=[f for f in allowed if f in request.data])
+        ActivityLog.log(ActivityLog.Action.PROFILE_UPDATE, user=user, request=request)
         return Response(UserSerializer(user).data)
 
 
-class ChangePasswordView(APIView):
-    """POST /api/auth/change-password/  { current_password, new_password }"""
+# ── Change password ───────────────────────────────────────────────────────────
 
+class ChangePasswordView(APIView):
     def post(self, request):
         user    = request.user
         current = request.data.get("current_password", "")
         new_pw  = request.data.get("new_password", "")
-
         if not user.check_password(current):
-            return Response(
-                {"error": "Current password is incorrect."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return Response({"error": "Current password is incorrect."},
+                            status=status.HTTP_400_BAD_REQUEST)
         err = _check_password_strength(new_pw)
         if err:
             return Response({"error": err}, status=status.HTTP_400_BAD_REQUEST)
-
         user.set_password(new_pw)
         user.save(update_fields=["password"])
+        ActivityLog.log(ActivityLog.Action.PASSWORD_CHANGE, user=user, request=request)
         return Response({"message": "Password updated successfully."})
 
 
-class HealthView(APIView):
-    """GET /api/auth/health/"""
-    permission_classes = [AllowAny]
-
-    def get(self, _request):
-        return Response({"status": "ok"})
-
+# ── Preferences ───────────────────────────────────────────────────────────────
 
 class PreferencesView(APIView):
-    """GET/PATCH /api/auth/preferences/  — user UI preference store."""
-
     def get(self, request):
         return Response(request.user.preferences or {})
 
@@ -107,20 +221,83 @@ class PreferencesView(APIView):
         return Response(prefs)
 
 
-# ── New views ─────────────────────────────────────────────────────────────────
+# ── Health check ──────────────────────────────────────────────────────────────
+
+class HealthView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, _request):
+        return Response({"status": "ok"})
+
+
+# ── MFA setup ─────────────────────────────────────────────────────────────────
+
+class MFASetupView(APIView):
+    """GET  → generate secret + otpauth URI  |  DELETE → disable MFA"""
+
+    def get(self, request):
+        user   = request.user
+        secret = user.mfa_secret or pyotp.random_base32()
+        if not user.mfa_secret:
+            user.mfa_secret = secret
+            user.save(update_fields=["mfa_secret"])
+        totp = pyotp.TOTP(secret)
+        uri  = totp.provisioning_uri(
+            name=user.email or user.username,
+            issuer_name="SpiceOps – Paradise Spices",
+        )
+        return Response({"secret": secret, "uri": uri, "mfa_enabled": user.mfa_enabled})
+
+    def delete(self, request):
+        user = request.user
+        otp_code = str(request.data.get("otp_code", "")).strip()
+        if user.mfa_enabled:
+            if not user.mfa_secret or not pyotp.TOTP(user.mfa_secret).verify(otp_code, valid_window=1):
+                return Response({"error": "Invalid authenticator code."},
+                                status=status.HTTP_400_BAD_REQUEST)
+        user.mfa_enabled = False
+        user.mfa_secret  = ""
+        user.save(update_fields=["mfa_enabled", "mfa_secret"])
+        ActivityLog.log(ActivityLog.Action.MFA_DISABLED, user=user, request=request)
+        return Response({"detail": "MFA disabled."})
+
+
+class MFAVerifySetupView(APIView):
+    """POST /api/auth/mfa-setup/verify/  { otp_code }  — confirm code to activate MFA."""
+
+    def post(self, request):
+        user     = request.user
+        otp_code = str(request.data.get("otp_code", "")).strip()
+        if not user.mfa_secret:
+            return Response({"error": "Start MFA setup first."}, status=status.HTTP_400_BAD_REQUEST)
+        totp = pyotp.TOTP(user.mfa_secret)
+        if not totp.verify(otp_code, valid_window=1):
+            return Response({"error": "Invalid code — check your authenticator app."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        user.mfa_enabled = True
+        user.save(update_fields=["mfa_enabled"])
+        ActivityLog.log(ActivityLog.Action.MFA_ENABLED, user=user, request=request)
+        return Response({"detail": "MFA enabled successfully.", "mfa_enabled": True})
+
+
+# ── Activity log ──────────────────────────────────────────────────────────────
+
+class ActivityLogView(APIView):
+    """GET /api/auth/activity/  — returns the current user's last 50 events."""
+
+    def get(self, request):
+        logs = request.user.activity_logs.all()[:50]
+        return Response(ActivityLogSerializer(logs, many=True).data)
+
+
+# ── Register ──────────────────────────────────────────────────────────────────
 
 class RegisterView(APIView):
-    """
-    POST /api/auth/register/
-    Body: { username, email, first_name, last_name, password, confirm_password, role }
-    Returns: { access, refresh, user }
-    Security: throttled, server-side strength check, no Admin self-assign.
-    """
     permission_classes = [AllowAny]
     throttle_classes   = [AuthBurstThrottle]
 
     def post(self, request):
-        d = request.data
+        d          = request.data
         username   = (d.get("username") or "").strip()
         email      = (d.get("email") or "").strip().lower()
         first_name = (d.get("first_name") or "").strip()
@@ -130,8 +307,6 @@ class RegisterView(APIView):
         role       = d.get("role", User.Role.PRODUCTION_STAFF)
 
         errors = {}
-
-        # Username
         if not username:
             errors["username"] = "Username is required."
         elif len(username) < 3:
@@ -141,7 +316,6 @@ class RegisterView(APIView):
         elif User.objects.filter(username__iexact=username).exists():
             errors["username"] = "This username is already taken."
 
-        # Email
         if not email:
             errors["email"] = "Email is required."
         elif not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
@@ -149,13 +323,9 @@ class RegisterView(APIView):
         elif User.objects.filter(email__iexact=email).exists():
             errors["email"] = "An account with this email already exists."
 
-        # Names
-        if not first_name:
-            errors["first_name"] = "First name is required."
-        if not last_name:
-            errors["last_name"] = "Last name is required."
+        if not first_name: errors["first_name"] = "First name is required."
+        if not last_name:  errors["last_name"]  = "Last name is required."
 
-        # Password strength
         if not password:
             errors["password"] = "Password is required."
         else:
@@ -166,9 +336,7 @@ class RegisterView(APIView):
         if password and confirm_pw and password != confirm_pw:
             errors["confirm_password"] = "Passwords do not match."
 
-        # Prevent self-assigning Admin role
-        allowed_roles = [User.Role.PRODUCTION_STAFF, User.Role.ORDER_MANAGER]
-        if role not in allowed_roles:
+        if role not in [User.Role.PRODUCTION_STAFF, User.Role.ORDER_MANAGER]:
             role = User.Role.PRODUCTION_STAFF
 
         if errors:
@@ -178,70 +346,42 @@ class RegisterView(APIView):
             username=username, email=email, password=password,
             first_name=first_name, last_name=last_name, role=role,
         )
+        tokens = _issue_tokens(user)
+        ActivityLog.log(ActivityLog.Action.LOGIN, user=user,
+                        detail="Account created", request=request)
+        return Response({**tokens, "user": UserSerializer(user).data},
+                        status=status.HTTP_201_CREATED)
 
-        # Issue JWT so frontend can auto-login
-        refresh = RefreshToken.for_user(user)
-        refresh["role"]     = user.role
-        refresh["username"] = user.username
 
-        return Response({
-            "access":  str(refresh.access_token),
-            "refresh": str(refresh),
-            "user":    UserSerializer(user).data,
-        }, status=status.HTTP_201_CREATED)
-
+# ── Password reset ────────────────────────────────────────────────────────────
 
 class PasswordResetRequestView(APIView):
-    """
-    POST /api/auth/password-reset/
-    Body: { email }
-    Always returns 200 (no user enumeration).
-    In DEBUG mode, response also contains dev_link so testers can reset
-    without an email server.
-    """
     permission_classes = [AllowAny]
     throttle_classes   = [AuthBurstThrottle]
 
     def post(self, request):
-        email = (request.data.get("email") or "").strip().lower()
+        email   = (request.data.get("email") or "").strip().lower()
+        payload = {"detail": "If an account with that email exists, a password reset link has been sent."}
         if not email:
-            return Response(
-                {"detail": "Email address is required."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        payload = {
-            "detail": (
-                "If an account with that email exists, a password reset "
-                "link has been sent."
-            )
-        }
-
+            return Response({"detail": "Email address is required."}, status=status.HTTP_400_BAD_REQUEST)
         try:
             user  = User.objects.get(email__iexact=email, is_active=True)
             uid   = urlsafe_base64_encode(force_bytes(user.pk))
             token = _token_generator.make_token(user)
-
             from django.conf import settings as cfg
             reset_url = f"http://localhost:3000/reset-password?uid={uid}&token={token}"
-
             if cfg.DEBUG:
                 payload["dev_link"] = reset_url
                 payload["uid"]      = uid
                 payload["token"]    = token
+            ActivityLog.log(ActivityLog.Action.PASSWORD_RESET, user=user,
+                            detail="Reset link requested", request=request)
         except User.DoesNotExist:
-            pass  # no enumeration
-
+            pass
         return Response(payload)
 
 
 class PasswordResetConfirmView(APIView):
-    """
-    POST /api/auth/password-reset/confirm/
-    Body: { uid, token, new_password, confirm_password }
-    Token is one-time use: changing the password invalidates old tokens
-    because Django's generator hashes the current password into the token.
-    """
     permission_classes = [AllowAny]
     throttle_classes   = [AuthBurstThrottle]
 
@@ -251,10 +391,10 @@ class PasswordResetConfirmView(APIView):
     )
 
     def post(self, request):
-        uid      = (request.data.get("uid") or "").strip()
-        token    = (request.data.get("token") or "").strip()
-        new_pw   = request.data.get("new_password", "")
-        confirm  = request.data.get("confirm_password", "")
+        uid     = (request.data.get("uid") or "").strip()
+        token   = (request.data.get("token") or "").strip()
+        new_pw  = request.data.get("new_password", "")
+        confirm = request.data.get("confirm_password", "")
 
         errors = {}
         if not new_pw:
@@ -263,10 +403,8 @@ class PasswordResetConfirmView(APIView):
             pw_err = _check_password_strength(new_pw)
             if pw_err:
                 errors["new_password"] = pw_err
-
         if new_pw and confirm and new_pw != confirm:
             errors["confirm_password"] = "Passwords do not match."
-
         if errors:
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -281,5 +419,6 @@ class PasswordResetConfirmView(APIView):
 
         user.set_password(new_pw)
         user.save(update_fields=["password"])
-
+        ActivityLog.log(ActivityLog.Action.PASSWORD_RESET, user=user,
+                        detail="Password reset confirmed", request=request)
         return Response({"detail": "Password reset successful. You can now sign in."})

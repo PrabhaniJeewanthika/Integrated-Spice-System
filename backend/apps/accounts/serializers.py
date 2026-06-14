@@ -2,17 +2,18 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
+from .models import ActivityLog
+
 User = get_user_model()
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """Public representation of a user (no password)."""
-
     name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ("id", "username", "email", "name", "role", "mfa_enabled", "date_joined", "preferences")
+        fields = ("id", "username", "email", "name", "role", "mfa_enabled",
+                  "date_joined", "preferences", "failed_login_count", "locked_until")
 
     def get_name(self, obj):
         full = obj.get_full_name()
@@ -20,20 +21,24 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """
-    JWT login serializer that embeds the user's role in the token and also
-    returns the full user object alongside the access/refresh tokens, so the
-    React frontend can store role info immediately after sign-in.
-    """
+    remember_me = serializers.BooleanField(default=False, required=False, write_only=True)
 
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
-        token["role"] = user.role
+        token["role"]     = user.role
         token["username"] = user.username
         return token
 
     def validate(self, attrs):
+        remember_me = attrs.pop("remember_me", False)
         data = super().validate(attrs)
-        data["user"] = UserSerializer(self.user).data
+        data["user"]        = UserSerializer(self.user).data
+        data["remember_me"] = remember_me
         return data
+
+
+class ActivityLogSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = ActivityLog
+        fields = ("id", "action", "detail", "ip_address", "user_agent", "created_at")
