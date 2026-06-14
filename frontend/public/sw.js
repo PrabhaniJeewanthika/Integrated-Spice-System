@@ -1,25 +1,16 @@
-/* Paradise Spices — Service Worker
- * Caches the app shell for offline / mobile use.
- * Strategy: Cache-first for static assets, Network-first for API calls.
+/* Paradise Spices — Service Worker v2
+ * Strategy: Network-first with runtime cache fallback.
+ * Pre-caches only stable shell URLs (no hashed bundle filenames).
  */
 
-const CACHE_NAME = "spice-ops-v1";
+const CACHE = "spice-ops-v2";
 
-const STATIC_ASSETS = [
-  "/",
-  "/dashboard",
-  "/signin",
-  "/static/js/main.chunk.js",
-  "/static/js/bundle.js",
-  "/manifest.json",
-];
+const SHELL = ["/", "/signin", "/manifest.json", "/favicon.svg"];
 
-// ── Install: pre-cache shell ──────────────────────────────────────────────────
+// ── Install: pre-cache app shell ──────────────────────────────────────────────
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(STATIC_ASSETS).catch(() => {})
-    )
+    caches.open(CACHE).then((c) => c.addAll(SHELL).catch(() => {}))
   );
   self.skipWaiting();
 });
@@ -28,37 +19,38 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      )
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
-// ── Fetch: cache-first for static, network-first for API ─────────────────────
+// ── Fetch: network-first, cache on success, serve cache when offline ──────────
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET and API calls — always go to network for these
-  if (request.method !== "GET" || url.pathname.startsWith("/api/")) {
-    return;
-  }
+  // Only handle GET requests from same origin; skip API calls (always live)
+  if (request.method !== "GET") return;
+  if (url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin) return;
 
-  // Cache-first for same-origin static assets
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        }).catch(() => caches.match("/") || new Response("Offline", { status: 503 }));
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE).then((c) => c.put(request, clone));
+        }
+        return response;
       })
-    );
-  }
+      .catch(() =>
+        caches.match(request).then((cached) => {
+          if (cached) return cached;
+          // For page navigations, fall back to root so React Router takes over
+          if (request.mode === "navigate") return caches.match("/");
+          return new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } });
+        })
+      )
+  );
 });
