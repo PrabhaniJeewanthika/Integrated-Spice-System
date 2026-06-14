@@ -428,39 +428,133 @@ class PasswordResetConfirmView(APIView):
 # ── Admin: user management ────────────────────────────────────────────────────
 
 class AdminUserListView(APIView):
-    """GET /api/auth/users/  — Admin: list all users with security fields."""
+    """GET /api/auth/users/  — list all users
+       POST /api/auth/users/ — create a new user  (Admin only)"""
     permission_classes = [IsAdmin]
 
     def get(self, _request):
         users = User.objects.all().order_by("username")
         return Response(UserSerializer(users, many=True).data)
 
+    def post(self, request):
+        d          = request.data
+        username   = (d.get("username") or "").strip()
+        email      = (d.get("email") or "").strip().lower()
+        first_name = (d.get("first_name") or "").strip()
+        last_name  = (d.get("last_name") or "").strip()
+        password   = d.get("password", "")
+        role       = d.get("role", User.Role.PRODUCTION_STAFF)
+
+        errors = {}
+        if not username:
+            errors["username"] = "Username is required."
+        elif len(username) < 3:
+            errors["username"] = "Must be at least 3 characters."
+        elif not re.match(r"^[a-zA-Z0-9_]+$", username):
+            errors["username"] = "Letters, numbers and underscores only."
+        elif User.objects.filter(username__iexact=username).exists():
+            errors["username"] = "Username already taken."
+
+        if not email:
+            errors["email"] = "Email is required."
+        elif not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
+            errors["email"] = "Enter a valid email address."
+        elif User.objects.filter(email__iexact=email).exists():
+            errors["email"] = "Email already in use."
+
+        if not first_name: errors["first_name"] = "First name is required."
+        if not last_name:  errors["last_name"]  = "Last name is required."
+
+        if not password:
+            errors["password"] = "Password is required."
+        else:
+            pw_err = _check_password_strength(password)
+            if pw_err:
+                errors["password"] = pw_err
+
+        if role not in [c[0] for c in User.Role.choices]:
+            role = User.Role.PRODUCTION_STAFF
+
+        if errors:
+            return Response(errors, status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.create_user(
+            username=username, email=email, password=password,
+            first_name=first_name, last_name=last_name, role=role,
+        )
+        ActivityLog.log(ActivityLog.Action.PROFILE_UPDATE, user=request.user,
+                        detail=f"Admin created user {user.username}", request=request)
+        return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+
 
 class AdminUserDetailView(APIView):
-    """PATCH /api/auth/users/<pk>/  — Admin: update role, is_active, unlock account."""
+    """GET    /api/auth/users/<pk>/ — get single user
+       PATCH  /api/auth/users/<pk>/ — update role, name, email, is_active, unlock
+       DELETE /api/auth/users/<pk>/ — permanently delete user  (Admin only)"""
     permission_classes = [IsAdmin]
 
     _ALLOWED_FIELDS = {"role", "is_active", "first_name", "last_name", "email"}
+
+    def _get_user(self, pk):
+        try:
+            return User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return None
+
+    def get(self, _request, pk):
+        user = self._get_user(pk)
+        if not user:
+            return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(UserSerializer(user).data)
 
     def patch(self, request, pk):
         if str(pk) == str(request.user.pk):
             return Response({"error": "You cannot edit your own account here."},
                             status=status.HTTP_400_BAD_REQUEST)
-        try:
-            user = User.objects.get(pk=pk)
-        except User.DoesNotExist:
+        user = self._get_user(pk)
+        if not user:
             return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+
+        # Email uniqueness check (exclude self)
+        new_email = (request.data.get("email") or "").strip().lower()
+        if new_email and new_email != user.email:
+            if User.objects.filter(email__iexact=new_email).exclude(pk=pk).exists():
+                return Response({"email": "Email already in use."},
+                                status=status.HTTP_400_BAD_REQUEST)
 
         for field in self._ALLOWED_FIELDS:
             if field in request.data:
-                setattr(user, field, request.data[field])
+                val = request.data[field]
+                if field == "email":
+                    val = val.strip().lower()
+                setattr(user, field, val)
 
-        # Unlock: clear failed login counter + lock timestamp
         if request.data.get("unlock"):
             user.failed_login_count = 0
             user.locked_until       = None
+
+        # Optional password reset by admin
+        new_pw = request.data.get("password", "")
+        if new_pw:
+            err = _check_password_strength(new_pw)
+            if err:
+                return Response({"password": err}, status=status.HTTP_400_BAD_REQUEST)
+            user.set_password(new_pw)
 
         user.save()
         ActivityLog.log(ActivityLog.Action.PROFILE_UPDATE, user=request.user,
                         detail=f"Admin updated user {user.username}", request=request)
         return Response(UserSerializer(user).data)
+
+    def delete(self, request, pk):
+        if str(pk) == str(request.user.pk):
+            return Response({"error": "You cannot delete your own account."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        user = self._get_user(pk)
+        if not user:
+            return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
+        username = user.username
+        user.delete()
+        ActivityLog.log(ActivityLog.Action.PROFILE_UPDATE, user=request.user,
+                        detail=f"Admin deleted user {username}", request=request)
+        return Response({"detail": f"User '{username}' deleted."}, status=status.HTTP_200_OK)
