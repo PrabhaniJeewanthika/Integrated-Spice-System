@@ -39,17 +39,55 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route path="/dashboard"    element={<Dashboard />} />
-          <Route path="/raw-materials" element={<RawMaterialsPage />} />
-          <Route path="/production"   element={<ProductionPage />} />
-          <Route path="/products"     element={<ProductsPage />} />
-          <Route path="/suppliers"    element={<SuppliersPage />} />
-          <Route path="/orders"       element={<OrdersPage />} />
-          <Route path="/predictions"  element={<PredictionsPage />} />
-          <Route path="/reports"      element={<ReportsPage />} />
-          <Route path="/purchases"     element={<PurchasesPage />} />
+          <Route path="/dashboard"     element={<Dashboard />} />
           <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/settings"     element={<SettingsPage />} />
+
+          {/* Admin + Production Staff */}
+          <Route path="/raw-materials" element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <RawMaterialsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/production"    element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <ProductionPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/products"      element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <ProductsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/suppliers"     element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <SuppliersPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/predictions"   element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <PredictionsPage />
+            </ProtectedRoute>
+          } />
+
+          {/* Admin + Order Manager */}
+          <Route path="/orders"        element={
+            <ProtectedRoute roles={["Admin", "Order Manager"]}>
+              <OrdersPage />
+            </ProtectedRoute>
+          } />
+
+          {/* Admin only */}
+          <Route path="/reports"       element={
+            <ProtectedRoute roles={["Admin"]}>
+              <ReportsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/purchases"     element={
+            <ProtectedRoute roles={["Admin"]}>
+              <PurchasesPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/settings"      element={<SettingsPage />} />
         </Route>
 
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

@@ -95,3 +95,15 @@ export async function getActivityLog() {
   const { data } = await api.get("/auth/activity/");
   return data;
 }
+
+/** GET /auth/users/ → all users (Admin only) */
+export async function getUsers() {
+  const { data } = await api.get("/auth/users/");
+  return data;
+}
+
+/** PATCH /auth/users/<id>/ → update role/is_active/unlock (Admin only) */
+export async function updateUser(id, patch) {
+  const { data } = await api.patch(`/auth/users/${id}/`, patch);
+  return data;
+}
