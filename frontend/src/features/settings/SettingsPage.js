@@ -1,19 +1,22 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Box, Flex, VStack, HStack, Text, Heading, Avatar, AvatarBadge,
-  Button, Input, FormControl, FormLabel, FormErrorMessage,
+  Button, Input, FormControl, FormLabel, FormErrorMessage, Select,
   Tab, Tabs, TabList, TabPanels, TabPanel,
   Badge, Divider, Switch, Icon, IconButton, useToast,
   SimpleGrid, Progress, Alert, AlertIcon, AlertDescription,
   Modal, ModalOverlay, ModalContent, ModalHeader,
   ModalBody, ModalFooter, ModalCloseButton, useDisclosure,
+  AlertDialog, AlertDialogOverlay, AlertDialogContent,
+  AlertDialogHeader, AlertDialogBody, AlertDialogFooter,
   InputGroup, InputRightElement, Spinner, Table, Thead, Tbody, Tr, Th, Td,
-  PinInput, PinInputField,
+  PinInput, PinInputField, Tooltip,
 } from "@chakra-ui/react";
 import {
   FiUser, FiUsers, FiShield, FiBell, FiInfo, FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
   FiCheckCircle, FiActivity, FiDownload, FiCpu, FiDatabase, FiCode, FiWifi,
   FiWifiOff, FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn, FiSlash,
+  FiTrash2, FiPlus, FiX,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
 import { QRCodeSVG } from "qrcode.react";
@@ -21,7 +24,7 @@ import { useAuth } from "../../context/AuthContext";
 import {
   updateProfile, changePassword, getPreferences, updatePreferences,
   getMFASetup, verifyMFASetup, disableMFA, getActivityLog,
-  getUsers, updateUser,
+  getUsers, createUser, updateUser, deleteUser,
 } from "../../api/auth";
 
 // ── Role config ───────────────────────────────────────────────────────────────
@@ -705,15 +708,201 @@ function AboutTab() {
   );
 }
 
-// ── Admin: user management tab ────────────────────────────────────────────────
-const ROLE_OPTIONS  = ["Admin", "Production Staff", "Order Manager"];
-const ROLE_COLORS   = { Admin: "green", "Production Staff": "blue", "Order Manager": "orange" };
+// ── Admin: constants ──────────────────────────────────────────────────────────
+const ROLE_OPTIONS = ["Admin", "Production Staff", "Order Manager"];
+const ROLE_COLORS  = { Admin: "green", "Production Staff": "blue", "Order Manager": "orange" };
 
+const PERMISSIONS_MATRIX = [
+  { feature: "Dashboard",      admin: true,  production: true,  order: true  },
+  { feature: "Raw Materials",  admin: true,  production: true,  order: false },
+  { feature: "Production",     admin: true,  production: true,  order: false },
+  { feature: "Products",       admin: true,  production: true,  order: false },
+  { feature: "Suppliers",      admin: true,  production: true,  order: false },
+  { feature: "Predictions",    admin: true,  production: true,  order: false },
+  { feature: "Orders",         admin: true,  production: false, order: true  },
+  { feature: "Purchases",      admin: true,  production: false, order: false },
+  { feature: "Reports",        admin: true,  production: false, order: false },
+  { feature: "Notifications",  admin: true,  production: true,  order: true  },
+  { feature: "Settings",       admin: true,  production: true,  order: true  },
+  { feature: "User Management",admin: true,  production: false, order: false },
+];
+
+const BLANK_FORM = { first_name: "", last_name: "", username: "", email: "", password: "", role: "Production Staff" };
+
+// ── User form modal (create + edit) ──────────────────────────────────────────
+function UserFormModal({ isOpen, onClose, editUser, onSaved }) {
+  const toast            = useToast();
+  const [form, setForm]  = useState(BLANK_FORM);
+  const [errors, setErrors] = useState({});
+  const [showPw, setShowPw] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const isEdit = Boolean(editUser);
+
+  useEffect(() => {
+    if (isOpen) {
+      setErrors({});
+      setShowPw(false);
+      setForm(isEdit
+        ? { first_name: editUser.first_name || "", last_name: editUser.last_name || "",
+            username: editUser.username, email: editUser.email || "",
+            password: "", role: editUser.role }
+        : BLANK_FORM);
+    }
+  }, [isOpen, isEdit, editUser]);
+
+  const set = (k, v) => { setForm((p) => ({ ...p, [k]: v })); setErrors((p) => ({ ...p, [k]: "" })); };
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const payload = { ...form };
+      if (isEdit && !payload.password) delete payload.password;
+      const saved = isEdit
+        ? await updateUser(editUser.id, payload)
+        : await createUser(payload);
+      onSaved(saved, isEdit);
+      toast({ title: isEdit ? "User updated" : "User created", status: "success", duration: 3000, isClosable: true });
+      onClose();
+    } catch (err) {
+      const data = err?.response?.data;
+      if (data && typeof data === "object") setErrors(data);
+      else toast({ title: data?.error || "Save failed", status: "error", duration: 3000 });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} size="md" isCentered>
+      <ModalOverlay bg="blackAlpha.400" backdropFilter="blur(4px)" />
+      <ModalContent borderRadius="16px" mx={4}>
+        <ModalHeader fontSize="md" fontWeight="700" color="#1E293B" pb={2}>
+          {isEdit ? "Edit User" : "Create New User"}
+        </ModalHeader>
+        <ModalCloseButton />
+        <ModalBody pb={4}>
+          <VStack spacing={4}>
+            <HStack w="full" spacing={3}>
+              <FormControl isInvalid={!!errors.first_name}>
+                <FormLabel fontSize="xs" fontWeight="600" color="#475569">First Name</FormLabel>
+                <Input size="sm" borderRadius="8px" value={form.first_name}
+                  onChange={(e) => set("first_name", e.target.value)} placeholder="First name" />
+                <FormErrorMessage fontSize="xs">{errors.first_name}</FormErrorMessage>
+              </FormControl>
+              <FormControl isInvalid={!!errors.last_name}>
+                <FormLabel fontSize="xs" fontWeight="600" color="#475569">Last Name</FormLabel>
+                <Input size="sm" borderRadius="8px" value={form.last_name}
+                  onChange={(e) => set("last_name", e.target.value)} placeholder="Last name" />
+                <FormErrorMessage fontSize="xs">{errors.last_name}</FormErrorMessage>
+              </FormControl>
+            </HStack>
+
+            {!isEdit && (
+              <FormControl isInvalid={!!errors.username}>
+                <FormLabel fontSize="xs" fontWeight="600" color="#475569">Username</FormLabel>
+                <Input size="sm" borderRadius="8px" value={form.username}
+                  onChange={(e) => set("username", e.target.value)} placeholder="e.g. john_smith" />
+                <FormErrorMessage fontSize="xs">{errors.username}</FormErrorMessage>
+              </FormControl>
+            )}
+
+            <FormControl isInvalid={!!errors.email}>
+              <FormLabel fontSize="xs" fontWeight="600" color="#475569">Email</FormLabel>
+              <Input size="sm" borderRadius="8px" type="email" value={form.email}
+                onChange={(e) => set("email", e.target.value)} placeholder="user@example.com" />
+              <FormErrorMessage fontSize="xs">{errors.email}</FormErrorMessage>
+            </FormControl>
+
+            <FormControl isInvalid={!!errors.password}>
+              <FormLabel fontSize="xs" fontWeight="600" color="#475569">
+                {isEdit ? "New Password (leave blank to keep current)" : "Password"}
+              </FormLabel>
+              <InputGroup size="sm">
+                <Input borderRadius="8px" type={showPw ? "text" : "password"} value={form.password}
+                  onChange={(e) => set("password", e.target.value)}
+                  placeholder={isEdit ? "Leave blank to keep unchanged" : "Min 8 chars, upper, number, symbol"} />
+                <InputRightElement>
+                  <IconButton size="xs" variant="ghost" icon={showPw ? <FiEyeOff /> : <FiEye />}
+                    onClick={() => setShowPw((s) => !s)} aria-label="toggle" color="gray.400" />
+                </InputRightElement>
+              </InputGroup>
+              <FormErrorMessage fontSize="xs">{errors.password}</FormErrorMessage>
+            </FormControl>
+
+            <FormControl isInvalid={!!errors.role}>
+              <FormLabel fontSize="xs" fontWeight="600" color="#475569">Role</FormLabel>
+              <Select size="sm" borderRadius="8px" value={form.role}
+                onChange={(e) => set("role", e.target.value)}>
+                {ROLE_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+              </Select>
+              <FormErrorMessage fontSize="xs">{errors.role}</FormErrorMessage>
+            </FormControl>
+          </VStack>
+        </ModalBody>
+        <ModalFooter pt={2} gap={2}>
+          <Button size="sm" variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button size="sm" colorScheme="spice" leftIcon={<FiSave />}
+            isLoading={saving} loadingText="Saving…" onClick={handleSave}>
+            {isEdit ? "Save Changes" : "Create User"}
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
+}
+
+// ── Delete confirmation dialog ────────────────────────────────────────────────
+function DeleteUserDialog({ user: targetUser, isOpen, onClose, onDeleted }) {
+  const toast      = useToast();
+  const cancelRef  = useRef();
+  const [busy, setBusy] = useState(false);
+
+  const handleDelete = async () => {
+    setBusy(true);
+    try {
+      await deleteUser(targetUser.id);
+      onDeleted(targetUser.id);
+      toast({ title: `User '${targetUser.username}' deleted`, status: "info", duration: 3000, isClosable: true });
+      onClose();
+    } catch (err) {
+      toast({ title: err?.response?.data?.error || "Delete failed", status: "error", duration: 3000 });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AlertDialog isOpen={isOpen} leastDestructiveRef={cancelRef} onClose={onClose} isCentered>
+      <AlertDialogOverlay bg="blackAlpha.400" backdropFilter="blur(4px)" />
+      <AlertDialogContent borderRadius="16px" mx={4}>
+        <AlertDialogHeader fontSize="md" fontWeight="700" color="#1E293B">Delete User</AlertDialogHeader>
+        <AlertDialogBody fontSize="sm" color="#475569">
+          Are you sure you want to permanently delete{" "}
+          <Text as="strong" color="#1E293B">{targetUser?.name || targetUser?.username}</Text>?
+          This action cannot be undone and all their activity logs will be removed.
+        </AlertDialogBody>
+        <AlertDialogFooter gap={2}>
+          <Button ref={cancelRef} size="sm" variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button size="sm" colorScheme="red" leftIcon={<FiTrash2 />}
+            isLoading={busy} loadingText="Deleting…" onClick={handleDelete}>
+            Delete
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+// ── Admin: user management tab ────────────────────────────────────────────────
 function AdminTab() {
   const toast = useToast();
-  const [users, setUsers]     = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving]   = useState({});
+  const { isOpen: isFormOpen,   onOpen: openForm,   onClose: closeForm   } = useDisclosure();
+  const { isOpen: isDeleteOpen, onOpen: openDelete, onClose: closeDelete } = useDisclosure();
+  const [users, setUsers]       = useState([]);
+  const [loading, setLoading]   = useState(true);
+  const [editTarget, setEditTarget]   = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [saving, setSaving]     = useState({});
 
   useEffect(() => {
     getUsers().then(setUsers).catch(() => {
@@ -721,12 +910,12 @@ function AdminTab() {
     }).finally(() => setLoading(false));
   }, [toast]);
 
-  const patch = async (id, data, label) => {
+  const quickPatch = async (id, data, label) => {
     setSaving((s) => ({ ...s, [id]: true }));
     try {
       const updated = await updateUser(id, data);
       setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
-      toast({ title: label, status: "success", duration: 2500, isClosable: true });
+      toast({ title: label, status: "success", duration: 2000, isClosable: true });
     } catch (err) {
       toast({ title: err?.response?.data?.error || "Update failed", status: "error", duration: 3000 });
     } finally {
@@ -734,13 +923,24 @@ function AdminTab() {
     }
   };
 
+  const handleFormSaved = (saved, isEdit) => {
+    if (isEdit) setUsers((prev) => prev.map((u) => (u.id === saved.id ? saved : u)));
+    else        setUsers((prev) => [...prev, saved]);
+  };
+
+  const openEditModal = (u) => { setEditTarget(u); openForm(); };
+  const openCreateModal = () => { setEditTarget(null); openForm(); };
+  const openDeleteDialog = (u) => { setDeleteTarget(u); openDelete(); };
+
   return (
     <VStack spacing={5} align="stretch">
-      <SectionCard title="User Management" icon={FiUsers}
+      {/* User list */}
+      <SectionCard title="Users" icon={FiUsers}
         action={
-          <Badge colorScheme="green" borderRadius="full" fontSize="xs">
-            {users.length} users
-          </Badge>
+          <Button size="xs" colorScheme="spice" leftIcon={<FiPlus />}
+            borderRadius="8px" onClick={openCreateModal}>
+            New User
+          </Button>
         }>
         {loading ? (
           <Flex justify="center" py={8}><Spinner color="blue.400" /></Flex>
@@ -752,85 +952,137 @@ function AdminTab() {
                   <Th>User</Th>
                   <Th>Role</Th>
                   <Th>Status</Th>
+                  <Th>MFA</Th>
                   <Th>Joined</Th>
                   <Th>Actions</Th>
                 </Tr>
               </Thead>
               <Tbody>
-                {users.map((u) => (
-                  <Tr key={u.id} opacity={saving[u.id] ? 0.5 : 1} transition="opacity .2s">
-                    <Td>
-                      <HStack spacing={3}>
-                        <Avatar size="xs" name={`${u.first_name} ${u.last_name}`} />
-                        <Box>
-                          <Text fontSize="sm" fontWeight="600" color="#1E293B">
-                            {u.first_name} {u.last_name}
-                          </Text>
-                          <Text fontSize="10px" color="gray.400">{u.username}</Text>
-                        </Box>
-                      </HStack>
-                    </Td>
-                    <Td>
-                      <HStack spacing={1} flexWrap="wrap">
-                        {ROLE_OPTIONS.map((role) => (
-                          <Badge
-                            key={role}
-                            colorScheme={u.role === role ? ROLE_COLORS[role] : "gray"}
-                            variant={u.role === role ? "solid" : "outline"}
-                            borderRadius="full"
-                            fontSize="9px"
-                            cursor="pointer"
-                            px={2}
-                            onClick={() => u.role !== role && patch(u.id, { role }, `Role → ${role}`)}
-                          >
-                            {role}
-                          </Badge>
-                        ))}
-                      </HStack>
-                    </Td>
-                    <Td>
-                      {u.locked_until && new Date(u.locked_until) > new Date() ? (
-                        <HStack spacing={1}>
-                          <Badge colorScheme="red" borderRadius="full" fontSize="9px">Locked</Badge>
-                          <IconButton size="xs" variant="ghost" colorScheme="orange"
-                            icon={<FiUnlock />} aria-label="Unlock"
-                            title="Unlock account"
-                            onClick={() => patch(u.id, { unlock: true }, "Account unlocked")} />
+                {users.map((u) => {
+                  const isLocked = u.locked_until && new Date(u.locked_until) > new Date();
+                  return (
+                    <Tr key={u.id} opacity={saving[u.id] ? 0.4 : 1} transition="opacity .15s"
+                      _hover={{ bg: "gray.50" }}>
+                      <Td>
+                        <HStack spacing={3}>
+                          <Avatar size="xs" name={u.name} />
+                          <Box>
+                            <Text fontSize="sm" fontWeight="600" color="#1E293B" lineHeight="1.2">{u.name}</Text>
+                            <Text fontSize="10px" color="gray.400">{u.username} · {u.email}</Text>
+                          </Box>
                         </HStack>
-                      ) : u.is_active ? (
-                        <Badge colorScheme="green" borderRadius="full" fontSize="9px">Active</Badge>
-                      ) : (
-                        <Badge colorScheme="gray" borderRadius="full" fontSize="9px">Inactive</Badge>
-                      )}
-                    </Td>
-                    <Td>
-                      <Text fontSize="xs" color="gray.400">
-                        {u.date_joined
-                          ? new Date(u.date_joined).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })
-                          : "—"}
-                      </Text>
-                    </Td>
-                    <Td>
-                      <HStack spacing={1}>
-                        <IconButton
-                          size="xs" variant="ghost"
-                          colorScheme={u.is_active ? "red" : "green"}
-                          icon={u.is_active ? <FiSlash /> : <FiCheckCircle />}
-                          aria-label={u.is_active ? "Deactivate" : "Activate"}
-                          title={u.is_active ? "Deactivate user" : "Activate user"}
-                          isLoading={saving[u.id]}
-                          onClick={() => patch(u.id, { is_active: !u.is_active },
-                            u.is_active ? "User deactivated" : "User activated")}
-                        />
-                      </HStack>
-                    </Td>
-                  </Tr>
-                ))}
+                      </Td>
+                      <Td>
+                        <Badge colorScheme={ROLE_COLORS[u.role] || "gray"}
+                          borderRadius="full" fontSize="9px" px={2}>
+                          {u.role}
+                        </Badge>
+                      </Td>
+                      <Td>
+                        {isLocked ? (
+                          <Tooltip label="Click to unlock" fontSize="xs">
+                            <Badge colorScheme="red" borderRadius="full" fontSize="9px" cursor="pointer"
+                              onClick={() => quickPatch(u.id, { unlock: true }, "Account unlocked")}>
+                              Locked
+                            </Badge>
+                          </Tooltip>
+                        ) : u.is_active ? (
+                          <Badge colorScheme="green" borderRadius="full" fontSize="9px">Active</Badge>
+                        ) : (
+                          <Badge colorScheme="gray" borderRadius="full" fontSize="9px">Inactive</Badge>
+                        )}
+                      </Td>
+                      <Td>
+                        <Badge colorScheme={u.mfa_enabled ? "purple" : "gray"}
+                          borderRadius="full" fontSize="9px">
+                          {u.mfa_enabled ? "On" : "Off"}
+                        </Badge>
+                      </Td>
+                      <Td>
+                        <Text fontSize="xs" color="gray.400">
+                          {u.date_joined
+                            ? new Date(u.date_joined).toLocaleDateString("en-US",
+                                { month: "short", day: "numeric", year: "numeric" })
+                            : "—"}
+                        </Text>
+                      </Td>
+                      <Td>
+                        <HStack spacing={1}>
+                          <Tooltip label="Edit user" fontSize="xs">
+                            <IconButton size="xs" variant="ghost" colorScheme="blue"
+                              icon={<FiEdit3 />} aria-label="Edit"
+                              onClick={() => openEditModal(u)} />
+                          </Tooltip>
+                          <Tooltip label={u.is_active ? "Deactivate" : "Activate"} fontSize="xs">
+                            <IconButton size="xs" variant="ghost"
+                              colorScheme={u.is_active ? "orange" : "green"}
+                              icon={u.is_active ? <FiSlash /> : <FiCheckCircle />}
+                              aria-label={u.is_active ? "Deactivate" : "Activate"}
+                              isLoading={saving[u.id]}
+                              onClick={() => quickPatch(u.id,
+                                { is_active: !u.is_active },
+                                u.is_active ? "User deactivated" : "User activated")} />
+                          </Tooltip>
+                          <Tooltip label="Delete user" fontSize="xs">
+                            <IconButton size="xs" variant="ghost" colorScheme="red"
+                              icon={<FiTrash2 />} aria-label="Delete"
+                              onClick={() => openDeleteDialog(u)} />
+                          </Tooltip>
+                        </HStack>
+                      </Td>
+                    </Tr>
+                  );
+                })}
               </Tbody>
             </Table>
           </Box>
         )}
       </SectionCard>
+
+      {/* Permissions matrix */}
+      <SectionCard title="Role Permissions" icon={FiShield}>
+        <Box overflowX="auto">
+          <Table size="sm" variant="simple">
+            <Thead>
+              <Tr>
+                <Th>Feature</Th>
+                <Th textAlign="center"><Badge colorScheme="green">Admin</Badge></Th>
+                <Th textAlign="center"><Badge colorScheme="blue">Production Staff</Badge></Th>
+                <Th textAlign="center"><Badge colorScheme="orange">Order Manager</Badge></Th>
+              </Tr>
+            </Thead>
+            <Tbody>
+              {PERMISSIONS_MATRIX.map(({ feature, admin, production, order }) => (
+                <Tr key={feature} _hover={{ bg: "gray.50" }}>
+                  <Td fontSize="sm" color="#1E293B" fontWeight="500">{feature}</Td>
+                  {[admin, production, order].map((allowed, i) => (
+                    <Td key={i} textAlign="center">
+                      <Icon as={allowed ? FiCheckCircle : FiX}
+                        color={allowed ? "green.500" : "gray.300"} boxSize="14px" />
+                    </Td>
+                  ))}
+                </Tr>
+              ))}
+            </Tbody>
+          </Table>
+        </Box>
+      </SectionCard>
+
+      {/* Modals */}
+      <UserFormModal
+        isOpen={isFormOpen}
+        onClose={closeForm}
+        editUser={editTarget}
+        onSaved={handleFormSaved}
+      />
+      {deleteTarget && (
+        <DeleteUserDialog
+          user={deleteTarget}
+          isOpen={isDeleteOpen}
+          onClose={closeDelete}
+          onDeleted={(id) => setUsers((prev) => prev.filter((u) => u.id !== id))}
+        />
+      )}
     </VStack>
   );
 }
