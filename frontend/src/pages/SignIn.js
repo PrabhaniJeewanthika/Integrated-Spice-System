@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link as RouterLink } from "react-router-dom";
 import {
   Box, Flex, Grid, Heading, Text, VStack, HStack,
   FormControl, FormLabel, Input, InputGroup, InputRightElement,
   IconButton, Button, Alert, AlertIcon, Icon, List, ListItem,
-  ListIcon, Code, Link, Divider, Checkbox, PinInput, PinInputField,
+  ListIcon, Code, Link, Checkbox, PinInput, PinInputField,
 } from "@chakra-ui/react";
 import { FiEye, FiEyeOff, FiShield } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
@@ -28,7 +28,9 @@ export default function SignIn() {
   const [mfaLoading, setMfaLoading] = useState(false);
 
   const redirectTo = location.state?.from?.pathname || "/dashboard";
-  if (isAuthenticated) navigate(redirectTo, { replace: true });
+  useEffect(() => {
+    if (isAuthenticated) navigate(redirectTo, { replace: true });
+  }, [isAuthenticated, navigate, redirectTo]);
 
   // ── Step 1: username + password ──────────────────────────────────────────
   const handleSubmit = async (e) => {
