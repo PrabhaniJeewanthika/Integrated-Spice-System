@@ -11,6 +11,7 @@ import {
   FiTarget,
   FiZap,
   FiMessageSquare,
+  FiInbox,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -106,6 +107,13 @@ export const NAV_ITEMS = [
   },
 
   // ── System ────────────────────────────────────────────────────────────────
+  {
+    label: "Notification Center",
+    path: "/notification-center",
+    icon: FiInbox,
+    group: "System",
+    roles: ["Admin", "Production Staff"],
+  },
   {
     label: "Notifications",
     path: "/notifications",
