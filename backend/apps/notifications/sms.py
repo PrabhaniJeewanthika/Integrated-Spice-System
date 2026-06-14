@@ -1,25 +1,22 @@
 """
 SMS sending via Twilio.
-Falls back to console logging when TWILIO_* env vars are not set,
-so the full flow works in development without spending credits.
+Falls back to console logging when TWILIO_* env vars are not set.
 """
 import os
 import logging
 
 logger = logging.getLogger(__name__)
 
+COMPANY = "Paradise Spices & Herbs"
+CONTACT = "+94112345678 | orders@paradisespices.lk"
+
 
 def send_sms(to: str, body: str) -> bool:
-    """
-    Send an SMS to `to` (E.164 format, e.g. +94711234567).
-    Returns True on success, False on failure.
-    """
     account_sid = os.getenv("TWILIO_ACCOUNT_SID", "")
     auth_token  = os.getenv("TWILIO_AUTH_TOKEN", "")
     from_number = os.getenv("TWILIO_FROM_NUMBER", "")
 
     if not all([account_sid, auth_token, from_number]):
-        # Dev mode — print to console
         logger.info("[SMS-CONSOLE] To: %s | %s", to, body)
         print(f"\n[SMS SIMULATION]\nTo : {to}\nMsg: {body}\n")
         return True
@@ -35,19 +32,79 @@ def send_sms(to: str, body: str) -> bool:
         return False
 
 
-def build_supply_sms(supplier_name: str, items: list[dict]) -> str:
-    """
-    Build a standard supply-order SMS body.
-    items = [{"material": str, "qty": float, "unit": str}, ...]
-    """
+# ── SMS Template Builders ──────────────────────────────────────────────────────
+
+def build_purchase_request_sms(supplier_name: str, items: list[dict]) -> str:
+    lines = "\n".join(f"  - {i['material']}: {i['qty']} {i['unit']}" for i in items)
+    return (
+        f"{COMPANY} - Purchase Request\n"
+        f"Dear {supplier_name},\n\n"
+        f"We require the following materials urgently:\n"
+        f"{lines}\n\n"
+        f"Please confirm availability and estimated delivery date.\n"
+        f"Contact: {CONTACT}"
+    )
+
+
+def build_material_requirement_sms(supplier_name: str, items: list[dict]) -> str:
+    lines = "\n".join(f"  - {i['material']}: {i['qty']} {i['unit']}" for i in items)
+    return (
+        f"{COMPANY} - Material Requirement\n"
+        f"Dear {supplier_name},\n\n"
+        f"Please provide a quote for the following materials:\n"
+        f"{lines}\n\n"
+        f"Kindly respond with pricing and availability within 24 hours.\n"
+        f"Contact: {CONTACT}"
+    )
+
+
+def build_delivery_reminder_sms(supplier_name: str, delivery_date: str, items: list[str] = None) -> str:
+    item_block = ""
+    if items:
+        item_block = "Items expected:\n" + "\n".join(f"  - {i}" for i in items) + "\n\n"
+    return (
+        f"{COMPANY} - Delivery Reminder\n"
+        f"Dear {supplier_name},\n\n"
+        f"This is a reminder for your scheduled delivery on {delivery_date}.\n"
+        f"{item_block}"
+        f"Please confirm or contact us if there are any changes.\n"
+        f"Contact: {CONTACT}"
+    )
+
+
+def build_low_stock_sms(items: list[dict]) -> str:
     lines = "\n".join(
-        f"  - {i['material']}: {i['qty']} {i['unit']}"
+        f"  - {i['material']}: {i['current']} {i['unit']} (min: {i['reorder']} {i['unit']})"
         for i in items
     )
     return (
-        f"Paradise Spices & Herbs - Supply Request\n"
-        f"Dear {supplier_name},\n"
-        f"Please supply the following materials:\n"
-        f"{lines}\n"
-        f"Contact: +94112345678 | orders@paradisespices.lk"
+        f"{COMPANY} - Low Stock Alert\n\n"
+        f"The following materials are below reorder level:\n"
+        f"{lines}\n\n"
+        f"Please arrange purchase orders immediately.\n"
+        f"- Operations Team"
     )
+
+
+def build_production_alert_sms(alert_type: str, details: str) -> str:
+    return (
+        f"{COMPANY} - Production Alert\n"
+        f"Alert: {alert_type}\n\n"
+        f"{details}\n\n"
+        f"- Production Manager\nContact: {CONTACT}"
+    )
+
+
+def build_order_alert_sms(customer_name: str, order_id: int, alert_type: str, details: str = "") -> str:
+    return (
+        f"{COMPANY} - Order Update\n"
+        f"Dear {customer_name},\n\n"
+        f"Your order #{order_id} has been {alert_type.lower()}.\n"
+        f"{details}\n\n"
+        f"For queries contact: {CONTACT}"
+    )
+
+
+def build_supply_sms(supplier_name: str, items: list[dict]) -> str:
+    """Legacy — kept for backward compat."""
+    return build_purchase_request_sms(supplier_name, items)

@@ -7,11 +7,17 @@ class NotificationSerializer(serializers.ModelSerializer):
     supplier_name = serializers.CharField(source="supplier.name", read_only=True, default=None)
 
     class Meta:
-        model = Notification
+        model  = Notification
         fields = [
-            "id", "type", "status", "title", "message",
+            "id", "type", "status", "category",
+            "title", "message",
+            "recipient_name",
             "material", "material_name",
             "supplier", "supplier_name",
-            "sms_to", "created_at", "read_at",
+            "sms_to", "sent_at",
+            "created_at", "read_at",
         ]
-        read_only_fields = ["id", "created_at", "read_at", "material_name", "supplier_name"]
+        read_only_fields = [
+            "id", "material_name", "supplier_name",
+            "created_at", "read_at", "sent_at",
+        ]

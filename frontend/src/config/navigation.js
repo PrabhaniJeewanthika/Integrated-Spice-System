@@ -10,6 +10,7 @@ import {
   FiShoppingCart,
   FiTarget,
   FiZap,
+  FiMessageSquare,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -109,6 +110,13 @@ export const NAV_ITEMS = [
     label: "Notifications",
     path: "/notifications",
     icon: FiBell,
+    group: "System",
+    roles: ["Admin", "Production Staff"],
+  },
+  {
+    label: "SMS",
+    path: "/sms",
+    icon: FiMessageSquare,
     group: "System",
     roles: ["Admin", "Production Staff"],
   },

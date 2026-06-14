@@ -18,6 +18,7 @@ import OrdersPage from "./features/orders/OrdersPage";
 import PredictionsPage from "./features/predictions/PredictionsPage";
 import ReportsPage from "./features/reports/ReportsPage";
 import NotificationsPage from "./features/notifications/NotificationsPage";
+import SMSPage from "./features/notifications/SMSPage";
 import SettingsPage from "./features/settings/SettingsPage";
 import PurchasesPage from "./features/purchases/PurchasesPage";
 import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
@@ -43,6 +44,11 @@ export default function App() {
         >
           <Route path="/dashboard"     element={<Dashboard />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/sms"           element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <SMSPage />
+            </ProtectedRoute>
+          } />
 
           {/* Admin + Production Staff */}
           <Route path="/raw-materials" element={
