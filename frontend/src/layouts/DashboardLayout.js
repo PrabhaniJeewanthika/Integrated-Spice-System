@@ -31,6 +31,7 @@ const PAGE_TITLES = {
   "/predictions":   "Predictions",
   "/reports":       "Reports & Analytics",
   "/purchases":     "Purchase Orders",
+  "/supply":        "Supply Prediction",
   "/notifications": "Notifications",
   "/settings":      "Settings",
 };

@@ -98,3 +98,84 @@ class PurchaseOrderViewSet(viewsets.ModelViewSet):
         po.status = PurchaseOrder.Status.CANCELLED
         po.save(update_fields=["status"])
         return Response(PurchaseOrderSerializer(po).data)
+
+    @action(detail=False, methods=["post"], url_path="from-supply-plan")
+    def from_supply_plan(self, request):
+        """
+        Auto-create draft PurchaseOrders from supply plan shortfalls.
+        Input:
+          {
+            year: int, month: int,
+            items: [
+              { material_id, quantity, supplier_id, unit_price },
+              ...
+            ]
+          }
+        Groups items by supplier_id → one draft PO per supplier.
+        """
+        from datetime import date, timedelta
+        from apps.suppliers.models import Supplier
+
+        MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+
+        items_data = request.data.get("items", [])
+        year  = request.data.get("year")
+        month = request.data.get("month")
+
+        if not items_data:
+            return Response({"detail": "No items provided."}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Group by supplier
+        supplier_groups: dict = {}
+        for item in items_data:
+            sid = item.get("supplier_id")
+            if not sid:
+                continue
+            supplier_groups.setdefault(sid, []).append(item)
+
+        if not supplier_groups:
+            return Response(
+                {"detail": "Each item must include a supplier_id."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        month_label = MONTHS_SHORT[int(month) - 1] if month else ""
+        created_pos = []
+
+        with transaction.atomic():
+            for supplier_id, items in supplier_groups.items():
+                try:
+                    supplier = Supplier.objects.get(pk=supplier_id)
+                except Supplier.DoesNotExist:
+                    continue
+
+                po = PurchaseOrder.objects.create(
+                    supplier=supplier,
+                    order_date=date.today(),
+                    expected_delivery=date.today() + timedelta(days=7),
+                    notes=(
+                        f"Auto-generated from supply plan"
+                        f"{' — ' + month_label + ' ' + str(year) if month_label else ''}."
+                    ),
+                    created_by=request.user,
+                )
+
+                for item in items:
+                    try:
+                        material = RawMaterial.objects.get(pk=item["material_id"])
+                    except (RawMaterial.DoesNotExist, KeyError):
+                        continue
+                    PurchaseOrderItem.objects.create(
+                        purchase_order=po,
+                        material=material,
+                        quantity=Decimal(str(item.get("quantity", 0))),
+                        unit_price=Decimal(str(item.get("unit_price", 0))),
+                    )
+
+                po.recalculate_total()
+                created_pos.append(PurchaseOrderSerializer(po).data)
+
+        return Response(
+            {"created": len(created_pos), "purchase_orders": created_pos},
+            status=status.HTTP_201_CREATED,
+        )
