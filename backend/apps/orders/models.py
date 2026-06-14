@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from apps.products.models import Product
 
@@ -29,15 +30,28 @@ class Order(models.Model):
                        help_text="quantity × unit_price (auto-calculated)")
 
     # Status & payment
-    status         = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
-    payment_status = models.CharField(max_length=10, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID)
+    status          = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    payment_status  = models.CharField(max_length=10, choices=PaymentStatus.choices, default=PaymentStatus.UNPAID)
+    payment_amount  = models.DecimalField(
+        max_digits=14, decimal_places=2, default=0,
+        help_text="Amount actually received so far (LKR)"
+    )
 
     # Dates
-    order_date     = models.DateField()
-    delivery_date  = models.DateField(null=True, blank=True,
-                         help_text="Expected or actual delivery date")
+    order_date    = models.DateField()
+    delivery_date = models.DateField(null=True, blank=True,
+                        help_text="Expected or actual delivery date")
 
-    notes      = models.TextField(blank=True)
+    # Extra details
+    shipping_address = models.TextField(blank=True)
+    notes            = models.TextField(blank=True)
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True, blank=True,
+        on_delete=models.SET_NULL,
+        related_name="orders_created",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
