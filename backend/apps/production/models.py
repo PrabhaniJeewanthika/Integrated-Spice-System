@@ -19,6 +19,7 @@ class ProductionBatch(models.Model):
     planned_qty = models.DecimalField(max_digits=12, decimal_places=3)
     actual_qty = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True)
     stage = models.CharField(max_length=20, choices=Stage.choices, default=Stage.MIXING)
+    schedule_date = models.DateField(null=True, blank=True, help_text="Planned production date")
     notes = models.TextField(blank=True)
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
