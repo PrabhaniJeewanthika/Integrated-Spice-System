@@ -8,7 +8,11 @@ from rest_framework.response import Response
 
 from .models import Notification
 from .serializers import NotificationSerializer
-from .services import scan_low_stock, send_supply_sms, send_custom_sms
+from .services import (
+    scan_low_stock, send_supply_sms, send_custom_sms,
+    scan_production_alerts, scan_supplier_alerts, scan_prediction_alerts,
+    send_email_notification,
+)
 from .sms import (
     build_purchase_request_sms,
     build_material_requirement_sms,
@@ -35,11 +39,15 @@ class NotificationViewSet(viewsets.ModelViewSet):
             qs = qs.filter(type=p["type"])
         if p.get("sms_only") == "true":
             qs = qs.exclude(sms_to="")
+        if p.get("email_only") == "true":
+            qs = qs.exclude(email_to="")
+        if p.get("in_app") == "true":
+            qs = qs.filter(sms_to="", email_to="")
         return qs
 
     # ── In-app notification helpers ───────────────────────────────────────────
     @action(detail=False, methods=["post"], url_path="scan-low-stock")
-    def scan_low_stock(self, request):
+    def scan_low_stock_view(self, request):
         count = scan_low_stock()
         return Response({"created": count, "message": f"{count} new low-stock alert(s) generated."})
 
@@ -64,9 +72,101 @@ class NotificationViewSet(viewsets.ModelViewSet):
         count = Notification.objects.filter(status=Notification.Status.UNREAD).count()
         return Response({"count": count})
 
+    # ── System notification scanners ──────────────────────────────────────────
+    @action(detail=False, methods=["post"], url_path="scan-production")
+    def scan_production(self, request):
+        count = scan_production_alerts()
+        return Response({"created": count, "message": f"{count} production alert(s) generated."})
+
+    @action(detail=False, methods=["post"], url_path="scan-supplier")
+    def scan_supplier(self, request):
+        count = scan_supplier_alerts()
+        return Response({"created": count, "message": f"{count} supplier alert(s) generated."})
+
+    @action(detail=False, methods=["post"], url_path="scan-predictions")
+    def scan_predictions(self, request):
+        count = scan_prediction_alerts()
+        return Response({"created": count, "message": f"{count} prediction alert(s) generated."})
+
+    # ── Notification Center stats ─────────────────────────────────────────────
+    @action(detail=False, methods=["get"], url_path="center-stats")
+    def center_stats(self, request):
+        today = timezone.now().date()
+
+        def _type_stats(type_val):
+            qs = Notification.objects.filter(type=type_val)
+            return {
+                "total":   qs.count(),
+                "unread":  qs.filter(status=Notification.Status.UNREAD).count(),
+                "today":   qs.filter(created_at__date=today).count(),
+            }
+
+        def _cat_stats(cat_val):
+            qs = Notification.objects.filter(category=cat_val)
+            return {
+                "total":   qs.count(),
+                "unread":  qs.filter(status=Notification.Status.UNREAD).count(),
+                "today":   qs.filter(created_at__date=today).count(),
+            }
+
+        sms_qs   = Notification.objects.exclude(sms_to="")
+        email_qs = Notification.objects.exclude(email_to="")
+        app_qs   = Notification.objects.filter(sms_to="", email_to="")
+
+        return Response({
+            "system": {
+                "low_stock":   _type_stats(Notification.Type.LOW_STOCK),
+                "production":  _type_stats(Notification.Type.PRODUCTION_ALERT),
+                "supplier":    _cat_stats(Notification.Category.SUPPLIER),
+                "prediction":  _type_stats(Notification.Type.PREDICTION_ALERT),
+            },
+            "user": {
+                "dashboard": {
+                    "total":  app_qs.count(),
+                    "unread": app_qs.filter(status=Notification.Status.UNREAD).count(),
+                    "today":  app_qs.filter(created_at__date=today).count(),
+                },
+                "email": {
+                    "total":  email_qs.count(),
+                    "sent":   email_qs.filter(status=Notification.Status.SENT).count(),
+                    "failed": email_qs.filter(status=Notification.Status.FAILED).count(),
+                    "today":  email_qs.filter(created_at__date=today).count(),
+                },
+                "sms": {
+                    "total":  sms_qs.count(),
+                    "sent":   sms_qs.filter(status=Notification.Status.SENT).count(),
+                    "failed": sms_qs.filter(status=Notification.Status.FAILED).count(),
+                    "today":  sms_qs.filter(created_at__date=today).count(),
+                },
+            },
+        })
+
+    # ── Send Email ────────────────────────────────────────────────────────────
+    @action(detail=False, methods=["post"], url_path="send-email")
+    def send_email(self, request):
+        email          = request.data.get("email", "").strip()
+        subject        = request.data.get("subject", "").strip()
+        message        = request.data.get("message", "").strip()
+        recipient_name = request.data.get("recipient_name", "").strip()
+
+        if not email or not subject or not message:
+            return Response(
+                {"error": "email, subject, and message are required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        result = send_email_notification(
+            recipient_email=email,
+            subject=subject,
+            message=message,
+            title=subject,
+            recipient_name=recipient_name,
+        )
+        return Response(result)
+
     # ── Legacy supply SMS ─────────────────────────────────────────────────────
     @action(detail=False, methods=["post"], url_path="send-sms")
-    def send_sms(self, request):
+    def send_sms_legacy(self, request):
         material_id    = request.data.get("material_id")
         required_qty   = float(request.data.get("required_qty", 0))
         phone_override = request.data.get("phone_override", "").strip() or None
@@ -88,7 +188,6 @@ class NotificationViewSet(viewsets.ModelViewSet):
         if not phone:
             return Response({"error": "phone required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Build message from template or use custom
         if custom_message:
             body = custom_message
         elif sms_type == "PURCHASE_REQUEST":
@@ -101,7 +200,6 @@ class NotificationViewSet(viewsets.ModelViewSet):
         else:
             body = custom_message or "No message provided."
 
-        # Resolve supplier FK if provided
         supplier_obj = None
         supplier_id  = request.data.get("supplier_id")
         if supplier_id:
@@ -111,7 +209,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
             except Supplier.DoesNotExist:
                 pass
 
-        title = f"{sms_type.replace('_', ' ').title()} → {supplier_name}"
+        title  = f"{sms_type.replace('_', ' ').title()} → {supplier_name}"
         result = send_custom_sms(
             sms_type=sms_type,
             category=Notification.Category.SUPPLIER,
@@ -144,8 +242,8 @@ class NotificationViewSet(viewsets.ModelViewSet):
         elif sms_type == "PRODUCTION_ALERT":
             body = build_production_alert_sms(alert_type or "Alert", details)
         elif sms_type == "ORDER_ALERT":
-            order_id   = request.data.get("order_id", 0)
-            customer   = request.data.get("customer_name", "Customer")
+            order_id = request.data.get("order_id", 0)
+            customer = request.data.get("customer_name", "Customer")
             body = build_order_alert_sms(customer, order_id, alert_type or "updated", details)
         else:
             body = details or "No message provided."

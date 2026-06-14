@@ -1359,7 +1359,7 @@ export default function Dashboard() {
 
         if (isAdmin) {
           const [oRes, mRes, pRes, bRes, sRes, predRes] = await Promise.all([
-            ordersApi.list(),
+            ordersApi.list({ page_size: 1000 }),
             rawMaterialsApi.list(),
             productsApi.list(),
             productionApi.list(),
@@ -1367,8 +1367,9 @@ export default function Dashboard() {
             predictionsApi.list(),
           ]);
           const batches = bRes.data;
+          const orders  = oRes.data?.results ?? oRes.data ?? [];
           setData({
-            orders:        oRes.data,
+            orders,
             materials:     mRes.data.length,
             activeBatches: batches.filter((b) => !["COMPLETED", "CANCELLED"].includes(b.stage)).length,
             products:      pRes.data.length,
@@ -1398,11 +1399,11 @@ export default function Dashboard() {
           });
         } else if (isOrder) {
           const [oRes, pRes] = await Promise.all([
-            ordersApi.list(),
+            ordersApi.list({ page_size: 1000 }),
             productsApi.list(),
           ]);
           setData({
-            orders: oRes.data, materials: "—", activeBatches: 0,
+            orders: oRes.data?.results ?? oRes.data ?? [], materials: "—", activeBatches: 0,
             products: pRes.data.length, suppliers: "—", lowStock: 0,
             batches: [], rawMaterials: [], productsList: pRes.data,
             suppliersList: [], predictions: [],

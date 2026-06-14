@@ -15,9 +15,10 @@ class NotificationSerializer(serializers.ModelSerializer):
             "material", "material_name",
             "supplier", "supplier_name",
             "sms_to", "sent_at",
+            "email_to", "email_sent_at",
             "created_at", "read_at",
         ]
         read_only_fields = [
             "id", "material_name", "supplier_name",
-            "created_at", "read_at", "sent_at",
+            "created_at", "read_at", "sent_at", "email_sent_at",
         ]

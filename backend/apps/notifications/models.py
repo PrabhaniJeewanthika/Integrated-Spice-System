@@ -12,6 +12,7 @@ class Notification(models.Model):
         DELIVERY_REMINDER    = "DELIVERY_REMINDER",    "Delivery Reminder"
         PRODUCTION_ALERT     = "PRODUCTION_ALERT",     "Production Alert"
         ORDER_ALERT          = "ORDER_ALERT",          "Order Alert"
+        PREDICTION_ALERT     = "PREDICTION_ALERT",     "Prediction Alert"
         SYSTEM               = "SYSTEM",               "System"
 
     class Status(models.TextChoices):
@@ -35,6 +36,8 @@ class Notification(models.Model):
     supplier       = models.ForeignKey(Supplier,    null=True, blank=True, on_delete=models.SET_NULL)
     sms_to         = models.CharField(max_length=20, blank=True)
     sent_at        = models.DateTimeField(null=True, blank=True)
+    email_to       = models.EmailField(max_length=254, blank=True)
+    email_sent_at  = models.DateTimeField(null=True, blank=True)
     created_at     = models.DateTimeField(auto_now_add=True)
     read_at        = models.DateTimeField(null=True, blank=True)
 
