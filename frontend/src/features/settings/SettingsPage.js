@@ -11,9 +11,9 @@ import {
   PinInput, PinInputField,
 } from "@chakra-ui/react";
 import {
-  FiUser, FiShield, FiBell, FiInfo, FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
+  FiUser, FiUsers, FiShield, FiBell, FiInfo, FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
   FiCheckCircle, FiActivity, FiDownload, FiCpu, FiDatabase, FiCode, FiWifi,
-  FiWifiOff, FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn,
+  FiWifiOff, FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn, FiSlash,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
 import { QRCodeSVG } from "qrcode.react";
@@ -21,6 +21,7 @@ import { useAuth } from "../../context/AuthContext";
 import {
   updateProfile, changePassword, getPreferences, updatePreferences,
   getMFASetup, verifyMFASetup, disableMFA, getActivityLog,
+  getUsers, updateUser,
 } from "../../api/auth";
 
 // ── Role config ───────────────────────────────────────────────────────────────
@@ -704,9 +705,140 @@ function AboutTab() {
   );
 }
 
+// ── Admin: user management tab ────────────────────────────────────────────────
+const ROLE_OPTIONS  = ["Admin", "Production Staff", "Order Manager"];
+const ROLE_COLORS   = { Admin: "green", "Production Staff": "blue", "Order Manager": "orange" };
+
+function AdminTab() {
+  const toast = useToast();
+  const [users, setUsers]     = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving]   = useState({});
+
+  useEffect(() => {
+    getUsers().then(setUsers).catch(() => {
+      toast({ title: "Failed to load users", status: "error", duration: 3000 });
+    }).finally(() => setLoading(false));
+  }, [toast]);
+
+  const patch = async (id, data, label) => {
+    setSaving((s) => ({ ...s, [id]: true }));
+    try {
+      const updated = await updateUser(id, data);
+      setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
+      toast({ title: label, status: "success", duration: 2500, isClosable: true });
+    } catch (err) {
+      toast({ title: err?.response?.data?.error || "Update failed", status: "error", duration: 3000 });
+    } finally {
+      setSaving((s) => ({ ...s, [id]: false }));
+    }
+  };
+
+  return (
+    <VStack spacing={5} align="stretch">
+      <SectionCard title="User Management" icon={FiUsers}
+        action={
+          <Badge colorScheme="green" borderRadius="full" fontSize="xs">
+            {users.length} users
+          </Badge>
+        }>
+        {loading ? (
+          <Flex justify="center" py={8}><Spinner color="blue.400" /></Flex>
+        ) : (
+          <Box overflowX="auto">
+            <Table size="sm" variant="simple">
+              <Thead>
+                <Tr>
+                  <Th>User</Th>
+                  <Th>Role</Th>
+                  <Th>Status</Th>
+                  <Th>Joined</Th>
+                  <Th>Actions</Th>
+                </Tr>
+              </Thead>
+              <Tbody>
+                {users.map((u) => (
+                  <Tr key={u.id} opacity={saving[u.id] ? 0.5 : 1} transition="opacity .2s">
+                    <Td>
+                      <HStack spacing={3}>
+                        <Avatar size="xs" name={`${u.first_name} ${u.last_name}`} />
+                        <Box>
+                          <Text fontSize="sm" fontWeight="600" color="#1E293B">
+                            {u.first_name} {u.last_name}
+                          </Text>
+                          <Text fontSize="10px" color="gray.400">{u.username}</Text>
+                        </Box>
+                      </HStack>
+                    </Td>
+                    <Td>
+                      <HStack spacing={1} flexWrap="wrap">
+                        {ROLE_OPTIONS.map((role) => (
+                          <Badge
+                            key={role}
+                            colorScheme={u.role === role ? ROLE_COLORS[role] : "gray"}
+                            variant={u.role === role ? "solid" : "outline"}
+                            borderRadius="full"
+                            fontSize="9px"
+                            cursor="pointer"
+                            px={2}
+                            onClick={() => u.role !== role && patch(u.id, { role }, `Role → ${role}`)}
+                          >
+                            {role}
+                          </Badge>
+                        ))}
+                      </HStack>
+                    </Td>
+                    <Td>
+                      {u.locked_until && new Date(u.locked_until) > new Date() ? (
+                        <HStack spacing={1}>
+                          <Badge colorScheme="red" borderRadius="full" fontSize="9px">Locked</Badge>
+                          <IconButton size="xs" variant="ghost" colorScheme="orange"
+                            icon={<FiUnlock />} aria-label="Unlock"
+                            title="Unlock account"
+                            onClick={() => patch(u.id, { unlock: true }, "Account unlocked")} />
+                        </HStack>
+                      ) : u.is_active ? (
+                        <Badge colorScheme="green" borderRadius="full" fontSize="9px">Active</Badge>
+                      ) : (
+                        <Badge colorScheme="gray" borderRadius="full" fontSize="9px">Inactive</Badge>
+                      )}
+                    </Td>
+                    <Td>
+                      <Text fontSize="xs" color="gray.400">
+                        {u.date_joined
+                          ? new Date(u.date_joined).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" })
+                          : "—"}
+                      </Text>
+                    </Td>
+                    <Td>
+                      <HStack spacing={1}>
+                        <IconButton
+                          size="xs" variant="ghost"
+                          colorScheme={u.is_active ? "red" : "green"}
+                          icon={u.is_active ? <FiSlash /> : <FiCheckCircle />}
+                          aria-label={u.is_active ? "Deactivate" : "Activate"}
+                          title={u.is_active ? "Deactivate user" : "Activate user"}
+                          isLoading={saving[u.id]}
+                          onClick={() => patch(u.id, { is_active: !u.is_active },
+                            u.is_active ? "User deactivated" : "User activated")}
+                        />
+                      </HStack>
+                    </Td>
+                  </Tr>
+                ))}
+              </Tbody>
+            </Table>
+          </Box>
+        )}
+      </SectionCard>
+    </VStack>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function SettingsPage() {
   const { user } = useAuth();
+  const isAdmin  = user?.role === "Admin";
 
   const TAB = {
     fontWeight: "600", fontSize: "sm", color: "gray.500",
@@ -722,10 +854,13 @@ export default function SettingsPage() {
         <Box bg="white" borderRadius="16px" border="1px solid" borderColor="gray.100"
           mb={6} boxShadow="0 1px 8px rgba(0,0,0,.06)" overflowX="auto">
           <TabList px={4} borderBottom="1px solid" borderColor="gray.100">
-            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUser} /><Text>Profile</Text></HStack></Tab>
-            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiKey}  /><Text>Security</Text></HStack></Tab>
-            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiBell} /><Text>Preferences</Text></HStack></Tab>
-            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiInfo} /><Text>About</Text></HStack></Tab>
+            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUser}   /><Text>Profile</Text></HStack></Tab>
+            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiKey}    /><Text>Security</Text></HStack></Tab>
+            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiBell}   /><Text>Preferences</Text></HStack></Tab>
+            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiInfo}   /><Text>About</Text></HStack></Tab>
+            {isAdmin && (
+              <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUsers} /><Text>Users</Text></HStack></Tab>
+            )}
           </TabList>
         </Box>
         <TabPanels>
@@ -733,6 +868,7 @@ export default function SettingsPage() {
           <TabPanel p={0}><SecurityTab /></TabPanel>
           <TabPanel p={0}><PreferencesTab /></TabPanel>
           <TabPanel p={0}><AboutTab /></TabPanel>
+          {isAdmin && <TabPanel p={0}><AdminTab /></TabPanel>}
         </TabPanels>
       </Tabs>
     </Box>
