@@ -127,13 +127,30 @@ const theme = extendTheme({
     global: {
       "html, body, #root": { height: "100%" },
       body: {
-        bg: "#F5F7FA",
+        bg: "#EEF2F7",
         color: "#1E293B",
         _dark: {
-          bg: "#0F172A",
-          color: "#F1F5F9",
+          bg: "#070D1B",
+          color: "#D4E0F0",
         },
       },
+      // Refined scrollbar — thin track, brand-tinted thumb
+      "::-webkit-scrollbar": { width: "5px", height: "5px" },
+      "::-webkit-scrollbar-track": { background: "transparent" },
+      "::-webkit-scrollbar-thumb": {
+        background: "rgba(0,0,0,0.14)",
+        borderRadius: "100px",
+      },
+      "::-webkit-scrollbar-thumb:hover": { background: "rgba(0,0,0,0.26)" },
+      ".chakra-ui-dark ::-webkit-scrollbar-thumb": {
+        background: "rgba(255,255,255,0.1)",
+      },
+      ".chakra-ui-dark ::-webkit-scrollbar-thumb:hover": {
+        background: "rgba(255,255,255,0.2)",
+      },
+      // Text selection — brand green tint
+      "::selection": { background: "rgba(76,175,26,0.22)" },
+      "*": { scrollbarWidth: "thin", scrollbarColor: "rgba(0,0,0,0.14) transparent" },
     },
   },
 
@@ -166,15 +183,31 @@ const theme = extendTheme({
         simple: {
           th: {
             bg: "#F1F5F9",
-            color: "#475569",
-            borderColor: "#E2E8F0",
+            color: "#4A5568",
+            borderColor: "#E8EEF5",
             fontSize: "xs",
             textTransform: "uppercase",
             letterSpacing: "wider",
+            fontWeight: "700",
+            _dark: {
+              bg: "rgba(255,255,255,0.04)",
+              color: "#4A6080",
+              borderColor: "rgba(255,255,255,0.06)",
+            },
           },
           td: {
-            borderColor: "#E2E8F0",
+            borderColor: "#EEF2F7",
             color: "#1E293B",
+            _dark: {
+              borderColor: "rgba(255,255,255,0.05)",
+              color: "#C0D0E0",
+            },
+          },
+          tr: {
+            _hover: {
+              bg: "rgba(0,0,0,0.02)",
+              _dark: { bg: "rgba(255,255,255,0.03)" },
+            },
           },
         },
       },

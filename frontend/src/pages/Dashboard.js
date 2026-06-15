@@ -172,37 +172,40 @@ const CHART_COLORS = ["#4CAF1A", "#002B6B", "#D4A53A", "#E74C3C", "#3F51B5", "#0
 // ── Shared components ─────────────────────────────────────────────────────────
 
 function StatCard({ label, value, hint, icon, color, loading, onClick, alert, trend }) {
-  const cardBg = useColorModeValue("white", "gray.800");
-  const borderCol = useColorModeValue("gray.100", "gray.700");
-  const textColor = useColorModeValue("#1E293B", "white");
-  const hintColor = useColorModeValue("#94A3B8", "#64748B");
+  const cardBg      = useColorModeValue("white", "#0D1A2D");
+  const borderCol   = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const textColor   = useColorModeValue("#0F172A", "#EEF4FF");
+  const hintColor   = useColorModeValue("#94A3B8", "#3D4F6B");
+  const shadowBase  = useColorModeValue("0 1px 12px rgba(0,0,0,0.05)", "0 2px 20px rgba(0,0,0,0.2)");
+  const shadowHover = useColorModeValue("0 6px 24px rgba(0,0,0,0.1)", "0 8px 32px rgba(0,0,0,0.35)");
 
   return (
     <Flex
       bg={cardBg}
-      borderRadius="xl"
-      borderWidth="1px"
-      borderColor={alert ? "orange.300" : borderCol}
-      borderLeftWidth="4px"
+      borderRadius="14px"
+      border="1px solid"
+      borderColor={alert ? "rgba(251,146,60,0.4)" : borderCol}
+      borderLeftWidth="3px"
       borderLeftColor={alert ? "#FB8C00" : color}
       p={5}
       align="center"
       gap={4}
       cursor={onClick ? "pointer" : "default"}
       onClick={onClick}
-      transition="all .2s"
-      boxShadow="sm"
-      _hover={onClick ? { boxShadow: "md", transform: "translateY(-2px)" } : {}}
+      transition="all 0.18s ease"
+      boxShadow={shadowBase}
+      _hover={onClick ? { boxShadow: shadowHover, transform: "translateY(-2px)" } : {}}
     >
       <Flex
-        boxSize="48px"
+        boxSize="46px"
         borderRadius="12px"
         bg={color + "18"}
+        border={`1px solid ${color}28`}
         align="center"
         justify="center"
         flexShrink={0}
       >
-        <Icon as={icon} boxSize={5} color={color} />
+        <Icon as={icon} boxSize="18px" color={color} />
       </Flex>
       <Box flex="1" minW={0}>
         <Text
@@ -214,13 +217,13 @@ function StatCard({ label, value, hint, icon, color, loading, onClick, alert, tr
         >
           {label}
         </Text>
-        <Box fontSize="2xl" fontWeight="800" color={textColor} lineHeight="1.1">
+        <Box fontSize="2xl" fontWeight="800" color={textColor} lineHeight="1.1" letterSpacing="-0.5px">
           {loading ? <Spinner size="sm" color={color} /> : value}
         </Box>
         {hint && (
           <HStack spacing={1} mt="2px">
-            {trend === "up" && <Icon as={FiArrowUp} color="green.500" boxSize="10px" />}
-            {trend === "down" && <Icon as={FiArrowDown} color="red.400" boxSize="10px" />}
+            {trend === "up"   && <Icon as={FiArrowUp}   color="green.500" boxSize="10px" />}
+            {trend === "down" && <Icon as={FiArrowDown} color="red.400"   boxSize="10px" />}
             <Text
               fontSize="11px"
               color={
@@ -240,23 +243,24 @@ function StatCard({ label, value, hint, icon, color, loading, onClick, alert, tr
 }
 
 function ChartCard({ title, subtitle, children, extra }) {
-  const cardBg = useColorModeValue("white", "gray.800");
-  const borderCol = useColorModeValue("gray.100", "gray.700");
-  const textColor = useColorModeValue("#1E293B", "white");
+  const cardBg    = useColorModeValue("white", "#0D1A2D");
+  const borderCol = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const textColor = useColorModeValue("#0F172A", "#EEF4FF");
+  const subColor  = useColorModeValue("#94A3B8", "#3D4F6B");
 
   return (
     <Box
       bg={cardBg}
-      borderRadius="xl"
-      borderWidth="1px"
+      borderRadius="14px"
+      border="1px solid"
       borderColor={borderCol}
-      boxShadow="sm"
+      boxShadow={useColorModeValue("0 1px 12px rgba(0,0,0,0.05)", "0 2px 20px rgba(0,0,0,0.2)")}
       p={5}
     >
       <HStack justify="space-between" mb={4}>
         <Box>
-          <Text fontWeight="700" fontSize="sm" color={textColor}>{title}</Text>
-          {subtitle && <Text fontSize="xs" color="gray.400" mt="1px">{subtitle}</Text>}
+          <Text fontWeight="700" fontSize="sm" color={textColor} letterSpacing="-0.2px">{title}</Text>
+          {subtitle && <Text fontSize="xs" color={subColor} mt="1px">{subtitle}</Text>}
         </Box>
         {extra}
       </HStack>
@@ -266,17 +270,19 @@ function ChartCard({ title, subtitle, children, extra }) {
 }
 
 function QuickActionBtn({ label, icon, path, color = "#4CAF1A", description }) {
-  const navigate = useNavigate();
-  const cardBg = useColorModeValue("white", "gray.800");
-  const borderCol = useColorModeValue("gray.100", "gray.700");
-  const textColor = useColorModeValue("#1E293B", "white");
-  const descColor = useColorModeValue("#94A3B8", "#64748B");
+  const navigate    = useNavigate();
+  const cardBg      = useColorModeValue("white", "#0D1A2D");
+  const borderCol   = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const textColor   = useColorModeValue("#0F172A", "#EEF4FF");
+  const descColor   = useColorModeValue("#94A3B8", "#3D4F6B");
+  const shadowBase  = useColorModeValue("0 1px 12px rgba(0,0,0,0.05)", "0 2px 20px rgba(0,0,0,0.2)");
+  const shadowHover = useColorModeValue("0 8px 28px rgba(0,0,0,0.1)", "0 8px 32px rgba(0,0,0,0.35)");
 
   return (
     <Flex
       bg={cardBg}
-      borderRadius="xl"
-      borderWidth="1px"
+      borderRadius="14px"
+      border="1px solid"
       borderColor={borderCol}
       p={4}
       direction="column"
@@ -285,22 +291,23 @@ function QuickActionBtn({ label, icon, path, color = "#4CAF1A", description }) {
       gap={2}
       cursor="pointer"
       onClick={() => navigate(path)}
-      transition="all .2s"
-      boxShadow="sm"
-      _hover={{ boxShadow: "md", transform: "translateY(-2px)", borderColor: color }}
+      transition="all 0.18s ease"
+      boxShadow={shadowBase}
+      _hover={{ transform: "translateY(-3px)", borderColor: color + "55", boxShadow: shadowHover }}
       textAlign="center"
       minH="100px"
     >
       <Flex
-        boxSize="40px"
-        borderRadius="10px"
+        boxSize="42px"
+        borderRadius="12px"
         bg={color + "18"}
+        border={`1px solid ${color}28`}
         align="center"
         justify="center"
       >
-        <Icon as={icon} boxSize={5} color={color} />
+        <Icon as={icon} boxSize="18px" color={color} />
       </Flex>
-      <Text fontSize="sm" fontWeight="600" color={textColor}>{label}</Text>
+      <Text fontSize="sm" fontWeight="600" color={textColor} letterSpacing="-0.2px">{label}</Text>
       {description && (
         <Text fontSize="10px" color={descColor}>{description}</Text>
       )}
@@ -314,49 +321,72 @@ function WelcomeBanner({ user }) {
     weekday: "long", year: "numeric", month: "long", day: "numeric",
   });
   const gradients = {
-    Admin: "linear(135deg, #001840 0%, #002B6B 60%, #003B8E 100%)",
-    "Production Staff": "linear(135deg, #0D47A1 0%, #1565C0 100%)",
-    "Order Manager": "linear(135deg, #BF360C 0%, #E64A19 100%)",
+    Admin:            "linear-gradient(135deg, #060F1E 0%, #0B1E40 40%, #0E2A5C 70%, #0A2248 100%)",
+    "Production Staff": "linear-gradient(135deg, #071428 0%, #0D2149 60%, #0B3060 100%)",
+    "Order Manager":    "linear-gradient(135deg, #1A0A04 0%, #3B1206 60%, #5C1A08 100%)",
   };
-  const badgeSchemes = { Admin: "green", "Production Staff": "blue", "Order Manager": "orange" };
+  const roleTag = {
+    Admin:              { color: "#86EFAC", bg: "rgba(134,239,172,0.15)", border: "rgba(134,239,172,0.3)" },
+    "Production Staff": { color: "#93C5FD", bg: "rgba(147,197,253,0.15)", border: "rgba(147,197,253,0.3)" },
+    "Order Manager":    { color: "#FBB76E", bg: "rgba(251,183,110,0.15)", border: "rgba(251,183,110,0.3)" },
+  }[user.role] || { color: "#86EFAC", bg: "rgba(134,239,172,0.15)", border: "rgba(134,239,172,0.3)" };
 
   return (
     <Box
-      bgGradient={gradients[user.role] || gradients.Admin}
-      borderRadius="2xl"
+      bg={gradients[user.role] || gradients.Admin}
+      borderRadius="16px"
       p={{ base: 5, md: 6 }}
       color="white"
       position="relative"
       overflow="hidden"
+      border="1px solid rgba(255,255,255,0.06)"
+      boxShadow="0 4px 40px rgba(0,0,0,0.25)"
     >
-      <Box position="absolute" right="-15px" top="-15px" w="120px" h="120px"
-        borderRadius="full" bg="whiteAlpha.100" />
-      <Box position="absolute" right="80px" bottom="-50px" w="180px" h="180px"
-        borderRadius="full" bg="whiteAlpha.050" />
-      <Box position="absolute" left="30%" top="-30px" w="100px" h="100px"
-        borderRadius="full" bg="whiteAlpha.050" />
+      {/* Decorative orbs */}
+      <Box position="absolute" right="-20px" top="-20px" w="140px" h="140px"
+        borderRadius="full" bg="rgba(255,255,255,0.04)" pointerEvents="none" />
+      <Box position="absolute" right="90px" bottom="-50px" w="200px" h="200px"
+        borderRadius="full" bg="rgba(255,255,255,0.025)" pointerEvents="none" />
+      <Box position="absolute" left="35%" top="-40px" w="120px" h="120px"
+        borderRadius="full" bg="rgba(76,175,26,0.06)" pointerEvents="none" />
+      {/* Green accent line */}
+      <Box
+        position="absolute"
+        left={0} top={0} bottom={0}
+        w="3px"
+        bg="linear-gradient(180deg, #5EC728 0%, rgba(94,199,40,0.2) 100%)"
+        borderRadius="16px 0 0 16px"
+      />
+
       <HStack justify="space-between" align="flex-start" position="relative" zIndex={1}>
         <Box>
-          <Text fontSize="xs" color="whiteAlpha.600" mb={1} letterSpacing="0.5px">{today}</Text>
-          <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800" color="white">
-            {greeting}, {user.name.split(" ")[0]} 👋
+          <Text fontSize="10.5px" color="rgba(255,255,255,0.42)" mb={1.5}
+            letterSpacing="0.8px" textTransform="uppercase">
+            {today}
           </Text>
-          <Text fontSize="sm" color="whiteAlpha.700" mt={1}>
+          <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800"
+            letterSpacing="-0.5px" lineHeight="1.15">
+            {greeting}, {user.name.split(" ")[0]}
+          </Text>
+          <Text fontSize="13px" color="rgba(255,255,255,0.5)" mt={1.5} letterSpacing="-0.1px">
             Paradise Spices &amp; Herbs · Integrated Operations System
           </Text>
         </Box>
-        <Badge
-          colorScheme={badgeSchemes[user.role] || "green"}
-          variant="solid"
-          fontSize="xs"
-          px={3}
-          py={1}
-          borderRadius="full"
-          flexShrink={0}
+        <Box
           display={{ base: "none", sm: "flex" }}
+          alignItems="center"
+          px={3}
+          py={1.5}
+          borderRadius="8px"
+          bg={roleTag.bg}
+          border="1px solid"
+          borderColor={roleTag.border}
+          flexShrink={0}
         >
-          {user.role}
-        </Badge>
+          <Text fontSize="11px" fontWeight="700" color={roleTag.color} letterSpacing="0.4px">
+            {user.role}
+          </Text>
+        </Box>
       </HStack>
     </Box>
   );
@@ -365,14 +395,14 @@ function WelcomeBanner({ user }) {
 // ── Admin Dashboard ───────────────────────────────────────────────────────────
 function AdminDashboard({ data, loading }) {
   const navigate = useNavigate();
-  const cardBg      = useColorModeValue("white", "gray.800");
-  const borderCol   = useColorModeValue("gray.100", "gray.700");
-  const textColor   = useColorModeValue("#1E293B", "white");
-  const subColor    = useColorModeValue("#64748B", "#94A3B8");
-  const axisColor   = useColorModeValue("#94A3B8", "#475569");
-  const gridColor   = useColorModeValue("#E2E8F0", "#1E293B");
-  const tooltipBg   = useColorModeValue("#ffffff", "#1e293b");
-  const tooltipBorder = useColorModeValue("#e2e8f0", "#334155");
+  const cardBg      = useColorModeValue("white", "#0D1A2D");
+  const borderCol   = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const textColor   = useColorModeValue("#0F172A", "#EEF4FF");
+  const subColor    = useColorModeValue("#64748B", "#3D4F6B");
+  const axisColor   = useColorModeValue("#94A3B8", "#2A3D55");
+  const gridColor   = useColorModeValue("#EEF2F7", "#0F1E30");
+  const tooltipBg   = useColorModeValue("#ffffff", "#0D1A2D");
+  const tooltipBorder = useColorModeValue("#e2e8f0", "rgba(255,255,255,0.08)");
 
   const now = new Date();
 
@@ -832,12 +862,12 @@ function AdminDashboard({ data, loading }) {
 // ── Production Staff Dashboard ────────────────────────────────────────────────
 function ProductionDashboard({ data, loading }) {
   const navigate  = useNavigate();
-  const cardBg    = useColorModeValue("white", "gray.800");
-  const borderCol = useColorModeValue("gray.100", "gray.700");
-  const textColor = useColorModeValue("#1E293B", "white");
-  const subColor  = useColorModeValue("#64748B", "#94A3B8");
-  const itemBg    = useColorModeValue("#F8FAFC", "#1A2744");
-  const axisColor = useColorModeValue("#94A3B8", "#475569");
+  const cardBg    = useColorModeValue("white", "#0D1A2D");
+  const borderCol = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const textColor = useColorModeValue("#0F172A", "#EEF4FF");
+  const subColor  = useColorModeValue("#64748B", "#3D4F6B");
+  const itemBg    = useColorModeValue("#F8FAFC", "rgba(255,255,255,0.03)");
+  const axisColor = useColorModeValue("#94A3B8", "#2A3D55");
   const gridColor = useColorModeValue("#E2E8F0", "#1E293B");
   const tooltipBg = useColorModeValue("#ffffff", "#1e293b");
   const tooltipBorder = useColorModeValue("#e2e8f0", "#334155");
@@ -1125,12 +1155,12 @@ function ProductionDashboard({ data, loading }) {
 // ── Order Manager Dashboard ───────────────────────────────────────────────────
 function OrderDashboard({ data, loading }) {
   const navigate  = useNavigate();
-  const cardBg    = useColorModeValue("white", "gray.800");
-  const borderCol = useColorModeValue("gray.100", "gray.700");
-  const textColor = useColorModeValue("#1E293B", "white");
-  const subColor  = useColorModeValue("#64748B", "#94A3B8");
-  const itemBg    = useColorModeValue("#F8FAFC", "#1A2744");
-  const axisColor = useColorModeValue("#94A3B8", "#475569");
+  const cardBg    = useColorModeValue("white", "#0D1A2D");
+  const borderCol = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const textColor = useColorModeValue("#0F172A", "#EEF4FF");
+  const subColor  = useColorModeValue("#64748B", "#3D4F6B");
+  const itemBg    = useColorModeValue("#F8FAFC", "rgba(255,255,255,0.03)");
+  const axisColor = useColorModeValue("#94A3B8", "#2A3D55");
   const gridColor = useColorModeValue("#E2E8F0", "#1E293B");
   const tooltipBg = useColorModeValue("#ffffff", "#1e293b");
   const tooltipBorder = useColorModeValue("#e2e8f0", "#334155");

@@ -1,15 +1,15 @@
 import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Icon, IconButton, Button,
-  Avatar, AvatarBadge, Drawer, DrawerOverlay, DrawerContent,
+  Box, Flex, HStack, VStack, Text, Icon, IconButton,
+  Avatar, Drawer, DrawerOverlay, DrawerContent,
   useDisclosure, useBreakpointValue, Badge, Tooltip,
-  Menu, MenuButton, MenuList, MenuItem, MenuDivider,
-  Divider, useColorMode, useColorModeValue,
+  Menu, MenuButton, MenuList, MenuItem,
+  useColorMode, useColorModeValue,
 } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import {
-  FiMenu, FiBell, FiChevronRight, FiLogOut, FiUser, FiSettings, FiX,
+  FiMenu, FiBell, FiChevronDown, FiLogOut, FiUser, FiSettings,
   FiSun, FiMoon,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
@@ -17,10 +17,9 @@ import { useAuth } from "../context/AuthContext";
 import { getNavForRole } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
 
-const SIDEBAR_W = "260px";
-const TOPBAR_H  = "64px";
+const SIDEBAR_W = "248px";
+const TOPBAR_H  = "62px";
 
-// page title from path
 const PAGE_TITLES = {
   "/dashboard":     "Dashboard",
   "/raw-materials": "Raw Materials",
@@ -28,18 +27,26 @@ const PAGE_TITLES = {
   "/products":      "Products",
   "/suppliers":     "Suppliers",
   "/orders":        "Orders",
-  "/predictions":   "Predictions",
-  "/reports":       "Reports & Analytics",
-  "/purchases":     "Purchase Orders",
-  "/supply":        "Supply Prediction",
+  "/predictions":   "Demand Predictions",
+  "/reports":       "Reports",
+  "/supply":        "Supply Planning",
   "/notifications": "Notifications",
   "/settings":      "Settings",
+  "/analytics":     "Analytics",
+  "/barcodes":      "Barcodes",
+  "/sms":           "SMS Alerts",
+  "/backup":        "Backup & Recovery",
 };
 
-const pulse = keyframes`
-  0%   { box-shadow: 0 0 0 0 rgba(229,62,62,.7); }
-  70%  { box-shadow: 0 0 0 8px rgba(229,62,62,0); }
-  100% { box-shadow: 0 0 0 0 rgba(229,62,62,0); }
+const notifPulse = keyframes`
+  0%   { box-shadow: 0 0 0 0 rgba(239,68,68,.7); }
+  70%  { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+`;
+
+const onlinePulse = keyframes`
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
 `;
 
 // ── Sidebar nav item ─────────────────────────────────────────────────────────
@@ -50,64 +57,74 @@ function NavItem({ item, onNavigate, unreadCount }) {
       as={NavLink}
       to={item.path}
       onClick={onNavigate}
-      display="flex"
-      alignItems="center"
-      gap={3}
-      px={4}
-      py="10px"
-      borderRadius="10px"
+      display="block"
       mx={2}
-      fontSize="sm"
-      fontWeight="500"
-      color="whiteAlpha.800"
-      transition="all .18s"
-      position="relative"
-      _hover={{
-        bg: "whiteAlpha.100",
-        color: "white",
-        transform: "translateX(2px)",
-      }}
+      my="1px"
+      textDecoration="none !important"
       sx={{
-        "&.active": {
-          bg: "rgba(76,175,26,.18)",
-          color: "white",
-          fontWeight: "700",
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            left: 0,
-            top: "20%",
-            bottom: "20%",
-            width: "3px",
-            bg: "#4CAF1A",
-            borderRadius: "0 4px 4px 0",
-          },
+        "& .ni": {
+          transition: "all 0.15s ease",
+          color: "rgba(255,255,255,0.42)",
+          borderColor: "transparent",
+          bg: "transparent",
         },
+        "&:hover .ni": {
+          color: "rgba(255,255,255,0.78)",
+          bg: "rgba(255,255,255,0.06)",
+          borderColor: "rgba(255,255,255,0.07)",
+        },
+        "&.active .ni": {
+          color: "white",
+          fontWeight: "600",
+          bg: "rgba(76,175,26,0.13)",
+          borderColor: "rgba(76,175,26,0.3)",
+          boxShadow: "0 2px 16px rgba(76,175,26,0.1), inset 0 1px 0 rgba(76,175,26,0.12)",
+        },
+        "&.active .ni-icon": { color: "#6EDE30" },
       }}
     >
-      <Icon as={item.icon} boxSize="18px" flexShrink={0} />
-      <Text flex="1" noOfLines={1}>{item.label}</Text>
-      {showBadge && (
-        <Badge
-          colorScheme="red"
-          borderRadius="full"
-          fontSize="10px"
-          minW="18px"
-          h="18px"
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-        >
-          {unreadCount > 9 ? "9+" : unreadCount}
-        </Badge>
-      )}
+      <Flex
+        className="ni"
+        align="center"
+        gap="10px"
+        px={3}
+        py="9px"
+        borderRadius="10px"
+        border="1px solid"
+        fontSize="13.5px"
+        letterSpacing="-0.1px"
+      >
+        <Icon
+          className="ni-icon"
+          as={item.icon}
+          boxSize="15px"
+          flexShrink={0}
+          transition="color 0.15s"
+        />
+        <Text flex="1" noOfLines={1}>{item.label}</Text>
+        {showBadge && (
+          <Box
+            bg="rgba(239,68,68,0.88)"
+            color="white"
+            borderRadius="5px"
+            fontSize="9px"
+            fontWeight="700"
+            px="5px"
+            minH="16px"
+            display="flex"
+            alignItems="center"
+            lineHeight="1"
+          >
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </Box>
+        )}
+      </Flex>
     </Box>
   );
 }
 
-// ── Sidebar ──────────────────────────────────────────────────────────────────
+// ── Sidebar content ──────────────────────────────────────────────────────────
 function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
-  // Group items by their `group` field
   const groups = [];
   let current = "__INIT__";
   for (const item of navItems) {
@@ -118,56 +135,83 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
     groups[groups.length - 1].items.push(item);
   }
 
+  const roleTag = {
+    "Admin":            { color: "#86EFAC", bg: "rgba(134,239,172,0.1)"  },
+    "Production Staff": { color: "#93C5FD", bg: "rgba(147,197,253,0.1)"  },
+    "Order Manager":    { color: "#FBB76E", bg: "rgba(251,183,110,0.1)"  },
+  }[user.role] || { color: "#86EFAC", bg: "rgba(134,239,172,0.1)" };
+
   return (
     <Flex
       direction="column"
       h="full"
-      bg="linear-gradient(180deg, #001840 0%, #002B6B 60%, #003580 100%)"
-      color="white"
+      bg="linear-gradient(160deg, #070F1D 0%, #0C1830 55%, #091422 100%)"
       overflow="hidden"
+      borderRight="1px solid rgba(255,255,255,0.04)"
     >
-      {/* Logo */}
-      <HStack
-        spacing={3}
+      {/* ── Logo ──── */}
+      <Flex
+        align="center"
+        gap={3}
         px={5}
         h={TOPBAR_H}
-        borderBottom="1px solid"
-        borderColor="whiteAlpha.100"
+        borderBottom="1px solid rgba(255,255,255,0.04)"
         flexShrink={0}
       >
         <Flex
           w="34px" h="34px"
           borderRadius="10px"
-          bg="rgba(76,175,26,.25)"
+          bg="rgba(76,175,26,0.14)"
+          border="1px solid rgba(76,175,26,0.28)"
           align="center"
           justify="center"
-          border="1px solid rgba(76,175,26,.4)"
+          flexShrink={0}
+          boxShadow="0 0 22px rgba(76,175,26,0.12)"
         >
-          <Icon as={GiHotSpices} boxSize={5} color="#4CAF1A" />
+          <Icon as={GiHotSpices} boxSize="17px" color="#6EDE30" />
         </Flex>
-        <Box>
-          <Text fontWeight="800" fontSize="sm" lineHeight="1.1" letterSpacing="-0.2px">
+        <Box minW={0}>
+          <Text
+            fontWeight="800"
+            fontSize="14px"
+            lineHeight="1.1"
+            letterSpacing="-0.4px"
+            color="white"
+          >
             Spice Paradise
           </Text>
-          <Text fontSize="10px" color="whiteAlpha.500" letterSpacing="0.5px">
-            OPERATIONS SYSTEM
+          <Text
+            fontSize="9px"
+            letterSpacing="1.8px"
+            color="rgba(255,255,255,0.26)"
+            textTransform="uppercase"
+            mt="2px"
+          >
+            Operations
           </Text>
         </Box>
-      </HStack>
+      </Flex>
 
-      {/* Nav groups */}
-      <VStack align="stretch" spacing={0} py={3} flex="1" overflowY="auto"
-        css={{ "&::-webkit-scrollbar": { width: "0px" } }}>
+      {/* ── Nav ──── */}
+      <VStack
+        align="stretch"
+        spacing={0}
+        py={3}
+        flex="1"
+        overflowY="auto"
+        css={{ "&::-webkit-scrollbar": { display: "none" } }}
+      >
         {groups.map((group, gi) => (
-          <Box key={gi} mb={1}>
+          <Box key={gi} mb={2}>
             {group.label && (
               <Text
-                px={6}
-                py="6px"
-                fontSize="10px"
+                px={5}
+                pt={gi === 0 ? "2px" : "6px"}
+                pb="5px"
+                fontSize="9.5px"
                 fontWeight="700"
-                letterSpacing="1.2px"
-                color="#D4A53A"
+                letterSpacing="1.5px"
+                color="rgba(212,165,58,0.6)"
                 textTransform="uppercase"
               >
                 {group.label}
@@ -182,42 +226,73 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               />
             ))}
             {gi < groups.length - 1 && (
-              <Divider
-                borderColor="whiteAlpha.100"
-                my={2}
-                mx={4}
-                w="auto"
-              />
+              <Box h="1px" bg="rgba(255,255,255,0.05)" mx={4} mt={3} />
             )}
           </Box>
         ))}
       </VStack>
 
-      {/* Bottom: user strip */}
+      {/* ── User strip ──── */}
       <Box
-        px={4}
+        px={3}
         py={3}
-        borderTop="1px solid"
-        borderColor="whiteAlpha.100"
-        bg="rgba(0,0,0,.2)"
+        borderTop="1px solid rgba(255,255,255,0.05)"
+        bg="rgba(0,0,0,0.18)"
         flexShrink={0}
       >
-        <HStack spacing={3}>
-          <Avatar
-            name={user.name}
-            size="sm"
-            bg="#4CAF1A"
-            color="white"
-            fontSize="xs"
-          >
-            <AvatarBadge boxSize="10px" bg="green.400" border="2px solid" borderColor="#001840" />
-          </Avatar>
-          <Box flex="1" minW={0}>
-            <Text fontSize="sm" fontWeight="600" noOfLines={1}>{user.name}</Text>
-            <Text fontSize="10px" color="whiteAlpha.500" noOfLines={1}>{user.role}</Text>
+        <Flex align="center" gap={3} px={2}>
+          <Box position="relative" flexShrink={0}>
+            <Avatar
+              name={user.name}
+              size="sm"
+              color="white"
+              fontSize="12px"
+              fontWeight="700"
+              sx={{ background: "linear-gradient(135deg, #0E7A2F, #4CAF1A)" }}
+            />
+            <Box
+              position="absolute"
+              bottom="0"
+              right="0"
+              w="9px" h="9px"
+              borderRadius="full"
+              bg="#22C55E"
+              border="1.5px solid #070F1D"
+              animation={`${onlinePulse} 3s ease-in-out infinite`}
+            />
           </Box>
-        </HStack>
-        <Text fontSize="10px" color="whiteAlpha.300" mt={2} textAlign="center">
+          <Box flex="1" minW={0}>
+            <Text
+              fontSize="13px"
+              fontWeight="600"
+              color="white"
+              letterSpacing="-0.2px"
+              noOfLines={1}
+            >
+              {user.name}
+            </Text>
+            <Box
+              display="inline-flex"
+              alignItems="center"
+              px="7px" py="1.5px"
+              mt="3px"
+              borderRadius="5px"
+              bg={roleTag.bg}
+            >
+              <Text fontSize="9px" fontWeight="700" color={roleTag.color} letterSpacing="0.4px">
+                {user.role}
+              </Text>
+            </Box>
+          </Box>
+        </Flex>
+        <Text
+          fontSize="9px"
+          color="rgba(255,255,255,0.17)"
+          textAlign="center"
+          mt={2.5}
+          letterSpacing="0.8px"
+          textTransform="uppercase"
+        >
           v1.0 · Sprint 5
         </Text>
       </Box>
@@ -228,55 +303,60 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 // ── Main layout ──────────────────────────────────────────────────────────────
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const navigate    = useNavigate();
+  const location    = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const isDesktop = useBreakpointValue({ base: false, lg: true });
-  const [unreadCount, setUnreadCount] = useState(0);
+  const isDesktop   = useBreakpointValue({ base: false, lg: true });
+  const [unread, setUnread] = useState(0);
   const { colorMode, toggleColorMode } = useColorMode();
 
-  const mainBg      = useColorModeValue("#F0F4F8", "#0F172A");
-  const topbarBg    = useColorModeValue("white", "#1E293B");
-  const topbarBorder = useColorModeValue("gray.100", "gray.700");
-  const titleColor  = useColorModeValue("#1E293B", "white");
-  const subtitleColor = useColorModeValue("gray.400", "gray.500");
-  const toggleHover = useColorModeValue("gray.100", "gray.700");
+  // Colours — all called at component top level
+  const mainBg            = useColorModeValue("#EEF2F7", "#070D1B");
+  const topbarBg          = useColorModeValue("rgba(255,255,255,0.96)", "rgba(10,18,35,0.96)");
+  const topbarBorder      = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const titleColor        = useColorModeValue("#0F172A", "#F0F6FF");
+  const subtitleColor     = useColorModeValue("#94A3B8", "#3D4F6B");
+  const iconColor         = useColorModeValue("#6B7280", "#526070");
+  const hoverBg           = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.05)");
+  const userBtnBg         = useColorModeValue("rgba(0,0,0,0.025)", "rgba(255,255,255,0.04)");
+  const userBtnBorder     = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.07)");
+  const userBtnHoverBorder= useColorModeValue("rgba(0,0,0,0.14)", "rgba(255,255,255,0.12)");
+  const userBtnHoverBg    = useColorModeValue("rgba(0,0,0,0.05)", "rgba(255,255,255,0.06)");
+  const menuBg            = useColorModeValue("white", "#0E1A2E");
+  const menuBorder        = useColorModeValue("rgba(0,0,0,0.07)", "rgba(255,255,255,0.07)");
+  const menuItemColor     = useColorModeValue("#1E293B", "#D1E0F0");
+  const menuItemHover     = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.05)");
+  const dividerColor      = useColorModeValue("rgba(0,0,0,0.05)", "rgba(255,255,255,0.06)");
+  const notifHoverBg      = useColorModeValue("orange.50", "rgba(251,146,60,0.08)");
+  const bellBorderColor   = useColorModeValue("white", "rgba(10,18,35,0.96)");
 
-  const navItems = getNavForRole(user.role);
+  const navItems  = getNavForRole(user.role);
   const pageTitle = PAGE_TITLES[location.pathname] || "Paradise Spices";
 
   useEffect(() => {
     async function fetchCount() {
       try {
         const { data } = await notificationsApi.unreadCount();
-        setUnreadCount(data.count);
+        setUnread(data.count);
       } catch {}
     }
     fetchCount();
-    const id = setInterval(fetchCount, 60000);
+    const id = setInterval(fetchCount, 60_000);
     return () => clearInterval(id);
   }, []);
 
-  const handleLogout = () => {
-    logout();
-    navigate("/signin", { replace: true });
-  };
+  const handleLogout = () => { logout(); navigate("/signin", { replace: true }); };
 
-  // Initials for avatar
-  const initials = user.name
-    ? user.name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase()
-    : "U";
-
-  const roleColors = {
-    "Admin":            { bg: "#4CAF1A", label: "Admin" },
-    "Production Staff": { bg: "#3F51B5", label: "Staff" },
-    "Order Manager":    { bg: "#FB8C00", label: "Manager" },
-  };
-  const roleInfo = roleColors[user.role] || { bg: "#4CAF1A", label: user.role };
+  const roleInfo = {
+    "Admin":            { scheme: "green",  label: "Admin"   },
+    "Production Staff": { scheme: "blue",   label: "Staff"   },
+    "Order Manager":    { scheme: "orange", label: "Manager" },
+  }[user.role] || { scheme: "green", label: user.role };
 
   return (
     <Flex minH="100vh" bg={mainBg}>
-      {/* Desktop sidebar */}
+
+      {/* ── Desktop Sidebar ──────────────────────────────────────────── */}
       {isDesktop && (
         <Box
           as="aside"
@@ -285,49 +365,40 @@ export default function DashboardLayout() {
           position="sticky"
           top={0}
           h="100vh"
-          boxShadow="4px 0 24px rgba(0,43,107,.15)"
           zIndex={10}
+          boxShadow="4px 0 40px rgba(0,0,0,0.28)"
         >
-          <SidebarContent
-            navItems={navItems}
-            user={user}
-            unreadCount={unreadCount}
-          />
+          <SidebarContent navItems={navItems} user={user} unreadCount={unread} />
         </Box>
       )}
 
-      {/* Mobile drawer */}
+      {/* ── Mobile Drawer ────────────────────────────────────────────── */}
       <Drawer isOpen={isOpen} placement="left" onClose={onClose}>
-        <DrawerOverlay backdropFilter="blur(4px)" />
-        <DrawerContent maxW={SIDEBAR_W} p={0}>
-          <SidebarContent
-            navItems={navItems}
-            user={user}
-            onNavigate={onClose}
-            unreadCount={unreadCount}
-          />
+        <DrawerOverlay backdropFilter="blur(8px)" bg="blackAlpha.600" />
+        <DrawerContent maxW={SIDEBAR_W} p={0} shadow="none">
+          <SidebarContent navItems={navItems} user={user} onNavigate={onClose} unreadCount={unread} />
         </DrawerContent>
       </Drawer>
 
-      {/* Main area */}
+      {/* ── Main Area ────────────────────────────────────────────────── */}
       <Flex direction="column" flex="1" minW={0}>
 
-        {/* ── Topbar ────────────────────────────────────────────────────── */}
+        {/* Topbar */}
         <Flex
           as="header"
           h={TOPBAR_H}
           align="center"
           gap={3}
-          px={{ base: 4, md: 5 }}
+          px={{ base: 4, md: 6 }}
           bg={topbarBg}
           borderBottom="1px solid"
           borderColor={topbarBorder}
           position="sticky"
           top={0}
           zIndex={20}
-          boxShadow="0 1px 12px rgba(0,0,0,.06)"
+          boxShadow="0 2px 24px rgba(0,0,0,0.05)"
+          backdropFilter="blur(14px)"
         >
-          {/* Mobile hamburger */}
           {!isDesktop && (
             <IconButton
               variant="ghost"
@@ -335,17 +406,20 @@ export default function DashboardLayout() {
               icon={<FiMenu />}
               fontSize="20px"
               onClick={onOpen}
-              color="gray.600"
+              color={iconColor}
+              borderRadius="10px"
+              _hover={{ bg: hoverBg }}
             />
           )}
 
-          {/* Page title + breadcrumb */}
+          {/* Page title */}
           <Box flex="1" minW={0}>
             <Text
               fontWeight="700"
-              fontSize={{ base: "md", md: "lg" }}
+              fontSize={{ base: "md", md: "17px" }}
               color={titleColor}
               noOfLines={1}
+              letterSpacing="-0.4px"
             >
               {pageTitle}
             </Text>
@@ -353,159 +427,193 @@ export default function DashboardLayout() {
               fontSize="11px"
               color={subtitleColor}
               display={{ base: "none", md: "block" }}
-              noOfLines={1}
+              letterSpacing="0.05px"
             >
               Paradise Spices &amp; Herbs · Integrated Operations System
             </Text>
           </Box>
 
-          {/* Right controls */}
-          <HStack spacing={2}>
-
-            {/* Dark mode toggle */}
-            <Tooltip
-              label={colorMode === "light" ? "Switch to dark mode" : "Switch to light mode"}
-              placement="bottom"
-            >
+          <HStack spacing={1}>
+            {/* Theme toggle */}
+            <Tooltip label={colorMode === "light" ? "Dark mode" : "Light mode"} hasArrow placement="bottom">
               <IconButton
                 variant="ghost"
-                aria-label="Toggle color mode"
+                aria-label="Toggle theme"
                 icon={colorMode === "light" ? <FiMoon /> : <FiSun />}
-                fontSize="17px"
-                color={subtitleColor}
+                fontSize="16px"
+                color={iconColor}
                 onClick={toggleColorMode}
-                _hover={{ bg: toggleHover }}
+                borderRadius="10px"
+                _hover={{ bg: hoverBg, color: titleColor }}
+                transition="all 0.15s"
               />
             </Tooltip>
 
             {/* Bell */}
             <Tooltip
-              label={
-                unreadCount > 0
-                  ? `${unreadCount} unread alert${unreadCount > 1 ? "s" : ""}`
-                  : "All caught up"
-              }
-              placement="bottom"
+              label={unread > 0 ? `${unread} unread notification${unread !== 1 ? "s" : ""}` : "All clear"}
+              hasArrow placement="bottom"
             >
               <Box position="relative">
                 <IconButton
                   variant="ghost"
                   aria-label="Notifications"
                   icon={<FiBell />}
-                  fontSize="18px"
-                  color={unreadCount > 0 ? "orange.500" : "gray.400"}
+                  fontSize="17px"
+                  color={unread > 0 ? "orange.500" : iconColor}
                   onClick={() => navigate("/notifications")}
-                  _hover={{ bg: "orange.50" }}
+                  borderRadius="10px"
+                  _hover={{ bg: unread > 0 ? notifHoverBg : hoverBg }}
+                  transition="all 0.15s"
                 />
-                {unreadCount > 0 && (
+                {unread > 0 && (
                   <Box
                     position="absolute"
-                    top="6px"
-                    right="6px"
-                    w="9px"
-                    h="9px"
+                    top="10px" right="10px"
+                    w="7px" h="7px"
                     borderRadius="full"
                     bg="red.500"
-                    border="2px solid white"
-                    animation={`${pulse} 1.8s ease-in-out infinite`}
+                    border="1.5px solid"
+                    borderColor={bellBorderColor}
+                    animation={`${notifPulse} 2s ease-in-out infinite`}
                   />
                 )}
               </Box>
             </Tooltip>
 
+            {/* Separator */}
+            <Box w="1px" h="20px" bg={dividerColor} mx={1} />
+
             {/* User dropdown */}
             <Menu placement="bottom-end" closeOnSelect>
-              <MenuButton
-                as={Box}
-                cursor="pointer"
-                _hover={{ opacity: 0.85 }}
-                transition="opacity .15s"
-              >
-                <HStack spacing={2} pl={1} pr={2} py="6px"
+              <MenuButton as={Box} cursor="pointer" borderRadius="10px">
+                <HStack
+                  spacing={2}
+                  px={2.5}
+                  py="6px"
                   borderRadius="10px"
-                  _hover={{ bg: "gray.50" }}
-                  transition="background .15s"
+                  border="1px solid"
+                  borderColor={userBtnBorder}
+                  bg={userBtnBg}
+                  _hover={{ bg: userBtnHoverBg, borderColor: userBtnHoverBorder }}
+                  transition="all 0.15s"
                 >
                   <Avatar
                     name={user.name}
-                    size="sm"
-                    bg={roleInfo.bg}
+                    size="xs"
                     color="white"
-                    fontSize="xs"
-                    fontWeight="700"
-                  >
-                    <AvatarBadge boxSize="10px" bg="green.400" border="2px solid white" />
-                  </Avatar>
+                    fontSize="10px"
+                    fontWeight="800"
+                    sx={{ background: "linear-gradient(135deg, #0E7A2F, #4CAF1A)" }}
+                  />
                   <Box display={{ base: "none", sm: "block" }} textAlign="left">
-                    <Text fontSize="sm" fontWeight="600" lineHeight="1.2" color={titleColor}>
+                    <Text
+                      fontSize="12.5px"
+                      fontWeight="600"
+                      lineHeight="1.2"
+                      color={titleColor}
+                      letterSpacing="-0.2px"
+                    >
                       {user.name}
                     </Text>
-                    <Text fontSize="11px" color={subtitleColor} lineHeight="1">
+                    <Text fontSize="10px" color={subtitleColor} lineHeight="1">
                       {user.role}
                     </Text>
                   </Box>
-                  <Icon as={FiChevronRight}
-                    transform="rotate(90deg)"
-                    color="gray.400"
-                    fontSize="12px"
+                  <Icon
+                    as={FiChevronDown}
+                    color={iconColor}
+                    fontSize="11px"
                     display={{ base: "none", sm: "block" }}
                   />
                 </HStack>
               </MenuButton>
 
               <MenuList
-                shadow="xl"
-                borderColor="gray.100"
-                borderRadius="14px"
-                py={2}
-                minW="200px"
-                overflow="hidden"
+                bg={menuBg}
+                border="1px solid"
+                borderColor={menuBorder}
+                borderRadius="16px"
+                boxShadow="0 24px 60px rgba(0,0,0,0.14), 0 8px 20px rgba(0,0,0,0.08)"
+                py={1.5}
+                minW="220px"
               >
-                {/* User info header */}
-                <Box px={4} pb={3} pt={1} borderBottom="1px solid" borderColor="gray.100" mb={1}>
-                  <Text fontWeight="700" fontSize="sm" color={titleColor}>{user.name}</Text>
-                  <Text fontSize="11px" color="gray.400">{user.email || user.username}</Text>
+                <Box px={4} py={3} borderBottom="1px solid" borderColor={dividerColor} mb={1}>
+                  <Flex align="center" gap={3}>
+                    <Avatar
+                      name={user.name}
+                      size="sm"
+                      color="white"
+                      fontSize="12px"
+                      fontWeight="700"
+                      sx={{ background: "linear-gradient(135deg, #0E7A2F, #4CAF1A)" }}
+                    />
+                    <Box minW={0}>
+                      <Text fontWeight="700" fontSize="13.5px" color={menuItemColor} noOfLines={1}>
+                        {user.name}
+                      </Text>
+                      <Text fontSize="11px" color={subtitleColor} noOfLines={1}>
+                        {user.email || user.username}
+                      </Text>
+                    </Box>
+                  </Flex>
                   <Badge
-                    mt={1}
-                    colorScheme={
-                      user.role === "Admin" ? "green"
-                      : user.role === "Production Staff" ? "blue"
-                      : "orange"
-                    }
-                    fontSize="10px"
-                    borderRadius="full"
+                    mt={2}
+                    colorScheme={roleInfo.scheme}
+                    fontSize="9px"
+                    borderRadius="5px"
                     px={2}
+                    py="2px"
+                    textTransform="uppercase"
+                    letterSpacing="0.5px"
                   >
-                    {user.role}
+                    {roleInfo.label}
                   </Badge>
                 </Box>
 
                 <MenuItem
-                  icon={<FiUser />}
-                  fontSize="sm"
+                  icon={<FiUser size="13px" />}
+                  fontSize="13.5px"
                   fontWeight="500"
+                  color={menuItemColor}
                   onClick={() => navigate("/settings")}
-                  _hover={{ bg: "blue.50", color: "blue.600" }}
+                  _hover={{ bg: menuItemHover }}
+                  bg="transparent"
+                  px={4}
+                  py={2.5}
+                  mx={1.5}
+                  borderRadius="8px"
                 >
                   My Profile
                 </MenuItem>
                 <MenuItem
-                  icon={<FiSettings />}
-                  fontSize="sm"
+                  icon={<FiSettings size="13px" />}
+                  fontSize="13.5px"
                   fontWeight="500"
+                  color={menuItemColor}
                   onClick={() => navigate("/settings")}
-                  _hover={{ bg: "gray.50" }}
+                  _hover={{ bg: menuItemHover }}
+                  bg="transparent"
+                  px={4}
+                  py={2.5}
+                  mx={1.5}
+                  borderRadius="8px"
                 >
                   Settings
                 </MenuItem>
-                <MenuDivider />
+                <Box h="1px" bg={dividerColor} mx={3} my={1.5} />
                 <MenuItem
-                  icon={<FiLogOut />}
-                  fontSize="sm"
+                  icon={<FiLogOut size="13px" />}
+                  fontSize="13.5px"
                   fontWeight="500"
-                  color="red.500"
+                  color="red.400"
                   onClick={handleLogout}
-                  _hover={{ bg: "red.50", color: "red.600" }}
+                  _hover={{ bg: "rgba(239,68,68,0.08)" }}
+                  bg="transparent"
+                  px={4}
+                  py={2.5}
+                  mx={1.5}
+                  borderRadius="8px"
                 >
                   Sign Out
                 </MenuItem>

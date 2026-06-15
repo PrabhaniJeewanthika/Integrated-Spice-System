@@ -1,11 +1,11 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   VStack, HStack, Text, Badge, Spinner, Flex, Divider, Progress,
-  Select, FormControl, FormLabel, NumberInput, NumberInputField,
+  Select, FormControl, FormLabel,
   Alert, AlertIcon, AlertDescription, AlertTitle, useToast, IconButton,
   SimpleGrid, Tooltip, useColorModeValue, Center, Tabs, TabList,
-  Tab, TabPanels, TabPanel, Tag, TagLabel, Checkbox, CheckboxGroup,
+  Tab, TabPanels, TabPanel, Tag, TagLabel,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
   ModalFooter, ModalCloseButton, useDisclosure, Input,
   Accordion, AccordionItem, AccordionButton, AccordionPanel,
@@ -13,7 +13,7 @@ import {
 } from "@chakra-ui/react";
 import {
   FiAlertTriangle, FiAlertCircle, FiCheckCircle, FiPackage,
-  FiShoppingCart, FiRefreshCw, FiDownload, FiPlay, FiTruck,
+  FiRefreshCw, FiDownload, FiPlay, FiTruck,
   FiBarChart2, FiClock, FiThermometer, FiArrowDown, FiArrowUp,
   FiTarget, FiFilter, FiInfo, FiZap,
 } from "react-icons/fi";
@@ -22,7 +22,8 @@ import {
   CartesianGrid, Cell, LabelList,
 } from "recharts";
 import { predictionsApi } from "../../api/predictions";
-import { purchasesApi } from "../../api/purchases";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -58,7 +59,7 @@ function feasibilityColor(val, min) {
 
 function SummaryCard({ label, value, icon: Icon, color, sub }) {
   const bg     = useColorModeValue("white", "#1E293B");
-  const border = useColorModeValue("gray.100", "gray.700");
+  const border = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   return (
     <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
       p={4} boxShadow="sm" borderTopWidth="3px" borderTopColor={`${color}.400`}>
@@ -85,12 +86,6 @@ export default function SupplyPredictionPage() {
   const [loadingPlan, setLoadingPlan] = useState(false);
   const [planFilter,  setPlanFilter]  = useState("all");
 
-  // Purchase recommendations
-  const [selectedMats, setSelectedMats] = useState({});  // { material_id: { qty, unitPrice } }
-  const [creatingPOs,  setCreatingPOs]  = useState(false);
-  const [createdPOs,   setCreatedPOs]   = useState(null);
-  const poModal = useDisclosure();
-
   // Alerts
   const [alerts,        setAlerts]        = useState(null);
   const [loadingAlerts, setLoadingAlerts] = useState(false);
@@ -106,17 +101,16 @@ export default function SupplyPredictionPage() {
   // Colors
   const bg        = useColorModeValue("white", "#1E293B");
   const panelBg   = useColorModeValue("gray.50", "#0F172A");
-  const border    = useColorModeValue("gray.100", "gray.700");
+  const border    = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const theadBg   = useColorModeValue("#F8FAFC", "#0F172A");
   const rowHover  = useColorModeValue("gray.50", "#1a2744");
-  const nameColor = useColorModeValue("gray.800", "gray.100");
+  const nameColor = useColorModeValue("#1A2535", "rgba(200,215,235,0.9)");
   const muted     = useColorModeValue("gray.500", "gray.400");
   const thColor   = useColorModeValue("gray.500", "gray.400");
   const axisColor = useColorModeValue("#94A3B8", "#475569");
   const gridColor = useColorModeValue("#E2E8F0", "#1E293B");
   const tooltipBg  = useColorModeValue("#ffffff", "#1e293b");
   const tooltipBdr = useColorModeValue("#e2e8f0", "#334155");
-  const selRowBg   = useColorModeValue("blue.50", "#1a2744");
 
   // ── Load alerts on mount ──────────────────────────────────────────────────
   const loadAlerts = useCallback(async () => {
@@ -142,12 +136,12 @@ export default function SupplyPredictionPage() {
   useEffect(() => { loadAlerts(); }, [loadAlerts]);
 
   useEffect(() => {
-    if (tabIndex === 3 && !feasibility) loadFeasibility();
+    if (tabIndex === 2 && !feasibility) loadFeasibility();
   }, [tabIndex, feasibility, loadFeasibility]);
 
   // ── Supply Plan ───────────────────────────────────────────────────────────
   async function runSupplyPlan() {
-    setLoadingPlan(true); setPlan(null); setSelectedMats({}); setCreatedPOs(null);
+    setLoadingPlan(true); setPlan(null);
     try {
       const { data } = await predictionsApi.supplyPlan(planForm.year, planForm.month);
       setPlan(data);
@@ -161,88 +155,6 @@ export default function SupplyPredictionPage() {
     } catch {
       toast({ title: "Supply plan failed", status: "error", duration: 3000 });
     } finally { setLoadingPlan(false); }
-  }
-
-  // ── Purchase Recommendations ──────────────────────────────────────────────
-  function toggleMaterial(mat) {
-    setSelectedMats(prev => {
-      if (prev[mat.material_id]) {
-        const n = { ...prev }; delete n[mat.material_id]; return n;
-      }
-      return {
-        ...prev,
-        [mat.material_id]: {
-          quantity:   mat.shortfall,
-          unit_price: mat.unit_price || 0,
-          supplier_id: mat.recommended_supplier_id,
-          supplier_name: mat.recommended_supplier_name,
-          material_name: mat.material_name,
-          material_unit: mat.material_unit,
-        },
-      };
-    });
-  }
-
-  function selectAllShortfall() {
-    if (!plan) return;
-    const shortfalls = plan.materials.filter(m => m.shortfall > 0 && m.recommended_supplier_id);
-    const next = {};
-    shortfalls.forEach(mat => {
-      next[mat.material_id] = {
-        quantity:      mat.shortfall,
-        unit_price:    mat.unit_price || 0,
-        supplier_id:   mat.recommended_supplier_id,
-        supplier_name: mat.recommended_supplier_name,
-        material_name: mat.material_name,
-        material_unit: mat.material_unit,
-      };
-    });
-    setSelectedMats(next);
-  }
-
-  function updateFieldForMat(matId, field, value) {
-    setSelectedMats(prev => ({
-      ...prev,
-      [matId]: { ...prev[matId], [field]: Number(value) },
-    }));
-  }
-
-  // Group selected materials by supplier for PO creation
-  const poGroups = Object.entries(selectedMats).reduce((acc, [matId, data]) => {
-    const sid = data.supplier_id;
-    if (!sid) return acc;
-    if (!acc[sid]) acc[sid] = { supplier_id: sid, supplier_name: data.supplier_name, items: [] };
-    acc[sid].items.push({ material_id: parseInt(matId), ...data });
-    return acc;
-  }, {});
-
-  async function createPurchaseOrders() {
-    const items = Object.entries(selectedMats)
-      .filter(([, d]) => d.supplier_id && d.quantity > 0)
-      .map(([matId, d]) => ({
-        material_id: parseInt(matId),
-        quantity:    d.quantity,
-        unit_price:  d.unit_price || 0,
-        supplier_id: d.supplier_id,
-      }));
-
-    if (!items.length) {
-      toast({ title: "No items selected", status: "warning", duration: 2000 }); return;
-    }
-    setCreatingPOs(true);
-    try {
-      const { data } = await purchasesApi.fromSupplyPlan({
-        year: plan?.year, month: plan?.month, items,
-      });
-      setCreatedPOs(data);
-      poModal.onOpen();
-      toast({
-        title: `${data.created} Purchase Order${data.created !== 1 ? "s" : ""} created`,
-        status: "success", duration: 3000,
-      });
-    } catch (err) {
-      toast({ title: err?.response?.data?.detail || "PO creation failed", status: "error", duration: 4000 });
-    } finally { setCreatingPOs(false); }
   }
 
   function exportPlanCSV() {
@@ -281,20 +193,16 @@ export default function SupplyPredictionPage() {
 
   return (
     <VStack align="stretch" spacing={0}>
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <Flex justify="space-between" align="flex-end" wrap="wrap" gap={3} mb={5}>
-        <Box>
-          <Text fontSize="2xl" fontWeight="800" color={nameColor}>Supply Prediction</Text>
-          <Text color={muted} fontSize="sm" mt={0.5}>
-            Material planning · Purchase recommendations · Stock health · Production feasibility
-          </Text>
-        </Box>
+      <PageHeader
+        title="Supply Plan"
+        description="Plan material procurement based on demand predictions and production feasibility"
+      >
         {alertTotal > 0 && (
           <Badge colorScheme="red" borderRadius="full" px={3} py={1} fontSize="sm">
             {alertTotal} active alert{alertTotal !== 1 ? "s" : ""}
           </Badge>
         )}
-      </Flex>
+      </PageHeader>
 
       {/* ── Quick alert bar ───────────────────────────────────────────── */}
       {alerts && alertTotal > 0 && (
@@ -324,7 +232,6 @@ export default function SupplyPredictionPage() {
           {[
             { label: "Supply Plan",      icon: FiTarget },
             { label: "Alerts",           icon: FiAlertTriangle, count: alertTotal },
-            { label: "Purchase Recs",    icon: FiShoppingCart },
             { label: "Production Feasibility", icon: FiZap },
           ].map((t, i) => (
             <Tab key={t.label} fontSize="sm" fontWeight="600">
@@ -345,8 +252,7 @@ export default function SupplyPredictionPage() {
           {/* ══ SUPPLY PLAN TAB ════════════════════════════════════════════ */}
           <TabPanel p={0}>
             {/* Controls */}
-            <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm" mb={5}>
-              <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>Generate Supply Plan</Text>
+            <SectionCard title="Generate Supply Plan" mb={5}>
               <Flex gap={3} wrap="wrap" align="flex-end">
                 <FormControl maxW="180px">
                   <FormLabel fontSize="xs" fontWeight="600">Month</FormLabel>
@@ -371,7 +277,7 @@ export default function SupplyPredictionPage() {
                     onClick={exportPlanCSV}>Export CSV</Button>
                 )}
               </Flex>
-            </Box>
+            </SectionCard>
 
             {loadingPlan && <Flex justify="center" py={10}><Spinner color="blue.500" size="lg" /></Flex>}
 
@@ -391,10 +297,7 @@ export default function SupplyPredictionPage() {
 
                 {/* Shortfall chart */}
                 {plan.materials.some(m => m.shortfall > 0) && (
-                  <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                    <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                      Top Shortfalls — {plan.month_label}
-                    </Text>
+                  <SectionCard title={`Top Shortfalls — ${plan.month_label}`}>
                     <ResponsiveContainer width="100%" height={Math.max(160, Math.min(8, plan.materials.filter(m => m.shortfall > 0).length) * 36)}>
                       <BarChart
                         data={plan.materials.filter(m => m.shortfall > 0).slice(0, 8).map(m => ({
@@ -417,17 +320,12 @@ export default function SupplyPredictionPage() {
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
-                  </Box>
+                  </SectionCard>
                 )}
 
                 {/* Materials table */}
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} overflow="hidden" boxShadow="sm">
-                  {/* Filter bar */}
-                  <Flex px={5} py={3} bg={theadBg} borderBottomWidth="1px" borderColor={border}
-                    gap={2} align="center" flexWrap="wrap">
-                    <Text fontWeight="700" fontSize="sm" color={nameColor} flex={1}>
-                      Materials — {plan.month_label}
-                    </Text>
+                <SectionCard title={`Materials — ${plan.month_label}`} noPadding action={
+                  <HStack spacing={1} flexWrap="wrap">
                     {[
                       { id: "all",       label: "All",       count: plan.total_materials },
                       { id: "shortfall", label: "Shortfall", count: plan.shortage_count },
@@ -445,7 +343,8 @@ export default function SupplyPredictionPage() {
                           </Tag>
                         }>{f.label}</Button>
                     ))}
-                  </Flex>
+                  </HStack>
+                }>
                   <TableContainer maxH="520px" overflowY="auto">
                     <Table size="sm">
                       <Thead bg={theadBg} position="sticky" top={0} zIndex={1}>
@@ -539,21 +438,8 @@ export default function SupplyPredictionPage() {
                       </Tbody>
                     </Table>
                   </TableContainer>
-                </Box>
+                </SectionCard>
 
-                {/* Hint to switch to Recs tab */}
-                {plan.shortage_count > 0 && (
-                  <Alert status="info" borderRadius="xl" variant="left-accent">
-                    <AlertIcon />
-                    <AlertDescription fontSize="sm">
-                      {plan.shortage_count} material{plan.shortage_count !== 1 ? "s" : ""} need restocking.
-                      Go to <strong>Purchase Recs</strong> to create purchase orders.
-                    </AlertDescription>
-                    <Button size="xs" ml="auto" colorScheme="blue" onClick={() => setTabIndex(2)}>
-                      Open →
-                    </Button>
-                  </Alert>
-                )}
               </VStack>
             )}
 
@@ -724,209 +610,6 @@ export default function SupplyPredictionPage() {
             ) : null}
           </TabPanel>
 
-          {/* ══ PURCHASE RECOMMENDATIONS TAB ═══════════════════════════════ */}
-          <TabPanel p={0}>
-            {!plan ? (
-              <Alert status="info" borderRadius="xl" variant="left-accent">
-                <AlertIcon />
-                <AlertDescription fontSize="sm">
-                  Generate a supply plan first (Supply Plan tab) to see purchase recommendations.
-                </AlertDescription>
-                <Button size="xs" ml="auto" colorScheme="blue" onClick={() => setTabIndex(0)}>
-                  Go to Plan →
-                </Button>
-              </Alert>
-            ) : (
-              <VStack align="stretch" spacing={5}>
-                {/* Header */}
-                <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-                  <Box>
-                    <Text fontWeight="700" fontSize="sm" color={nameColor}>
-                      Purchase Recommendations — {plan.month_label}
-                    </Text>
-                    <Text fontSize="xs" color={muted} mt={0.5}>
-                      Select materials to include, adjust quantities and prices, then create draft purchase orders.
-                    </Text>
-                  </Box>
-                  <HStack spacing={2}>
-                    <Button size="sm" variant="outline" borderRadius="lg" onClick={selectAllShortfall}>
-                      Select All Shortfalls
-                    </Button>
-                    <Button size="sm" variant="ghost" borderRadius="lg"
-                      onClick={() => setSelectedMats({})}>
-                      Clear
-                    </Button>
-                  </HStack>
-                </Flex>
-
-                {plan.shortage_count === 0 ? (
-                  <Flex bg={panelBg} borderRadius="xl" borderWidth="1px" borderColor={border}
-                    align="center" justify="center" direction="column" gap={3} py={10}>
-                    <Box as={FiCheckCircle} size="32px" color="green.400" />
-                    <Text fontWeight="600" color="green.500">No shortfalls for {plan.month_label}!</Text>
-                    <Text fontSize="sm" color={muted}>All required materials are sufficiently stocked.</Text>
-                  </Flex>
-                ) : (
-                  <>
-                    {/* Material selection table */}
-                    <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
-                      overflow="hidden" boxShadow="sm">
-                      <TableContainer>
-                        <Table size="sm">
-                          <Thead bg={theadBg}>
-                            <Tr>
-                              <Th color={thColor} pl={4} w="40px"></Th>
-                              <Th color={thColor}>Material</Th>
-                              <Th color={thColor} isNumeric>Shortfall</Th>
-                              <Th color={thColor} isNumeric>Order Qty</Th>
-                              <Th color={thColor} isNumeric>Unit Price (LKR)</Th>
-                              <Th color={thColor} isNumeric>Est. Total</Th>
-                              <Th color={thColor}>Supplier</Th>
-                            </Tr>
-                          </Thead>
-                          <Tbody>
-                            {plan.materials.filter(m => m.shortfall > 0).map(mat => {
-                              const sel  = selectedMats[mat.material_id];
-                              const qty  = sel ? sel.quantity   : mat.shortfall;
-                              const up   = sel ? sel.unit_price : (mat.unit_price || 0);
-                              const total = qty * up;
-                              return (
-                                <Tr key={mat.material_id} _hover={{ bg: rowHover }}
-                                  bg={sel ? selRowBg : undefined}>
-                                  <Td pl={4}>
-                                    <Checkbox
-                                      isChecked={!!sel}
-                                      onChange={() => toggleMaterial(mat)}
-                                      colorScheme="blue"
-                                    />
-                                  </Td>
-                                  <Td>
-                                    <Text fontWeight="600" fontSize="sm">{mat.material_name}</Text>
-                                    <Text fontSize="xs" color={muted}>{mat.material_unit}</Text>
-                                  </Td>
-                                  <Td isNumeric>
-                                    <Text fontWeight="700" color="red.500" fontSize="sm">
-                                      {mat.shortfall.toFixed(2)}
-                                    </Text>
-                                  </Td>
-                                  <Td isNumeric>
-                                    {sel ? (
-                                      <NumberInput size="xs" value={sel.quantity} min={0} step={0.5}
-                                        onChange={v => updateFieldForMat(mat.material_id, "quantity", v)}
-                                        maxW="90px">
-                                        <NumberInputField borderRadius="lg" textAlign="right" />
-                                      </NumberInput>
-                                    ) : (
-                                      <Text fontSize="sm" color={muted}>{mat.shortfall.toFixed(2)}</Text>
-                                    )}
-                                  </Td>
-                                  <Td isNumeric>
-                                    {sel ? (
-                                      <NumberInput size="xs" value={sel.unit_price} min={0} step={0.5}
-                                        onChange={v => updateFieldForMat(mat.material_id, "unit_price", v)}
-                                        maxW="100px">
-                                        <NumberInputField borderRadius="lg" textAlign="right" />
-                                      </NumberInput>
-                                    ) : (
-                                      <Text fontSize="sm" color={muted}>
-                                        {mat.unit_price ? mat.unit_price.toLocaleString() : "—"}
-                                      </Text>
-                                    )}
-                                  </Td>
-                                  <Td isNumeric>
-                                    {sel && up > 0 ? (
-                                      <Text fontWeight="700" fontSize="sm">
-                                        LKR {(total).toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                                      </Text>
-                                    ) : <Text color={muted} fontSize="sm">—</Text>}
-                                  </Td>
-                                  <Td fontSize="sm">
-                                    {mat.recommended_supplier_name || <Text color={muted}>—</Text>}
-                                  </Td>
-                                </Tr>
-                              );
-                            })}
-                          </Tbody>
-                        </Table>
-                      </TableContainer>
-                    </Box>
-
-                    {/* PO Summary grouped by supplier */}
-                    {Object.keys(selectedMats).length > 0 && (
-                      <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                        <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                          Purchase Orders to Create — grouped by supplier
-                        </Text>
-                        <VStack align="stretch" spacing={3}>
-                          {Object.values(poGroups).map(grp => {
-                            const groupTotal = grp.items.reduce((s, i) => s + (i.quantity * i.unit_price), 0);
-                            return (
-                              <Box key={grp.supplier_id} p={4} borderRadius="xl" bg={panelBg}
-                                borderWidth="1px" borderColor={border}>
-                                <Flex justify="space-between" align="center" mb={2}>
-                                  <HStack spacing={2}>
-                                    <Box as={FiTruck} color="blue.400" />
-                                    <Text fontWeight="700" fontSize="sm">{grp.supplier_name || `Supplier #${grp.supplier_id}`}</Text>
-                                    <Badge colorScheme="blue" variant="subtle" borderRadius="full">
-                                      {grp.items.length} item{grp.items.length !== 1 ? "s" : ""}
-                                    </Badge>
-                                  </HStack>
-                                  {groupTotal > 0 && (
-                                    <Text fontWeight="700" fontSize="sm">
-                                      LKR {groupTotal.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                                    </Text>
-                                  )}
-                                </Flex>
-                                {grp.items.map(item => (
-                                  <Flex key={item.material_id} fontSize="xs" color={muted}
-                                    justify="space-between" py={0.5}>
-                                    <Text>{item.material_name}</Text>
-                                    <Text>{item.quantity.toFixed(2)} {item.material_unit} × LKR {item.unit_price.toLocaleString()}</Text>
-                                  </Flex>
-                                ))}
-                              </Box>
-                            );
-                          })}
-                        </VStack>
-
-                        <Divider my={4} />
-                        <Flex justify="space-between" align="center">
-                          <Box>
-                            <Text fontSize="xs" color={muted}>
-                              {Object.values(poGroups).length} PO{Object.values(poGroups).length !== 1 ? "s" : ""} ·{" "}
-                              {Object.keys(selectedMats).length} material{Object.keys(selectedMats).length !== 1 ? "s" : ""}
-                            </Text>
-                            <Text fontWeight="800" fontSize="lg" color="blue.500">
-                              Total: LKR{" "}
-                              {Object.values(selectedMats)
-                                .reduce((s, d) => s + d.quantity * d.unit_price, 0)
-                                .toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                            </Text>
-                          </Box>
-                          <Button colorScheme="green" leftIcon={<FiShoppingCart />} borderRadius="lg"
-                            isLoading={creatingPOs} loadingText="Creating POs…"
-                            onClick={createPurchaseOrders}>
-                            Create Draft Purchase Orders
-                          </Button>
-                        </Flex>
-                      </Box>
-                    )}
-
-                    {Object.keys(selectedMats).length === 0 && (
-                      <Alert status="info" borderRadius="xl" variant="left-accent">
-                        <AlertIcon as={FiInfo} />
-                        <AlertDescription fontSize="sm">
-                          Select materials above (check the box) to build a purchase recommendation.
-                          Quantities are pre-filled with the shortfall amount.
-                        </AlertDescription>
-                      </Alert>
-                    )}
-                  </>
-                )}
-              </VStack>
-            )}
-          </TabPanel>
-
           {/* ══ PRODUCTION FEASIBILITY TAB ══════════════════════════════════ */}
           <TabPanel p={0}>
             <Flex justify="space-between" align="center" mb={4} gap={3} wrap="wrap">
@@ -961,10 +644,7 @@ export default function SupplyPredictionPage() {
                 })()}
 
                 {/* Feasibility bar chart */}
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                  <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                    Max Producible Units (from current stock)
-                  </Text>
+                <SectionCard title="Max Producible Units (from current stock)">
                   <ResponsiveContainer width="100%" height={Math.max(160, filteredFeas.filter(p => p.recipe_items?.length).length * 32)}>
                     <BarChart
                       data={filteredFeas.filter(p => p.recipe_items?.length).map(p => ({
@@ -1008,7 +688,7 @@ export default function SupplyPredictionPage() {
                       </HStack>
                     ))}
                   </HStack>
-                </Box>
+                </SectionCard>
 
                 {/* Product cards */}
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
@@ -1100,51 +780,6 @@ export default function SupplyPredictionPage() {
         </TabPanels>
       </Tabs>
 
-      {/* ══ PO CREATED MODAL ════════════════════════════════════════════════ */}
-      <Modal isOpen={poModal.isOpen} onClose={poModal.onClose} size="md" isCentered>
-        <ModalOverlay backdropFilter="blur(4px)" />
-        <ModalContent borderRadius="2xl">
-          <ModalHeader fontWeight="700">
-            <HStack spacing={2}>
-              <Box as={FiCheckCircle} color="green.500" />
-              <Text>Purchase Orders Created</Text>
-            </HStack>
-          </ModalHeader>
-          <ModalCloseButton />
-          <Divider />
-          <ModalBody py={4}>
-            {createdPOs && (
-              <VStack align="stretch" spacing={3}>
-                <Alert status="success" borderRadius="xl" variant="left-accent">
-                  <AlertIcon />
-                  <AlertDescription fontSize="sm">
-                    <strong>{createdPOs.created}</strong> draft purchase order{createdPOs.created !== 1 ? "s" : ""} created.
-                    Review and send them from the Purchases page.
-                  </AlertDescription>
-                </Alert>
-                {createdPOs.purchase_orders.map(po => (
-                  <Box key={po.id} p={3} borderRadius="lg" bg={panelBg}
-                    borderWidth="1px" borderColor={border}>
-                    <Flex justify="space-between" align="center">
-                      <Box>
-                        <Text fontWeight="700" fontSize="sm">PO #{po.id} — {po.supplier_name}</Text>
-                        <Text fontSize="xs" color={muted}>{po.item_count} item{po.item_count !== 1 ? "s" : ""}</Text>
-                      </Box>
-                      <Badge colorScheme="gray" variant="solid" borderRadius="md">DRAFT</Badge>
-                    </Flex>
-                  </Box>
-                ))}
-              </VStack>
-            )}
-          </ModalBody>
-          <Divider />
-          <ModalFooter>
-            <Button colorScheme="blue" onClick={poModal.onClose} borderRadius="lg" w="full">
-              Done
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
     </VStack>
   );
 }

@@ -11,12 +11,13 @@ import {
   AlertDialogHeader, AlertDialogBody, AlertDialogFooter,
   InputGroup, InputRightElement, Spinner, Table, Thead, Tbody, Tr, Th, Td,
   PinInput, PinInputField, Tooltip,
+
 } from "@chakra-ui/react";
 import {
   FiUser, FiUsers, FiShield, FiBell, FiInfo, FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
   FiCheckCircle, FiActivity, FiDownload, FiCpu, FiDatabase, FiCode, FiWifi,
   FiWifiOff, FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn, FiSlash,
-  FiTrash2, FiPlus, FiX,
+  FiTrash2, FiPlus, FiX, FiSettings,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
 import { QRCodeSVG } from "qrcode.react";
@@ -26,6 +27,7 @@ import {
   getMFASetup, verifyMFASetup, disableMFA, getActivityLog,
   getUsers, createUser, updateUser, deleteUser,
 } from "../../api/auth";
+import PageHeader from "../../components/PageHeader";
 
 // ── Role config ───────────────────────────────────────────────────────────────
 const ROLE_META = {
@@ -1102,6 +1104,11 @@ export default function SettingsPage() {
 
   return (
     <Box maxW="960px" mx="auto">
+      <PageHeader
+        icon={FiSettings}
+        title="Settings"
+        description="Manage your profile, security preferences, and account settings"
+      />
       <Tabs variant="unstyled" isLazy>
         <Box bg="white" borderRadius="16px" border="1px solid" borderColor="gray.100"
           mb={6} boxShadow="0 1px 8px rgba(0,0,0,.06)" overflowX="auto">
@@ -1109,9 +1116,9 @@ export default function SettingsPage() {
             <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUser}   /><Text>Profile</Text></HStack></Tab>
             <Tab sx={TAB}><HStack spacing={2}><Icon as={FiKey}    /><Text>Security</Text></HStack></Tab>
             <Tab sx={TAB}><HStack spacing={2}><Icon as={FiBell}   /><Text>Preferences</Text></HStack></Tab>
-            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiInfo}   /><Text>About</Text></HStack></Tab>
+            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiInfo}     /><Text>About</Text></HStack></Tab>
             {isAdmin && (
-              <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUsers} /><Text>Users</Text></HStack></Tab>
+              <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUsers}   /><Text>Users</Text></HStack></Tab>
             )}
           </TabList>
         </Box>

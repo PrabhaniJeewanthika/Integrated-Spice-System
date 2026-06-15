@@ -43,3 +43,4 @@ class ActivityLogSerializer(serializers.ModelSerializer):
     class Meta:
         model  = ActivityLog
         fields = ("id", "action", "detail", "ip_address", "user_agent", "created_at")
+

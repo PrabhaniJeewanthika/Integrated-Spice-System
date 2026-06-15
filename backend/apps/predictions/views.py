@@ -25,6 +25,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Read-only list/retrieve for predictions.
     Use the `run` action to generate a new prediction.
+    DELETE /api/predictions/<id>/ removes a prediction record.
     """
 
     queryset = DemandPrediction.objects.prefetch_related(
@@ -32,6 +33,11 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         "supply_items__recommended_supplier",
     ).select_related("product").all()
     serializer_class = DemandPredictionSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=["post"], url_path="run")
     def run(self, request):
