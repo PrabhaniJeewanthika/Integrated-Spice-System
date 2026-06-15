@@ -15,8 +15,9 @@ from apps.orders.models import Order
 from apps.raw_materials.models import RawMaterial
 from apps.products.models import Product
 from apps.suppliers.models import Supplier, SupplierMaterialPrice
-from apps.predictions.models import DemandPrediction
-from apps.purchases.models import PurchaseOrder
+from apps.predictions.models import DemandPrediction, SupplyPrediction
+
+from apps.production.models import ProductionBatch, QualityCheck
 
 
 # ── helpers ───────────────────────────────────────────────────────────────────
@@ -150,11 +151,7 @@ class RevenueTrendView(APIView):
         # Best month
         best = max(chart_data, key=lambda x: x["revenue"], default=None)
 
-        # Purchase spend this period
-        po_spend = PurchaseOrder.objects.filter(
-            status="RECEIVED",
-            order_date__gte=cutoff,
-        ).aggregate(s=Sum("total_amount"))["s"] or 0
+        po_spend = 0
 
         return Response({
             "chart_data":    chart_data,

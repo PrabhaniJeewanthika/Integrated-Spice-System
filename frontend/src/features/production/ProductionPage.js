@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   Box, Flex, HStack, VStack, Text, Heading, Button, Input,
   Icon, IconButton, Badge, Spinner, Checkbox,
@@ -9,6 +9,8 @@ import {
   Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   SimpleGrid, Tooltip, useDisclosure, useToast, useColorModeValue,
   Alert, AlertIcon, AlertDescription,
+  AlertDialog, AlertDialogBody, AlertDialogFooter,
+  AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
   Divider, Progress, Grid,
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Tag, TagLabel,
@@ -17,9 +19,11 @@ import {
   FiPlus, FiCheck, FiX, FiClock, FiPackage, FiBarChart2,
   FiActivity, FiShield, FiCheckCircle, FiCalendar,
   FiChevronRight, FiChevronLeft, FiList, FiAlertTriangle,
-  FiAlertCircle, FiDroplet,
+  FiAlertCircle, FiDroplet, FiTrash2,
 } from "react-icons/fi";
 import { GiFactory, GiHerbsBundle } from "react-icons/gi";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip as ReTooltip, Cell,
@@ -278,7 +282,7 @@ function ProductionRequirements({ product, plannedQty, stockMap }) {
                         <Text color="gray.400" fontSize="10px">needed</Text>
                       </Box>
                       <Box textAlign="right">
-                        <Text fontWeight="600" color={item.status === "ok" ? "gray.700" : cfg.color}>
+                        <Text fontWeight="600" color={item.status === "ok" ? "gray.600" : cfg.color}>
                           {item.inStock % 1 === 0 ? item.inStock.toFixed(0) : item.inStock.toFixed(2)} {item.material_unit}
                         </Text>
                         <Text color="gray.400" fontSize="10px">in stock</Text>
@@ -358,14 +362,14 @@ function CalendarCell({ day, batchesForDay, isToday, isEmpty, cellBg, todayBg, b
 export default function ProductionPage() {
   // ── Color mode values (ALL pre-declared — never inside map/ternary) ─────────
   const cardBg      = useColorModeValue("white", "#1E293B");
-  const borderColor = useColorModeValue("gray.100", "gray.700");
+  const borderColor = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const subduedBg   = useColorModeValue("gray.50", "#0F172A");
   const hoverBg     = useColorModeValue("gray.50", "gray.750");
   const calCellBg   = useColorModeValue("white", "#1E293B");
   const calTodayBg  = useColorModeValue("blue.50", "#1a2744");
-  const calHeaderBg = useColorModeValue("gray.100", "gray.700");
+  const calHeaderBg = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const textMuted   = useColorModeValue("gray.500", "gray.400");
-  const tabBorderColor = useColorModeValue("gray.200", "gray.700");
+  const tabBorderColor = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.06)");
 
   // ── State ────────────────────────────────────────────────────────────────────
   const [batches,       setBatches]      = useState([]);
@@ -390,8 +394,10 @@ export default function ProductionPage() {
   const batchModal    = useDisclosure();
   const completeModal = useDisclosure();
   const qcModal       = useDisclosure();
+  const deleteDlg     = useDisclosure();
   const toast         = useToast();
   const cancelRef     = useRef();
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   // ── Data loading ─────────────────────────────────────────────────────────────
   const loadBatches = useCallback(async () => {
@@ -570,6 +576,21 @@ export default function ProductionPage() {
     }
   }
 
+  async function confirmDeleteBatch() {
+    if (!deleteTarget) return;
+    setSaving(true);
+    try {
+      await productionApi.remove(deleteTarget.id);
+      toast({ title: `Batch #${deleteTarget.id} deleted`, status: "success", duration: 2000 });
+      deleteDlg.onClose();
+      loadBatches();
+    } catch (err) {
+      toast({ title: drfError(err, "Delete failed"), status: "error", duration: 3000 });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function openQC(batch) {
     setQcBatch(batch);
     const existing = batch.quality_check;
@@ -635,25 +656,15 @@ export default function ProductionPage() {
   return (
     <VStack align="stretch" spacing={6}>
 
-      {/* Header */}
-      <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <HStack spacing={3}>
-          <Flex w="44px" h="44px" borderRadius="12px"
-            bg="linear-gradient(135deg,#001840,#002B6B)" align="center" justify="center">
-            <Icon as={GiFactory} color="white" fontSize="22px" />
-          </Flex>
-          <Box>
-            <Heading size="lg">Production Management</Heading>
-            <Text fontSize="sm" color={textMuted}>
-              {activeBatches.length} active batch{activeBatches.length !== 1 ? "es" : ""} in pipeline
-            </Text>
-          </Box>
-        </HStack>
+      <PageHeader
+        title="Production Management"
+        description="Schedule and monitor production batches and quality control"
+      >
         <Button leftIcon={<FiPlus />} colorScheme="blue" borderRadius="10px" fontWeight="700"
           onClick={batchModal.onOpen}>
           Start New Batch
         </Button>
-      </Flex>
+      </PageHeader>
 
       {/* KPI Row */}
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
@@ -865,16 +876,8 @@ export default function ProductionPage() {
                 </SimpleGrid>
 
                 {/* Efficiency trend chart */}
-                <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                  <HStack mb={4} justify="space-between">
-                    <Box>
-                      <Text fontWeight="700" fontSize="sm">Production Efficiency Trend</Text>
-                      <Text fontSize="12px" color={textMuted}>Yield % over last 30 days (days with completed batches)</Text>
-                    </Box>
-                    <Tag colorScheme="green" size="sm" borderRadius="full">
-                      <TagLabel>Target: 95%</TagLabel>
-                    </Tag>
-                  </HStack>
+                <SectionCard title="Production Efficiency Trend" subtitle="Yield % over last 30 days (days with completed batches)" action={<Tag colorScheme="green" size="sm" borderRadius="full"><TagLabel>Target: 95%</TagLabel></Tag>}>
+
                   {trendData.length === 0 ? (
                     <Flex justify="center" py={8} color={textMuted}>
                       <Text fontSize="sm">No completed batches in the last 30 days.</Text>
@@ -898,16 +901,11 @@ export default function ProductionPage() {
                       </AreaChart>
                     </ResponsiveContainer>
                   )}
-                </Box>
+                </SectionCard>
 
                 {/* Material consumption chart */}
-                <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                  <HStack mb={4} justify="space-between">
-                    <Box>
-                      <Text fontWeight="700" fontSize="sm">Material Consumption (Last 30 Days)</Text>
-                      <Text fontSize="12px" color={textMuted}>Top materials consumed in production</Text>
-                    </Box>
-                  </HStack>
+                <SectionCard title="Material Consumption (Last 30 Days)" subtitle="Top materials consumed in production">
+
                   {consumptionData.length === 0 ? (
                     <Flex justify="center" py={8} color={textMuted}>
                       <Text fontSize="sm">No material consumption data yet.</Text>
@@ -928,14 +926,11 @@ export default function ProductionPage() {
                       </BarChart>
                     </ResponsiveContainer>
                   )}
-                </Box>
+                </SectionCard>
 
                 {/* Top products table */}
                 {stats.top_products?.length > 0 && (
-                  <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
-                    <Box px={5} py={4} borderBottom="1px solid" borderColor={borderColor}>
-                      <Text fontWeight="700" fontSize="sm">Top Produced Products</Text>
-                    </Box>
+                  <SectionCard title="Top Produced Products" noPadding>
                     <TableContainer>
                       <Table variant="simple" size="sm">
                         <Thead>
@@ -954,7 +949,7 @@ export default function ProductionPage() {
                         </Tbody>
                       </Table>
                     </TableContainer>
-                  </Box>
+                  </SectionCard>
                 )}
               </VStack>
             )}
@@ -969,11 +964,7 @@ export default function ProductionPage() {
                 <Text fontWeight="600" color="gray.400">No completed or cancelled batches yet</Text>
               </Flex>
             ) : (
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
-                <Flex px={5} py={4} borderBottom="1px solid" borderColor={borderColor} align="center" justify="space-between">
-                  <Text fontWeight="700" fontSize="sm">Batch History</Text>
-                  <Badge colorScheme="gray" borderRadius="full" px={3}>{doneBatches.length} batches</Badge>
-                </Flex>
+              <SectionCard title="Batch History" action={<Badge colorScheme="gray" borderRadius="full" px={3}>{doneBatches.length} batches</Badge>} noPadding>
                 <TableContainer>
                   <Table variant="simple" size="sm">
                     <Thead>
@@ -987,6 +978,7 @@ export default function ProductionPage() {
                         <Th>QC Result</Th>
                         <Th>Scheduled</Th>
                         <Th>Completed</Th>
+                        <Th></Th>
                       </Tr>
                     </Thead>
                     <Tbody>
@@ -1030,13 +1022,21 @@ export default function ProductionPage() {
                                   : "—"}
                               </Text>
                             </Td>
+                            <Td>
+                              <Tooltip label="Delete batch">
+                                <IconButton icon={<FiTrash2 />} size="xs" variant="ghost"
+                                  colorScheme="red"
+                                  onClick={() => { setDeleteTarget(batch); deleteDlg.onOpen(); }}
+                                  aria-label="Delete batch" />
+                              </Tooltip>
+                            </Td>
                           </Tr>
                         );
                       })}
                     </Tbody>
                   </Table>
                 </TableContainer>
-              </Box>
+              </SectionCard>
             )}
           </TabPanel>
         </TabPanels>
@@ -1127,47 +1127,112 @@ export default function ProductionPage() {
       </Modal>
 
       {/* ── Complete Batch Modal ──────────────────────────────────────────────── */}
-      <Modal isOpen={completeModal.isOpen} onClose={completeModal.onClose} size="sm" isCentered>
-        <ModalOverlay backdropFilter="blur(4px)" />
-        <ModalContent borderRadius="16px" overflow="hidden">
-          <ModalHeader bg="linear-gradient(135deg,#2E7D32,#4CAF1A)" color="white" fontSize="md" fontWeight="700" py={4}>
-            <HStack spacing={2}><Icon as={FiCheckCircle} /><Text>Complete Batch #{completingBatch?.id}</Text></HStack>
-          </ModalHeader>
-          <ModalCloseButton color="white" />
-          <ModalBody py={6}>
-            <VStack spacing={5}>
-              <Alert status="warning" borderRadius="10px" fontSize="sm">
-                <AlertIcon />
-                <AlertDescription>
-                  Raw materials will be <strong>permanently deducted</strong> from inventory based on the recipe.
-                </AlertDescription>
-              </Alert>
-              <Box w="full" p={4} bg={subduedBg} borderRadius="12px">
-                <Flex justify="space-between" fontSize="sm">
-                  <Text color={textMuted}>Product</Text>
-                  <Text fontWeight="700">{completingBatch?.product_name}</Text>
-                </Flex>
-                <Flex justify="space-between" fontSize="sm" mt={2}>
-                  <Text color={textMuted}>Planned Qty</Text>
-                  <Text fontWeight="600">{completingBatch?.planned_qty} units</Text>
-                </Flex>
-              </Box>
-              <FormControl>
-                <FormLabel fontSize="sm" fontWeight="600">Actual Quantity Produced</FormLabel>
-                <NumberInput value={actualQty} onChange={setActualQty} min={0.001}>
-                  <NumberInputField borderRadius="10px" fontSize="sm" />
-                </NumberInput>
-              </FormControl>
-            </VStack>
-          </ModalBody>
-          <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
-            <Button variant="ghost" onClick={completeModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="green" isLoading={saving} onClick={completeBatch} leftIcon={<FiCheck />}>
-              Confirm &amp; Complete
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      {(() => {
+        const completingProduct = completingBatch
+          ? products.find(p => String(p.id) === String(completingBatch.product)) : null;
+        const qty = parseFloat(actualQty) || 0;
+        const deductions = (completingProduct?.recipe || []).map(r => {
+          const needed   = parseFloat(r.quantity_per_unit) * qty;
+          const inStock  = stockMap[r.material] ?? 0;
+          const after    = inStock - needed;
+          return { ...r, needed, inStock, after, ok: inStock >= needed };
+        });
+        const hasShortage = deductions.some(d => !d.ok);
+        return (
+          <Modal isOpen={completeModal.isOpen} onClose={completeModal.onClose}
+            size={deductions.length > 0 ? "md" : "sm"} isCentered scrollBehavior="inside">
+            <ModalOverlay backdropFilter="blur(4px)" />
+            <ModalContent borderRadius="16px" overflow="hidden" maxH="90vh">
+              <ModalHeader bg="linear-gradient(135deg,#2E7D32,#4CAF1A)" color="white" fontSize="md" fontWeight="700" py={4}>
+                <HStack spacing={2}><Icon as={FiCheckCircle} /><Text>Complete Batch #{completingBatch?.id}</Text></HStack>
+              </ModalHeader>
+              <ModalCloseButton color="white" />
+              <ModalBody py={5} overflowY="auto">
+                <VStack spacing={4}>
+                  <Box w="full" p={4} bg={subduedBg} borderRadius="12px">
+                    <Flex justify="space-between" fontSize="sm">
+                      <Text color={textMuted}>Product</Text>
+                      <Text fontWeight="700">{completingBatch?.product_name}</Text>
+                    </Flex>
+                    <Flex justify="space-between" fontSize="sm" mt={2}>
+                      <Text color={textMuted}>Planned Qty</Text>
+                      <Text fontWeight="600">{completingBatch?.planned_qty} units</Text>
+                    </Flex>
+                  </Box>
+                  <FormControl>
+                    <FormLabel fontSize="sm" fontWeight="600">Actual Quantity Produced</FormLabel>
+                    <NumberInput value={actualQty} onChange={setActualQty} min={0.001}>
+                      <NumberInputField borderRadius="10px" fontSize="sm" />
+                    </NumberInput>
+                  </FormControl>
+                  {deductions.length > 0 && qty > 0 && (
+                    <Box w="full" border="1px solid" borderColor={hasShortage ? "red.200" : "green.200"}
+                      borderRadius="12px" overflow="hidden">
+                      <Flex px={3} py={2} bg={hasShortage ? "red.50" : "green.50"}
+                        borderBottom="1px solid" borderColor={hasShortage ? "red.100" : "green.100"}
+                        align="center" justify="space-between">
+                        <HStack spacing={2}>
+                          <Icon as={GiHerbsBundle} color={hasShortage ? "red.600" : "green.600"} fontSize="14px" />
+                          <Text fontSize="12px" fontWeight="700" color={hasShortage ? "red.700" : "green.700"}>
+                            Raw Material Deductions
+                          </Text>
+                        </HStack>
+                        {hasShortage && (
+                          <Badge colorScheme="red" borderRadius="full" fontSize="9px">Insufficient Stock</Badge>
+                        )}
+                      </Flex>
+                      {deductions.map((d, i) => (
+                        <Box key={d.id} px={3} py={2}
+                          bg={!d.ok ? "red.50" : "white"}
+                          borderBottom={i < deductions.length - 1 ? "1px solid" : "none"}
+                          borderColor="gray.100">
+                          <Flex justify="space-between" align="center">
+                            <Text fontSize="12px" fontWeight="700" color="#1E293B">{d.material_name}</Text>
+                            <Badge colorScheme={!d.ok ? "red" : "green"} borderRadius="full" fontSize="9px">
+                              {!d.ok ? "SHORTAGE" : "OK"}
+                            </Badge>
+                          </Flex>
+                          <Flex justify="space-between" mt={1} fontSize="11px" color={textMuted}>
+                            <Text>Needed: <Text as="span" fontWeight="700" color="#1E293B">{d.needed.toFixed(3)} {d.material_unit}</Text></Text>
+                            <Text>In stock: <Text as="span" fontWeight="700"
+                              color={!d.ok ? "red.600" : "green.600"}>{d.inStock.toFixed(3)}</Text></Text>
+                          </Flex>
+                          {d.ok && (
+                            <Text fontSize="11px" color="gray.400" mt={0.5}>
+                              After: {d.after.toFixed(3)} {d.material_unit}
+                            </Text>
+                          )}
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                  {deductions.length === 0 && qty > 0 && (
+                    <Alert status="warning" borderRadius="10px" fontSize="sm">
+                      <AlertIcon />
+                      <AlertDescription>No recipe defined for this product. No materials will be deducted.</AlertDescription>
+                    </Alert>
+                  )}
+                  {qty === 0 && (
+                    <Alert status="warning" borderRadius="10px" fontSize="sm">
+                      <AlertIcon />
+                      <AlertDescription>
+                        Raw materials will be <strong>permanently deducted</strong> based on the recipe.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </VStack>
+              </ModalBody>
+              <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
+                <Button variant="ghost" onClick={completeModal.onClose} size="sm">Cancel</Button>
+                <Button colorScheme="green" isLoading={saving} onClick={completeBatch}
+                  leftIcon={<FiCheck />} isDisabled={hasShortage && qty > 0}>
+                  Confirm &amp; Complete
+                </Button>
+              </ModalFooter>
+            </ModalContent>
+          </Modal>
+        );
+      })()}
 
       {/* ── Quality Check Modal ───────────────────────────────────────────────── */}
       <Modal isOpen={qcModal.isOpen} onClose={qcModal.onClose} size="md" isCentered scrollBehavior="inside">
@@ -1257,6 +1322,25 @@ export default function ProductionPage() {
         </ModalContent>
       </Modal>
 
+      {/* ── Delete Batch Confirmation ──────────────────────────────────────── */}
+      <AlertDialog isOpen={deleteDlg.isOpen} onClose={deleteDlg.onClose}
+        leastDestructiveRef={cancelRef} isCentered>
+        <AlertDialogOverlay backdropFilter="blur(4px)">
+          <AlertDialogContent borderRadius="16px">
+            <AlertDialogHeader fontSize="md" fontWeight="700">Delete Batch</AlertDialogHeader>
+            <AlertDialogBody fontSize="sm">
+              Permanently delete <strong>Batch #{deleteTarget?.id}</strong> —{" "}
+              <strong>{deleteTarget?.product_name}</strong>? This cannot be undone.
+            </AlertDialogBody>
+            <AlertDialogFooter gap={3}>
+              <Button ref={cancelRef} onClick={deleteDlg.onClose} size="sm">Keep Batch</Button>
+              <Button colorScheme="red" onClick={confirmDeleteBatch} isLoading={saving} size="sm">
+                Yes, Delete
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </VStack>
   );
 }

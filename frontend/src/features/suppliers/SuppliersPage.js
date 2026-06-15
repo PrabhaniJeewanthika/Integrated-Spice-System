@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   IconButton, HStack, VStack, Text, Badge, Modal, ModalOverlay, ModalContent,
@@ -17,7 +17,7 @@ import {
   FiPlus, FiEdit2, FiDollarSign, FiMessageSquare, FiTrash2,
   FiSearch, FiSend, FiUsers, FiAward, FiCheckCircle, FiPhone,
   FiBarChart2, FiAlertCircle, FiToggleLeft, FiToggleRight, FiEye,
-  FiTrendingUp, FiPackage, FiClock, FiCalendar, FiFilter, FiDownload,
+  FiTrendingUp, FiPackage, FiClock, FiCalendar, FiFilter, FiDownload, FiTruck,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
@@ -25,6 +25,8 @@ import {
 } from "recharts";
 import { suppliersApi } from "../../api/suppliers";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const AVAIL_OPTIONS = [
@@ -33,10 +35,6 @@ const AVAIL_OPTIONS = [
   { value: "OUT_OF_STOCK", label: "Out of Stock" },
 ];
 const AVAIL_COLORS  = { IN_STOCK: "green", LIMITED: "orange", OUT_OF_STOCK: "red" };
-const PO_STATUS_COLORS = {
-  DRAFT: "gray", SENT: "blue", CONFIRMED: "purple",
-  RECEIVED: "green", CANCELLED: "red",
-};
 const CHART_COLORS = ["#3B82F6", "#22C55E", "#F97316", "#8B5CF6", "#EF4444", "#06B6D4", "#F59E0B"];
 
 const AVATAR_PALETTE = [
@@ -84,7 +82,7 @@ function ReliabilityBar({ score }) {
 
 function SummaryCard({ label, value, icon: Icon, accent, sub, onClick }) {
   const bg     = useColorModeValue("white", "#1E293B");
-  const border = useColorModeValue("gray.100", "gray.700");
+  const border = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   return (
     <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm"
       cursor={onClick ? "pointer" : "default"} onClick={onClick}
@@ -104,7 +102,7 @@ function SummaryCard({ label, value, icon: Icon, accent, sub, onClick }) {
 }
 
 function WeightSlider({ label, value, onChange, color }) {
-  const textColor = useColorModeValue("gray.700", "gray.200");
+  const textColor = useColorModeValue("#374151", "#8AA0BC");
   return (
     <Box>
       <Flex justify="space-between" mb={2}>
@@ -140,7 +138,6 @@ export default function SuppliersPage() {
   // Supplier detail drawer
   const [detailSup,   setDetailSup]   = useState(null);
   const [detailPerf,  setDetailPerf]  = useState(null);
-  const [detailPOs,   setDetailPOs]   = useState([]);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
   // Ranking
@@ -153,10 +150,6 @@ export default function SuppliersPage() {
   const [perfData,     setPerfData]     = useState([]);
   const [loadingPerf,  setLoadingPerf]  = useState(false);
 
-  // History tab
-  const [allPOs,        setAllPOs]       = useState([]);
-  const [loadingHist,   setLoadingHist]  = useState(false);
-  const [histFilter,    setHistFilter]   = useState({ supplier: "", status: "" });
 
   // SMS
   const [smsLogs,   setSmsLogs]   = useState([]);
@@ -185,11 +178,11 @@ export default function SuppliersPage() {
   // Colors
   const tableBg   = useColorModeValue("white", "#1E293B");
   const theadBg   = useColorModeValue("#F8FAFC", "#0F172A");
-  const border    = useColorModeValue("gray.100", "gray.700");
+  const border    = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const rowHover  = useColorModeValue("gray.50", "#1a2744");
   const muted     = useColorModeValue("gray.500", "gray.400");
   const thColor   = useColorModeValue("gray.500", "gray.400");
-  const nameColor = useColorModeValue("gray.800", "gray.100");
+  const nameColor = useColorModeValue("#1A2535", "rgba(200,215,235,0.9)");
   const panelBg   = useColorModeValue("gray.50", "#0F172A");
   const cardBg    = useColorModeValue("white", "#1E293B");
   const axisColor     = useColorModeValue("#94A3B8", "#475569");
@@ -222,18 +215,6 @@ export default function SuppliersPage() {
     }
   }, [tabIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Load all purchase orders when History tab opens
-  useEffect(() => {
-    if (tabIndex === 3 && allPOs.length === 0) {
-      setLoadingHist(true);
-      import("../../api/purchases").then(({ purchasesApi }) =>
-        purchasesApi.list()
-          .then(({ data }) => setAllPOs(data))
-          .catch(() => toast({ title: "Failed to load history", status: "error", duration: 3000 }))
-          .finally(() => setLoadingHist(false))
-      );
-    }
-  }, [tabIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Derived ───────────────────────────────────────────────────────────────
   const activeCount = suppliers.filter(s => s.is_active).length;
@@ -253,11 +234,6 @@ export default function SuppliersPage() {
     return matchSearch && matchStatus;
   });
 
-  const filteredPOs = allPOs.filter(po => {
-    const matchSup    = !histFilter.supplier || po.supplier?.toString() === histFilter.supplier;
-    const matchStatus = !histFilter.status   || po.status === histFilter.status;
-    return matchSup && matchStatus;
-  });
 
   // ── Supplier CRUD ─────────────────────────────────────────────────────────
   function openAdd() { setEditing(null); setForm(EMPTY_FORM); supModal.onOpen(); }
@@ -340,16 +316,11 @@ export default function SuppliersPage() {
   async function openDetail(s) {
     setDetailSup(s);
     setDetailPerf(null);
-    setDetailPOs([]);
     detailDisc.onOpen();
     setLoadingDetail(true);
     try {
-      const [perfRes, poRes] = await Promise.all([
-        suppliersApi.performance(s.id),
-        suppliersApi.purchaseHistory(s.id),
-      ]);
+      const perfRes = await suppliersApi.performance(s.id);
       setDetailPerf(perfRes.data);
-      setDetailPOs(poRes.data);
     } catch {
       toast({ title: "Failed to load supplier details", status: "error", duration: 3000 });
     } finally { setLoadingDetail(false); }
@@ -423,22 +394,16 @@ export default function SuppliersPage() {
 
   return (
     <VStack align="stretch" spacing={0}>
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <Flex justify="space-between" align="flex-end" wrap="wrap" gap={3} mb={6}>
-        <Box>
-          <Text fontSize="2xl" fontWeight="800" color={nameColor}>Suppliers</Text>
-          <Text color={muted} fontSize="sm" mt={0.5}>
-            {activeCount} active · {suppliers.length} total
-          </Text>
-        </Box>
-        <HStack spacing={2}>
-          <Button variant="outline" colorScheme="gray" leftIcon={<FiMessageSquare />}
-            size="sm" onClick={openSmsLogs}>SMS History</Button>
-          <Button colorScheme="blue" leftIcon={<FiPlus />} size="sm" onClick={openAdd}>
-            Add Supplier
-          </Button>
-        </HStack>
-      </Flex>
+      <PageHeader
+        title="Suppliers"
+        description="Manage supplier relationships, pricing, and delivery performance"
+      >
+        <Button variant="outline" colorScheme="gray" leftIcon={<FiMessageSquare />}
+          size="sm" onClick={openSmsLogs}>SMS History</Button>
+        <Button colorScheme="blue" leftIcon={<FiPlus />} size="sm" onClick={openAdd}>
+          Add Supplier
+        </Button>
+      </PageHeader>
 
       {/* ── Summary cards ─────────────────────────────────────────────── */}
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} mb={6}>
@@ -455,7 +420,6 @@ export default function SuppliersPage() {
             { label: "Suppliers", icon: FiUsers,     count: suppliers.length },
             { label: "Ranking",   icon: FiBarChart2, count: null },
             { label: "Performance", icon: FiTrendingUp, count: null },
-            { label: "History",   icon: FiCalendar,  count: null },
           ].map((t, i) => (
             <Tab key={t.label} fontSize="sm" fontWeight="600">
               <HStack spacing={2}>
@@ -504,8 +468,7 @@ export default function SuppliersPage() {
               </HStack>
             </Flex>
 
-            <Box bg={tableBg} borderRadius="xl" borderWidth="1px" borderColor={border}
-              boxShadow="sm" overflow="hidden">
+            <SectionCard noPadding>
               <TableContainer>
                 <Table variant="simple" size="md">
                   <Thead bg={theadBg}>
@@ -594,15 +557,14 @@ export default function SuppliersPage() {
                   </Tbody>
                 </Table>
               </TableContainer>
-            </Box>
+            </SectionCard>
           </TabPanel>
 
           {/* ══ RANKING DASHBOARD TAB ════════════════════════════════════ */}
           <TabPanel p={0}>
             <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6} mb={6}>
               {/* Material selector + controls */}
-              <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>Select Material to Rank</Text>
+              <SectionCard title="Select Material to Rank">
                 <Select placeholder="Select raw material…" value={rankMaterial}
                   onChange={e => { setRankMaterial(e.target.value); setRankResult(null); }}
                   borderRadius="xl" bg={panelBg} mb={4}>
@@ -622,16 +584,10 @@ export default function SuppliersPage() {
                     </Button>
                   )}
                 </HStack>
-              </Box>
+              </SectionCard>
 
               {/* Weight sliders */}
-              <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                <Flex justify="space-between" align="center" mb={4}>
-                  <Text fontWeight="700" fontSize="sm" color={nameColor}>Custom Ranking Weights</Text>
-                  <Badge colorScheme={weightTotal === 100 ? "green" : "red"} borderRadius="full" px={2}>
-                    Total: {weightTotal}%
-                  </Badge>
-                </Flex>
+              <SectionCard title="Custom Ranking Weights" action={<Badge colorScheme={weightTotal === 100 ? "green" : "red"} borderRadius="full" px={2}>Total: {weightTotal}%</Badge>}>
                 <VStack spacing={4}>
                   <WeightSlider label="Price" value={weights.price} color="green"
                     onChange={v => setWeights(w => ({ ...w, price: v }))} />
@@ -648,7 +604,7 @@ export default function SuppliersPage() {
                     <Text fontSize="xs">Weights should sum to 100% for accurate ranking.</Text>
                   </Alert>
                 )}
-              </Box>
+              </SectionCard>
             </SimpleGrid>
 
             {/* Ranking results */}
@@ -748,10 +704,7 @@ export default function SuppliersPage() {
 
                 {/* Ranking report table */}
                 {rankResult.ranked_suppliers.length > 0 && (
-                  <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} overflow="hidden">
-                    <Flex px={5} py={3} bg={theadBg} borderBottomWidth="1px" borderColor={border}>
-                      <Text fontWeight="700" fontSize="sm" color={nameColor}>Ranking Report</Text>
-                    </Flex>
+                  <SectionCard title="Ranking Report" noPadding>
                     <TableContainer>
                       <Table size="sm">
                         <Thead bg={theadBg}>
@@ -796,7 +749,7 @@ export default function SuppliersPage() {
                         </Tbody>
                       </Table>
                     </TableContainer>
-                  </Box>
+                  </SectionCard>
                 )}
               </VStack>
             )}
@@ -809,10 +762,7 @@ export default function SuppliersPage() {
             ) : (
               <VStack align="stretch" spacing={5}>
                 {/* Reliability chart */}
-                <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                  <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                    Supplier Reliability Comparison
-                  </Text>
+                <SectionCard title="Supplier Reliability Comparison">
                   <ResponsiveContainer width="100%" height={240}>
                     <BarChart data={perfData.slice(0, 12).map(s => ({ name: s.name.slice(0, 14), score: s.reliability_score }))}>
                       <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
@@ -828,15 +778,10 @@ export default function SuppliersPage() {
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                </Box>
+                </SectionCard>
 
                 {/* Performance matrix table */}
-                <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} overflow="hidden" boxShadow="sm">
-                  <Flex px={5} py={3} bg={theadBg} borderBottomWidth="1px" borderColor={border}
-                    justify="space-between" align="center">
-                    <Text fontWeight="700" fontSize="sm" color={nameColor}>Performance Matrix</Text>
-                    <Text fontSize="xs" color={muted}>Sorted by reliability score</Text>
-                  </Flex>
+                <SectionCard title="Performance Matrix" action={<Text fontSize="xs" color={muted}>Sorted by reliability score</Text>} noPadding>
                   <TableContainer>
                     <Table size="sm">
                       <Thead bg={theadBg}>
@@ -904,116 +849,11 @@ export default function SuppliersPage() {
                       </Tbody>
                     </Table>
                   </TableContainer>
-                </Box>
+                </SectionCard>
               </VStack>
             )}
           </TabPanel>
 
-          {/* ══ HISTORY TAB ══════════════════════════════════════════════ */}
-          <TabPanel p={0}>
-            <Flex gap={3} wrap="wrap" align="center" mb={4}>
-              <Select size="sm" maxW="220px" borderRadius="xl" bg={tableBg}
-                value={histFilter.supplier}
-                onChange={e => setHistFilter(f => ({ ...f, supplier: e.target.value }))}>
-                <option value="">All Suppliers</option>
-                {suppliers.map(s => <option key={s.id} value={s.id.toString()}>{s.name}</option>)}
-              </Select>
-              <Select size="sm" maxW="180px" borderRadius="xl" bg={tableBg}
-                value={histFilter.status}
-                onChange={e => setHistFilter(f => ({ ...f, status: e.target.value }))}>
-                <option value="">All Statuses</option>
-                {["DRAFT", "SENT", "CONFIRMED", "RECEIVED", "CANCELLED"].map(s => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </Select>
-              <Button size="sm" variant="ghost" leftIcon={<FiFilter />}
-                onClick={() => setHistFilter({ supplier: "", status: "" })}>Clear</Button>
-            </Flex>
-
-            {loadingHist ? (
-              <Flex justify="center" py={10}><Spinner color="blue.500" /></Flex>
-            ) : (
-              <Box bg={tableBg} borderRadius="xl" borderWidth="1px" borderColor={border}
-                boxShadow="sm" overflow="hidden">
-                <TableContainer maxH="540px" overflowY="auto">
-                  <Table size="sm">
-                    <Thead bg={theadBg} position="sticky" top={0} zIndex={1}>
-                      <Tr>
-                        <Th color={thColor} pl={5}>PO #</Th>
-                        <Th color={thColor}>Supplier</Th>
-                        <Th color={thColor}>Order Date</Th>
-                        <Th color={thColor}>Expected Delivery</Th>
-                        <Th color={thColor}>Actual Delivery</Th>
-                        <Th color={thColor}>Status</Th>
-                        <Th color={thColor}>Items</Th>
-                        <Th color={thColor} isNumeric>Amount</Th>
-                        <Th color={thColor}>Delivery</Th>
-                      </Tr>
-                    </Thead>
-                    <Tbody>
-                      {filteredPOs.map(po => {
-                        const onTime = po.expected_delivery && po.actual_delivery
-                          ? new Date(po.actual_delivery) <= new Date(po.expected_delivery)
-                          : null;
-                        const delay = po.expected_delivery && po.actual_delivery
-                          ? Math.ceil((new Date(po.actual_delivery) - new Date(po.expected_delivery)) / (1000 * 60 * 60 * 24))
-                          : null;
-                        return (
-                          <Tr key={po.id} _hover={{ bg: rowHover }}>
-                            <Td pl={5} fontWeight="600" fontSize="sm">#{po.id}</Td>
-                            <Td>
-                              <Text fontSize="sm" fontWeight="600" color={nameColor}>{po.supplier_name}</Text>
-                            </Td>
-                            <Td fontSize="sm" color={muted}>{formatDate(po.order_date)}</Td>
-                            <Td fontSize="sm" color={muted}>{formatDate(po.expected_delivery)}</Td>
-                            <Td fontSize="sm" color={muted}>{formatDate(po.actual_delivery)}</Td>
-                            <Td>
-                              <Badge colorScheme={PO_STATUS_COLORS[po.status] || "gray"}
-                                variant="subtle" borderRadius="md" fontSize="xs">
-                                {po.status}
-                              </Badge>
-                            </Td>
-                            <Td fontSize="sm" color={muted}>{po.item_count} item(s)</Td>
-                            <Td isNumeric fontWeight="600" fontSize="sm">
-                              {formatLKR(parseFloat(po.total_amount))}
-                            </Td>
-                            <Td>
-                              {onTime !== null ? (
-                                <Badge colorScheme={onTime ? "green" : "red"} borderRadius="full" px={2} fontSize="xs">
-                                  {onTime ? "On Time" : `+${delay}d late`}
-                                </Badge>
-                              ) : (
-                                <Text fontSize="xs" color={muted}>—</Text>
-                              )}
-                            </Td>
-                          </Tr>
-                        );
-                      })}
-                      {filteredPOs.length === 0 && (
-                        <Tr>
-                          <Td colSpan={9} py={12} textAlign="center">
-                            <VStack spacing={2} color="gray.400">
-                              <Box as={FiCalendar} size="28px" />
-                              <Text>No purchase orders found</Text>
-                            </VStack>
-                          </Td>
-                        </Tr>
-                      )}
-                    </Tbody>
-                  </Table>
-                </TableContainer>
-                {filteredPOs.length > 0 && (
-                  <Flex bg={panelBg} px={5} py={2.5} borderTopWidth="1px" borderColor={border}
-                    justify="space-between" align="center">
-                    <Text fontSize="xs" color={muted}>{filteredPOs.length} purchase order(s)</Text>
-                    <Text fontSize="xs" color={muted} fontWeight="600">
-                      Total: {formatLKR(filteredPOs.reduce((s, po) => s + parseFloat(po.total_amount || 0), 0))}
-                    </Text>
-                  </Flex>
-                )}
-              </Box>
-            )}
-          </TabPanel>
         </TabPanels>
       </Tabs>
 
@@ -1100,56 +940,8 @@ export default function SuppliersPage() {
                   </Box>
                 )}
 
-                {/* Recent purchase orders */}
-                {detailPOs.length > 0 && (
-                  <Box>
-                    <Text fontWeight="700" fontSize="sm" color={nameColor} mb={3}>
-                      Purchase History ({detailPOs.length})
-                    </Text>
-                    <VStack align="stretch" spacing={2} maxH="300px" overflowY="auto">
-                      {detailPOs.map(po => {
-                        const onTime = po.expected_delivery && po.actual_delivery
-                          ? new Date(po.actual_delivery) <= new Date(po.expected_delivery)
-                          : null;
-                        return (
-                          <Box key={po.id} p={3} borderRadius="lg" bg={panelBg}
-                            borderWidth="1px" borderColor={border}>
-                            <Flex justify="space-between" align="center" mb={1}>
-                              <Text fontSize="sm" fontWeight="600">PO #{po.id}</Text>
-                              <HStack spacing={2}>
-                                <Badge colorScheme={PO_STATUS_COLORS[po.status] || "gray"}
-                                  variant="subtle" borderRadius="md" fontSize="xs">
-                                  {po.status}
-                                </Badge>
-                                {onTime !== null && (
-                                  <Badge colorScheme={onTime ? "green" : "red"} borderRadius="full" fontSize="xs">
-                                    {onTime ? "On Time" : "Late"}
-                                  </Badge>
-                                )}
-                              </HStack>
-                            </Flex>
-                            <HStack justify="space-between" fontSize="xs" color={muted}>
-                              <Text>{formatDate(po.order_date)}</Text>
-                              <Text fontWeight="700" color={nameColor}>{formatLKR(parseFloat(po.total_amount))}</Text>
-                            </HStack>
-                            {po.items && po.items.length > 0 && (
-                              <Text fontSize="xs" color={muted} mt={1} noOfLines={2}>
-                                {po.items.map(i => `${i.material_name} ×${i.quantity}`).join(", ")}
-                              </Text>
-                            )}
-                          </Box>
-                        );
-                      })}
-                    </VStack>
-                  </Box>
                 )}
 
-                {detailPOs.length === 0 && detailPerf && (
-                  <Flex direction="column" align="center" py={6} gap={2} color="gray.400">
-                    <Box as={FiCalendar} size="28px" />
-                    <Text fontSize="sm">No purchase orders yet</Text>
-                  </Flex>
-                )}
               </VStack>
             )}
           </DrawerBody>

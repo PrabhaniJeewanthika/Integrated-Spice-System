@@ -3,6 +3,7 @@ import api from "./client";
 export const predictionsApi = {
   list:                 ()                          => api.get("/predictions/"),
   run:                  (data)                      => api.post("/predictions/run/", data),
+  remove:               (id)                        => api.delete(`/predictions/${id}/`),
   recordActual:         (id, qty)                   => api.patch(`/predictions/${id}/actual/`, { actual_qty: qty }),
   modelStatus:          ()                          => api.get("/predictions/model-status/"),
   ranking:              (year, month)               => api.get(`/predictions/ranking/?year=${year}&month=${month}`),

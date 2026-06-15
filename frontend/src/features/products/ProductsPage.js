@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   Box, Flex, HStack, VStack, Text, Heading, Button, Image, Input,
   Icon, IconButton, Badge, Spinner,
@@ -24,6 +24,8 @@ import {
 } from "recharts";
 import { productsApi } from "../../api/products";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 function drfError(err, fallback = "Something went wrong.") {
   const d = err?.response?.data;
@@ -159,7 +161,7 @@ function ProductCard({ prod, onEdit, onRecipe, onUploadImage, onDelete, cardBg, 
         </HStack>
         <HStack mt={2} spacing={2} fontSize="11px">
           {prod.selling_price > 0 && (
-            <Text fontWeight="600" color="gray.700">LKR {Number(prod.selling_price).toFixed(2)}</Text>
+            <Text fontWeight="600" color="gray.600">LKR {Number(prod.selling_price).toFixed(2)}</Text>
           )}
           {margin != null && (
             <Tag size="sm" colorScheme={margin >= 30 ? "green" : margin >= 15 ? "yellow" : "red"}
@@ -194,12 +196,12 @@ function ProductCard({ prod, onEdit, onRecipe, onUploadImage, onDelete, cardBg, 
 export default function ProductsPage() {
   // ── Color mode values (ALL pre-declared — never inside map/ternary) ─────────
   const cardBg         = useColorModeValue("white", "#1E293B");
-  const borderColor    = useColorModeValue("gray.100", "gray.700");
+  const borderColor    = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const subduedBg      = useColorModeValue("gray.50", "#0F172A");
   const hoverBg        = useColorModeValue("gray.50", "gray.750");
   const textMuted      = useColorModeValue("gray.500", "gray.400");
-  const tabBorderColor = useColorModeValue("gray.200", "gray.700");
-  const inputBg        = useColorModeValue("white", "gray.800");
+  const tabBorderColor = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.06)");
+  const inputBg        = useColorModeValue("white", "#0D1A2D");
 
   // ── State ────────────────────────────────────────────────────────────────────
   const [products,     setProducts]    = useState([]);
@@ -251,6 +253,12 @@ export default function ProductsPage() {
   const deleteDialog = useDisclosure();
   const adjustModal  = useDisclosure();
   const toast        = useToast();
+
+  const matStockMap = useMemo(() => {
+    const m = {};
+    for (const mat of allMaterials) m[mat.id] = parseFloat(mat.current_stock) || 0;
+    return m;
+  }, [allMaterials]);
 
   // ── Data loading ─────────────────────────────────────────────────────────────
   const loadProducts = useCallback(async () => {
@@ -505,15 +513,13 @@ export default function ProductsPage() {
   return (
     <VStack align="stretch" spacing={6}>
 
-      {/* Header */}
-      <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <Box>
-          <Heading size="lg">Product Management</Heading>
-          <Text fontSize="sm" color={textMuted}>{products.length} products in catalog</Text>
-        </Box>
+      <PageHeader
+        title="Product Management"
+        description="Manage finished products, recipes, pricing, and performance"
+      >
         <Button leftIcon={<FiPlus />} colorScheme="blue" borderRadius="10px" fontWeight="700"
           onClick={openAdd}>Add Product</Button>
-      </Flex>
+      </PageHeader>
 
       {/* Tabs */}
       <Tabs index={activeTab} onChange={setActiveTab} isLazy variant="enclosed" colorScheme="blue">
@@ -586,11 +592,7 @@ export default function ProductsPage() {
                 cardBg={cardBg} borderColor={borderColor} />
             </SimpleGrid>
 
-            <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
-              <Flex px={5} py={4} borderBottom="1px solid" borderColor={borderColor} align="center" justify="space-between">
-                <Text fontWeight="700" fontSize="sm">Finished Product Stock Levels</Text>
-                <Badge colorScheme="gray" borderRadius="full" px={3}>{products.length} products</Badge>
-              </Flex>
+            <SectionCard title="Finished Product Stock Levels" action={<Badge colorScheme="gray" borderRadius="full" px={3}>{products.length} products</Badge>} noPadding>
               <TableContainer>
                 <Table variant="simple" size="sm">
                   <Thead>
@@ -664,7 +666,7 @@ export default function ProductsPage() {
                   </Tbody>
                 </Table>
               </TableContainer>
-            </Box>
+            </SectionCard>
           </TabPanel>
 
           {/* ── Tab 3: Performance ──────────────────────────────────────────── */}
@@ -706,15 +708,8 @@ export default function ProductsPage() {
                 </SimpleGrid>
 
                 {/* Fast movers chart */}
-                <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                  <HStack mb={1} spacing={2}>
-                    <Icon as={FiTrendingUp} color="green.500" />
-                    <Text fontWeight="700" fontSize="sm">Fast Moving Products</Text>
-                    <Badge colorScheme="green" fontSize="10px" borderRadius="full">High Velocity</Badge>
-                  </HStack>
-                  <Text fontSize="12px" color={textMuted} mb={4}>
-                    Top 8 by sales velocity (units/day, last {perfDays} days)
-                  </Text>
+                <SectionCard title="Fast Moving Products" action={<Badge colorScheme="green" fontSize="10px" borderRadius="full">High Velocity</Badge>} subtitle={`Top 8 by sales velocity (units/day, last ${perfDays} days)`}>
+
                   {perfData.fast_movers.every((p) => p.velocity === 0) ? (
                     <Flex justify="center" py={8} color={textMuted}>
                       <Text fontSize="sm">No sales in the last {perfDays} days.</Text>
@@ -742,15 +737,11 @@ export default function ProductsPage() {
                       </BarChart>
                     </ResponsiveContainer>
                   )}
-                </Box>
+                </SectionCard>
 
                 {/* Revenue chart */}
-                <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                  <HStack mb={1} spacing={2}>
-                    <Icon as={FiBarChart2} color="purple.500" />
-                    <Text fontWeight="700" fontSize="sm">Top Products by Revenue</Text>
-                  </HStack>
-                  <Text fontSize="12px" color={textMuted} mb={4}>All-time revenue from fulfilled orders</Text>
+                <SectionCard title="Top Products by Revenue" subtitle="All-time revenue from fulfilled orders">
+
                   {perfData.top_revenue.every((p) => p.total_revenue === 0) ? (
                     <Flex justify="center" py={8} color={textMuted}>
                       <Text fontSize="sm">No fulfilled orders recorded yet.</Text>
@@ -777,15 +768,10 @@ export default function ProductsPage() {
                       </BarChart>
                     </ResponsiveContainer>
                   )}
-                </Box>
+                </SectionCard>
 
                 {/* Slow movers */}
-                <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
-                  <Flex px={5} py={4} borderBottom="1px solid" borderColor={borderColor} align="center" gap={2}>
-                    <Icon as={FiTrendingDown} color="orange.400" />
-                    <Text fontWeight="700" fontSize="sm">Slow / Stagnant Products</Text>
-                    <Badge colorScheme="orange" fontSize="10px" borderRadius="full">Low Activity</Badge>
-                  </Flex>
+                <SectionCard title="Slow / Stagnant Products" action={<Badge colorScheme="orange" fontSize="10px" borderRadius="full">Low Activity</Badge>} noPadding>
                   <TableContainer>
                     <Table variant="simple" size="sm">
                       <Thead>
@@ -837,7 +823,7 @@ export default function ProductsPage() {
                       </Tbody>
                     </Table>
                   </TableContainer>
-                </Box>
+                </SectionCard>
               </VStack>
             )}
           </TabPanel>
@@ -863,7 +849,7 @@ export default function ProductsPage() {
                 <Text color="gray.400" fontSize="sm">Generating report…</Text>
               </Flex>
             ) : !perfData ? null : (
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
+              <SectionCard noPadding>
                 <TableContainer>
                   <Table variant="simple" size="sm">
                     <Thead>
@@ -957,7 +943,7 @@ export default function ProductsPage() {
                     </Tbody>
                   </Table>
                 </TableContainer>
-              </Box>
+              </SectionCard>
             )}
           </TabPanel>
         </TabPanels>
@@ -1131,7 +1117,7 @@ export default function ProductsPage() {
       </Modal>
 
       {/* ── Recipe / BOM Modal ───────────────────────────────────────────────── */}
-      <Modal isOpen={recipeModal.isOpen} onClose={recipeModal.onClose} size="lg" isCentered>
+      <Modal isOpen={recipeModal.isOpen} onClose={recipeModal.onClose} size="xl" isCentered>
         <ModalOverlay backdropFilter="blur(4px)" />
         <ModalContent borderRadius="16px">
           <ModalHeader fontSize="md" fontWeight="700" py={4}>
@@ -1140,6 +1126,36 @@ export default function ProductsPage() {
           <ModalCloseButton />
           <ModalBody>
             <VStack align="stretch" spacing={4}>
+              {recipeTarget?.recipe?.length > 0 && (() => {
+                const items = recipeTarget.recipe.map(item => ({
+                  ...item,
+                  inStock: matStockMap[item.material] ?? 0,
+                  qty: parseFloat(item.quantity_per_unit) || 0,
+                }));
+                const maxUnits = items.every(i => i.qty > 0)
+                  ? Math.floor(Math.min(...items.map(i => i.inStock / i.qty)))
+                  : 0;
+                const allOk = items.every(i => i.inStock >= i.qty);
+                return (
+                  <Box px={4} py={3} borderRadius="12px"
+                    bg={allOk ? "green.50" : "orange.50"}
+                    border="1px solid" borderColor={allOk ? "green.200" : "orange.200"}>
+                    <Flex align="center" justify="space-between">
+                      <HStack spacing={2}>
+                        <Icon as={allOk ? FiCheckCircle : FiAlertTriangle}
+                          color={allOk ? "green.600" : "orange.600"} />
+                        <Text fontSize="13px" fontWeight="700"
+                          color={allOk ? "green.700" : "orange.700"}>
+                          {allOk ? "All materials available" : "Some materials insufficient"}
+                        </Text>
+                      </HStack>
+                      <Badge colorScheme={allOk ? "green" : "orange"} borderRadius="full" px={3}>
+                        Max producible: {maxUnits.toLocaleString()} {recipeTarget.unit}
+                      </Badge>
+                    </Flex>
+                  </Box>
+                );
+              })()}
               {!recipeTarget?.recipe?.length ? (
                 <Text color="gray.400" textAlign="center" py={3}>No ingredients defined yet.</Text>
               ) : (
@@ -1148,23 +1164,45 @@ export default function ProductsPage() {
                     <Thead bg={subduedBg}>
                       <Tr>
                         <Th>Material</Th>
-                        <Th isNumeric>Qty per unit</Th>
+                        <Th isNumeric>Per unit</Th>
+                        <Th isNumeric>In Stock</Th>
                         <Th>Unit</Th>
+                        <Th>Status</Th>
                         <Th />
                       </Tr>
                     </Thead>
                     <Tbody>
-                      {recipeTarget.recipe.map((item) => (
-                        <Tr key={item.id} _hover={{ bg: hoverBg }}>
-                          <Td fontWeight="600" fontSize="13px">{item.material_name}</Td>
-                          <Td isNumeric fontSize="sm">{item.quantity_per_unit}</Td>
-                          <Td fontSize="sm" color={textMuted}>{item.material_unit}</Td>
-                          <Td>
-                            <IconButton icon={<FiTrash2 />} size="xs" variant="ghost" colorScheme="red"
-                              onClick={() => removeRecipeItem(item.id)} aria-label="Remove" />
-                          </Td>
-                        </Tr>
-                      ))}
+                      {recipeTarget.recipe.map((item) => {
+                        const inStock = matStockMap[item.material] ?? 0;
+                        const needed  = parseFloat(item.quantity_per_unit) || 0;
+                        const st = inStock >= needed ? "ok" : inStock > 0 ? "low" : "out";
+                        const stCfg = {
+                          ok:  { scheme: "green",  label: "Available",    icon: FiCheckCircle },
+                          low: { scheme: "orange", label: "Low Stock",    icon: FiAlertTriangle },
+                          out: { scheme: "red",    label: "Out of Stock", icon: FiAlertCircle },
+                        }[st];
+                        return (
+                          <Tr key={item.id} _hover={{ bg: hoverBg }}
+                            bg={st !== "ok" ? (st === "out" ? "red.50" : "orange.50") : undefined}>
+                            <Td fontWeight="600" fontSize="13px">{item.material_name}</Td>
+                            <Td isNumeric fontSize="sm">{item.quantity_per_unit}</Td>
+                            <Td isNumeric fontSize="sm" fontWeight="700"
+                              color={st === "out" ? "red.600" : st === "low" ? "orange.600" : "green.600"}>
+                              {inStock.toFixed(3)}
+                            </Td>
+                            <Td fontSize="sm" color={textMuted}>{item.material_unit}</Td>
+                            <Td>
+                              <Badge colorScheme={stCfg.scheme} borderRadius="full" fontSize="9px" px={2}>
+                                {stCfg.label}
+                              </Badge>
+                            </Td>
+                            <Td>
+                              <IconButton icon={<FiTrash2 />} size="xs" variant="ghost" colorScheme="red"
+                                onClick={() => removeRecipeItem(item.id)} aria-label="Remove" />
+                            </Td>
+                          </Tr>
+                        );
+                      })}
                     </Tbody>
                   </Table>
                 </TableContainer>

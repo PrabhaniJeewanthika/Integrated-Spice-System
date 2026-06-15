@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box, Flex, VStack, HStack, Text, Heading, Button, Input,
   Textarea, Select, Icon, IconButton, Badge, Spinner,
@@ -25,6 +25,8 @@ import {
 import { notificationsApi } from "../../api/notifications";
 import { suppliersApi }     from "../../api/suppliers";
 import { rawMaterialsApi }  from "../../api/rawMaterials";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const COMPANY = "Paradise Spices & Herbs";
@@ -137,12 +139,12 @@ function MaterialRow({ row, idx, materials, onChange, onRemove }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function SMSPage() {
   const cardBg      = useColorModeValue("white", "#1E293B");
-  const borderColor = useColorModeValue("gray.100", "gray.700");
+  const borderColor = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const subduedBg   = useColorModeValue("gray.50", "#0F172A");
   const hoverBg     = useColorModeValue("gray.50", "gray.750");
   const textMuted   = useColorModeValue("gray.500", "gray.400");
-  const inputBg     = useColorModeValue("white", "gray.800");
-  const tabBorder   = useColorModeValue("gray.200", "gray.700");
+  const inputBg     = useColorModeValue("white", "#0D1A2D");
+  const tabBorder   = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.06)");
 
   // ── Shared data ───────────────────────────────────────────────────────────
   const [suppliers,  setSuppliers]  = useState([]);
@@ -357,13 +359,10 @@ export default function SMSPage() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <VStack align="stretch" spacing={6}>
-      {/* Header */}
-      <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <Box>
-          <Heading size="lg">SMS Notifications</Heading>
-          <Text fontSize="sm" color={textMuted}>Send SMS to suppliers, staff & customers via Twilio</Text>
-        </Box>
-      </Flex>
+      <PageHeader
+        title="SMS"
+        description="Send SMS notifications to suppliers for material supply requests"
+      />
 
       <Tabs index={activeTab} onChange={setActiveTab} isLazy variant="enclosed" colorScheme="blue">
         <TabList borderColor={tabBorder}>
@@ -391,10 +390,7 @@ export default function SMSPage() {
 
             <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6}>
               {/* Form */}
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                <Text fontWeight="700" fontSize="sm" mb={4}>
-                  {SUPPLIER_TYPES.find(t => t.key === supplierSmsType)?.label}
-                </Text>
+              <SectionCard title={SUPPLIER_TYPES.find(t => t.key === supplierSmsType)?.label}>
                 <VStack spacing={4} align="stretch">
                   {/* Supplier */}
                   <FormControl>
@@ -457,11 +453,10 @@ export default function SMSPage() {
                     Send SMS
                   </Button>
                 </VStack>
-              </Box>
+              </SectionCard>
 
               {/* Message preview */}
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                <Text fontWeight="700" fontSize="sm" mb={3}>Message Preview</Text>
+              <SectionCard title="Message Preview">
                 <Box bg={subduedBg} borderRadius="12px" p={4}
                   border="1px solid" borderColor={borderColor} minH="200px">
                   <Text fontSize="12px" fontFamily="mono" whiteSpace="pre-wrap" color={textMuted}>
@@ -479,7 +474,7 @@ export default function SMSPage() {
                   <Text>• Twilio will send from your configured FROM number.</Text>
                   <Text>• All SMS are logged in SMS Management tab.</Text>
                 </VStack>
-              </Box>
+              </SectionCard>
             </SimpleGrid>
           </TabPanel>
 
@@ -500,10 +495,7 @@ export default function SMSPage() {
 
             <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={6}>
               {/* Form */}
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                <Text fontWeight="700" fontSize="sm" mb={4}>
-                  {INTERNAL_TYPES.find(t => t.key === internalSmsType)?.label}
-                </Text>
+              <SectionCard title={INTERNAL_TYPES.find(t => t.key === internalSmsType)?.label}>
                 <VStack spacing={4} align="stretch">
 
                   {/* Low stock — show detected items */}
@@ -606,11 +598,10 @@ export default function SMSPage() {
                     Send SMS
                   </Button>
                 </VStack>
-              </Box>
+              </SectionCard>
 
               {/* Message preview */}
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                <Text fontWeight="700" fontSize="sm" mb={3}>Message Preview</Text>
+              <SectionCard title="Message Preview">
                 <Box bg={subduedBg} borderRadius="12px" p={4}
                   border="1px solid" borderColor={borderColor} minH="200px">
                   <Text fontSize="12px" fontFamily="mono" whiteSpace="pre-wrap" color={textMuted}>
@@ -628,7 +619,7 @@ export default function SMSPage() {
                   <Text>• Order Alerts: can go to the customer or internal team.</Text>
                   <Text>• All sent SMS are logged and visible in SMS Management.</Text>
                 </VStack>
-              </Box>
+              </SectionCard>
             </SimpleGrid>
           </TabPanel>
 
@@ -662,8 +653,7 @@ export default function SMSPage() {
             {/* Category breakdown */}
             {stats?.by_category && (
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5} mb={6}>
-                <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                  <Text fontWeight="700" fontSize="sm" mb={4}>SMS by Category</Text>
+                <SectionCard title="SMS by Category">
                   <VStack align="stretch" spacing={3}>
                     {Object.entries(stats.by_category).map(([cat, counts], i) => {
                       const total = (counts.sent || 0) + (counts.failed || 0);
@@ -684,11 +674,10 @@ export default function SMSPage() {
                       );
                     })}
                   </VStack>
-                </Box>
+                </SectionCard>
 
                 {stats.daily_7days?.length > 0 && (
-                  <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                    <Text fontWeight="700" fontSize="sm" mb={4}>Daily Activity (7 days)</Text>
+                  <SectionCard title="Daily Activity (7 days)">
                     <ResponsiveContainer width="100%" height={160}>
                       <BarChart data={stats.daily_7days}
                         margin={{ top: 5, right: 10, left: 0, bottom: 20 }}>
@@ -701,7 +690,7 @@ export default function SMSPage() {
                         <Bar dataKey="failed" name="Failed" fill="#E53E3E" radius={[3,3,0,0]} />
                       </BarChart>
                     </ResponsiveContainer>
-                  </Box>
+                  </SectionCard>
                 )}
               </SimpleGrid>
             )}
@@ -736,7 +725,7 @@ export default function SMSPage() {
             </Flex>
 
             {/* History table */}
-            <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
+            <SectionCard noPadding>
               <TableContainer>
                 <Table variant="simple" size="sm">
                   <Thead>
@@ -789,7 +778,7 @@ export default function SMSPage() {
                   </Tbody>
                 </Table>
               </TableContainer>
-            </Box>
+            </SectionCard>
 
             {filteredHistory.length > 0 && (
               <Text fontSize="12px" color={textMuted} mt={2} textAlign="right">

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box, Flex, HStack, VStack, Text, Heading, Button, Input,
   Icon, IconButton, Badge, Spinner, Select,
@@ -11,18 +11,22 @@ import {
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Checkbox, CheckboxGroup, Stack,
   Alert, AlertIcon,
+  AlertDialog, AlertDialogBody, AlertDialogFooter,
+  AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
 } from "@chakra-ui/react";
 import {
   FiCamera, FiZap, FiList, FiBarChart2, FiCheckCircle,
   FiAlertCircle, FiAlertTriangle, FiPackage, FiRefreshCw,
   FiPrinter, FiSearch, FiX, FiDatabase, FiClock,
-  FiTrendingUp, FiTrendingDown, FiChevronUp, FiChevronDown,
+  FiTrendingUp, FiTrendingDown, FiChevronUp, FiChevronDown, FiTrash2,
 } from "react-icons/fi";
-import { Html5QrcodeScanner } from "html5-qrcode";
-import { QRCodeSVG } from "qrcode.react";
+import { Html5QrcodeScanner, Html5QrcodeSupportedFormats } from "html5-qrcode";
+import JsBarcode from "jsbarcode";
 import { barcodesApi } from "../../api/barcodes";
 import { productsApi } from "../../api/products";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 // ── Scanner CSS overrides ─────────────────────────────────────────────────────
 const SCANNER_CSS = `
@@ -134,9 +138,34 @@ function ScanResultCard({ result, textMuted, cardBg, borderColor }) {
   );
 }
 
-// ── QR Label preview (module-level) ──────────────────────────────────────────
-function QRLabel({ entity, size, showCategory, qrRef }) {
+// ── Barcode label preview (module-level) ─────────────────────────────────────
+function BarcodeLabel({ entity, height, showCategory, labelRef }) {
+  const svgRef = useRef(null);
+  const value  = entity?.barcode || String(entity?.id || "");
+
+  useEffect(() => {
+    if (!svgRef.current || !value) return;
+    try {
+      JsBarcode(svgRef.current, value, {
+        format:       "CODE128",
+        width:        2,
+        height:       height,
+        displayValue: true,
+        fontSize:     11,
+        fontOptions:  "bold",
+        margin:       6,
+        background:   "#ffffff",
+        lineColor:    "#1a202c",
+        textAlign:    "center",
+      });
+    } catch {
+      // invalid barcode value — clear the svg
+      if (svgRef.current) svgRef.current.innerHTML = "";
+    }
+  }, [value, height]);
+
   if (!entity) return null;
+
   const CATEGORY_COLORS = {
     curry_powder: "#D4A53A", whole_spice: "#E65100", chilli: "#C62828",
     herb: "#2E7D32", seed: "#5D4037", blend: "#7B1FA2", other: "#546E7A",
@@ -145,31 +174,26 @@ function QRLabel({ entity, size, showCategory, qrRef }) {
   const accent = CATEGORY_COLORS[entity.category] || "#002B6B";
 
   return (
-    <Box ref={qrRef} textAlign="center" p={4}
+    <Box ref={labelRef} textAlign="center" p={4}
       border="2px dashed" borderColor="gray.200" borderRadius="16px"
       display="inline-flex" flexDirection="column" alignItems="center" gap={2}
-      bg="white">
-      {showCategory && (
+      bg="white" minW="220px">
+      {showCategory && entity.category && (
         <Badge fontSize="9px" px={2} borderRadius="full"
           bg={accent} color="white" textTransform="uppercase" letterSpacing="wide">
           {entity.category}
         </Badge>
       )}
-      <Text fontWeight="800" fontSize="sm" color="#1a202c" textAlign="center" maxW="180px">
+      <Text fontWeight="800" fontSize="sm" color="#1a202c" textAlign="center" maxW="220px">
         {entity.name}
       </Text>
-      <QRCodeSVG
-        value={entity.barcode || String(entity.id)}
-        size={size}
-        level="M"
-        includeMargin={false}
-        fgColor="#1a202c"
-        bgColor="white"
-      />
-      <Text fontSize="11px" fontFamily="mono" letterSpacing="2px"
-        fontWeight="700" color="#4a5568">
-        {entity.barcode || "—"}
-      </Text>
+      {value ? (
+        <svg ref={svgRef} />
+      ) : (
+        <Box py={4} px={8} bg="gray.100" borderRadius="8px">
+          <Text fontSize="11px" color="gray.500">No barcode assigned</Text>
+        </Box>
+      )}
       <Text fontSize="9px" color="#718096">
         {entity.type === "PRODUCT" ? "Finished Product" : "Raw Material"} • {entity.unit}
       </Text>
@@ -194,10 +218,21 @@ function BarcodeScannerWidget({ onDetected, isActive }) {
     const scanner = new Html5QrcodeScanner(
       "html5qr-scanner",
       {
-        fps: 10,
-        qrbox: { width: 280, height: 170 },
+        fps: 15,
+        qrbox: { width: 320, height: 110 },   // wide rectangle for linear barcodes
         rememberLastUsedCamera: true,
-        aspectRatio: 1.6,
+        aspectRatio: 1.8,
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.CODE_128,
+          Html5QrcodeSupportedFormats.CODE_39,
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8,
+          Html5QrcodeSupportedFormats.UPC_A,
+          Html5QrcodeSupportedFormats.UPC_E,
+          Html5QrcodeSupportedFormats.ITF,
+          Html5QrcodeSupportedFormats.CODABAR,
+        ],
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
       },
       false
     );
@@ -223,7 +258,7 @@ function BarcodeScannerWidget({ onDetected, isActive }) {
 }
 
 // ── Log table row (module-level) ──────────────────────────────────────────────
-function LogRow({ log, hoverBg, textMuted }) {
+function LogRow({ log, hoverBg, textMuted, onDelete }) {
   const isSuccess = log.status === "SUCCESS";
   const isProduct = log.scan_type === "PRODUCT";
 
@@ -269,6 +304,12 @@ function LogRow({ log, hoverBg, textMuted }) {
           {new Date(log.scanned_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
         </Text>
       </Td>
+      <Td>
+        <Tooltip label="Delete log entry">
+          <IconButton icon={<FiTrash2 />} size="xs" variant="ghost"
+            colorScheme="red" onClick={() => onDelete(log)} aria-label="Delete log" />
+        </Tooltip>
+      </Td>
     </Tr>
   );
 }
@@ -276,12 +317,12 @@ function LogRow({ log, hoverBg, textMuted }) {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function BarcodesPage() {
   const cardBg      = useColorModeValue("white", "#1E293B");
-  const borderColor = useColorModeValue("gray.100", "gray.700");
+  const borderColor = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const subduedBg   = useColorModeValue("gray.50", "#0F172A");
   const hoverBg     = useColorModeValue("gray.50", "gray.750");
   const textMuted   = useColorModeValue("gray.500", "gray.400");
-  const tabBorderColor = useColorModeValue("gray.200", "gray.700");
-  const inputBg     = useColorModeValue("white", "gray.800");
+  const tabBorderColor = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.06)");
+  const inputBg     = useColorModeValue("white", "#0D1A2D");
 
   const [activeTab, setActiveTab] = useState(0);
 
@@ -290,7 +331,7 @@ export default function BarcodesPage() {
   const [genSearch,     setGenSearch]     = useState("");
   const [genTypeFilter, setGenTypeFilter] = useState("ALL");
   const [genSelected,   setGenSelected]   = useState(null);
-  const [qrSize,        setQrSize]        = useState(160);
+  const [qrSize,        setQrSize]        = useState(60);   // barcode height in px
   const [showCategory,  setShowCategory]  = useState(true);
   const [batchSelected, setBatchSelected] = useState([]);
   const [printItems,    setPrintItems]    = useState(null);
@@ -310,10 +351,13 @@ export default function BarcodesPage() {
   const [statsLoading, setStatsLoading] = useState(false);
 
   // ── Logs state ───────────────────────────────────────────────────────────────
-  const [logs,       setLogs]       = useState([]);
-  const [logsLoading, setLogsLoading] = useState(false);
-  const [logsFilter, setLogsFilter] = useState({ action: "", scan_type: "", status: "" });
+  const [logs,          setLogs]          = useState([]);
+  const [logsLoading,   setLogsLoading]   = useState(false);
+  const [logsFilter,    setLogsFilter]    = useState({ action: "", scan_type: "", status: "" });
+  const [deleteLogTarget, setDeleteLogTarget] = useState(null);
 
+  const deleteLogRef = useRef();
+  const deleteLogDlg = useDisclosure();
   const toast = useToast();
 
   // ── Loaders ───────────────────────────────────────────────────────────────────
@@ -353,6 +397,18 @@ export default function BarcodesPage() {
       setLogsLoading(false);
     }
   }, [logsFilter, toast]);
+
+  async function confirmDeleteLog() {
+    if (!deleteLogTarget) return;
+    try {
+      await barcodesApi.remove(deleteLogTarget.id);
+      toast({ title: "Log entry deleted", status: "success", duration: 2000 });
+      deleteLogDlg.onClose();
+      loadLogs();
+    } catch (err) {
+      toast({ title: "Delete failed", status: "error", duration: 3000 });
+    }
+  }
 
   useEffect(() => { loadCatalog(); }, [loadCatalog]);
 
@@ -407,33 +463,46 @@ export default function BarcodesPage() {
     w.document.close();
   }
 
+  function generateBarcodeSVGString(value) {
+    try {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      JsBarcode(svg, value, {
+        format: "CODE128", width: 1.5, height: 44,
+        displayValue: true, fontSize: 9, margin: 4,
+        background: "#ffffff", lineColor: "#1a202c",
+      });
+      return new XMLSerializer().serializeToString(svg);
+    } catch {
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="44"><text x="4" y="24" font-size="10" fill="#999">Invalid barcode</text></svg>`;
+    }
+  }
+
   function printBatchLabels() {
     if (!batchSelected.length) return;
     const labelHtml = batchSelected.map((e) => {
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent(e.barcode || e.id)}`;
+      const barcodeSvg = generateBarcodeSVGString(e.barcode || String(e.id));
       return `<div class="label">
         <div class="title">${e.name}</div>
-        <img src="${qrUrl}" width="100" height="100" />
-        <div class="code">${e.barcode || e.id}</div>
-        <div class="sub">${e.type === "PRODUCT" ? "Product" : "Material"}</div>
+        ${barcodeSvg}
+        <div class="sub">${e.type === "PRODUCT" ? "Product" : "Raw Material"}</div>
       </div>`;
     }).join("");
     const w = window.open("", "_blank", "width=700,height=600");
     w.document.write(`<!DOCTYPE html><html><head>
-      <title>Batch Labels</title>
+      <title>Batch Barcode Labels</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Arial, sans-serif; padding: 16px; background: white; }
         .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .label { text-align: center; padding: 12px 8px; border: 1px solid #ccc; border-radius: 8px; break-inside: avoid; }
-        .title { font-size: 11px; font-weight: 700; margin-bottom: 6px; }
-        .code  { font-family: monospace; font-size: 9px; letter-spacing: 2px; margin-top: 4px; }
+        .label { text-align: center; padding: 10px 8px; border: 1px solid #ccc; border-radius: 8px; break-inside: avoid; }
+        .title { font-size: 11px; font-weight: 700; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .label svg { max-width: 100%; }
         .sub   { font-size: 8px; color: #718096; margin-top: 2px; }
         @media print { @page { margin: 10mm; } }
       </style>
     </head><body>
       <div class="grid">${labelHtml}</div>
-      <script>window.onload = () => { setTimeout(() => { window.print(); window.close(); }, 800); }</script>
+      <script>window.onload = () => { setTimeout(() => { window.print(); window.close(); }, 400); }</script>
     </body></html>`);
     w.document.close();
   }
@@ -496,21 +565,10 @@ export default function BarcodesPage() {
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <VStack align="stretch" spacing={6}>
-      {/* Header */}
-      <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <Box>
-          <Heading size="lg">Barcode Management</Heading>
-          <Text fontSize="sm" color={textMuted}>Generate, scan, and track barcodes across all inventory</Text>
-        </Box>
-        <HStack spacing={2}>
-          <Badge colorScheme="green" borderRadius="full" px={3} py={1} fontSize="xs">
-            <HStack spacing={1}>
-              <Icon as={FiCheckCircle} />
-              <Text>Multi-Device Ready</Text>
-            </HStack>
-          </Badge>
-        </HStack>
-      </Flex>
+      <PageHeader
+        title="Barcodes"
+        description="Generate, scan, and track barcodes across all inventory"
+      />
 
       <Tabs index={activeTab} onChange={setActiveTab} isLazy variant="enclosed" colorScheme="blue">
         <TabList borderColor={tabBorderColor}>
@@ -602,14 +660,14 @@ export default function BarcodesPage() {
                 )}
               </Box>
 
-              {/* Right panel: QR preview */}
+              {/* Right panel: Barcode preview */}
               <Box flex="1" minW="280px">
                 {/* Options */}
                 <HStack mb={4} spacing={4} wrap="wrap">
                   <FormControl w="auto">
-                    <FormLabel fontSize="12px" fontWeight="600" mb={1}>Size</FormLabel>
+                    <FormLabel fontSize="12px" fontWeight="600" mb={1}>Bar Height</FormLabel>
                     <HStack spacing={1}>
-                      {[[120, "S"], [160, "M"], [210, "L"]].map(([sz, label]) => (
+                      {[[44, "S"], [60, "M"], [80, "L"]].map(([sz, label]) => (
                         <Button key={sz} size="xs" borderRadius="full" fontWeight="700"
                           colorScheme={qrSize === sz ? "blue" : "gray"}
                           variant={qrSize === sz ? "solid" : "outline"}
@@ -626,15 +684,15 @@ export default function BarcodesPage() {
                   </FormControl>
                 </HStack>
 
-                {/* QR display */}
+                {/* Barcode display */}
                 <Box bg={subduedBg} borderRadius="16px" p={6}
                   border="1px solid" borderColor={borderColor}
                   display="flex" flexDirection="column" alignItems="center" gap={4}
-                  minH="320px" justify="center">
+                  minH="280px" justify="center">
                   {genSelected ? (
                     <>
-                      <QRLabel entity={genSelected} size={qrSize}
-                        showCategory={showCategory} qrRef={qrRef} />
+                      <BarcodeLabel entity={genSelected} height={qrSize}
+                        showCategory={showCategory} labelRef={qrRef} />
                       <HStack spacing={3} mt={2}>
                         <Button leftIcon={<FiPrinter />} colorScheme="blue"
                           borderRadius="10px" fontWeight="700" onClick={printSingleLabel}>
@@ -651,7 +709,7 @@ export default function BarcodesPage() {
                   ) : (
                     <Center flexDirection="column" gap={3} color="gray.400" py={8}>
                       <Icon as={FiBarChart2} boxSize={12} />
-                      <Text>Select an item from the list to preview its QR code</Text>
+                      <Text>Select an item from the list to preview its barcode label</Text>
                     </Center>
                   )}
                 </Box>
@@ -660,11 +718,11 @@ export default function BarcodesPage() {
                 <Box mt={4} p={3} bg="blue.50" borderRadius="10px"
                   border="1px solid" borderColor="blue.100">
                   <Text fontSize="11px" fontWeight="700" color="blue.700" mb={1}>
-                    About QR Codes
+                    About Barcodes (CODE-128)
                   </Text>
                   <Text fontSize="11px" color="blue.600">
-                    Scan these QR codes with any smartphone camera or the Scanner tab to instantly
-                    identify products, check stock levels, and update inventory.
+                    Scan these barcodes with a handheld barcode scanner or use the Scanner tab
+                    with your device camera to instantly identify items and update inventory.
                   </Text>
                 </Box>
               </Box>
@@ -696,7 +754,7 @@ export default function BarcodesPage() {
                     {scannerActive && (
                       <Alert status="info" borderRadius="10px" fontSize="12px">
                         <AlertIcon />
-                        Point camera at any QR code or barcode. Works on mobile cameras too.
+                        Point camera at the barcode (CODE-128, EAN-13, UPC, etc). Hold steady for best results.
                       </Alert>
                     )}
 
@@ -842,9 +900,7 @@ export default function BarcodesPage() {
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
 
                   {/* Activity breakdown */}
-                  <Box bg={cardBg} borderRadius="16px" p={5}
-                    border="1px solid" borderColor={borderColor}>
-                    <Text fontWeight="700" fontSize="sm" mb={4}>Scan Type Breakdown</Text>
+                  <SectionCard title="Scan Type Breakdown">
                     <VStack align="stretch" spacing={3}>
                       {[
                         { key: "LOOKUP",   label: "Lookups",   color: "#3F51B5" },
@@ -883,12 +939,10 @@ export default function BarcodesPage() {
                         </Box>
                       ))}
                     </HStack>
-                  </Box>
+                  </SectionCard>
 
                   {/* Top scanned barcodes */}
-                  <Box bg={cardBg} borderRadius="16px" p={5}
-                    border="1px solid" borderColor={borderColor}>
-                    <Text fontWeight="700" fontSize="sm" mb={4}>Most Scanned Barcodes</Text>
+                  <SectionCard title="Most Scanned Barcodes">
                     {stats.top_barcodes.length === 0 ? (
                       <Center py={6} color="gray.400">
                         <Text fontSize="sm">No scan data yet.</Text>
@@ -919,19 +973,12 @@ export default function BarcodesPage() {
                         ))}
                       </VStack>
                     )}
-                  </Box>
+                  </SectionCard>
                 </SimpleGrid>
 
                 {/* Daily activity */}
                 {stats.daily_activity.length > 0 && (
-                  <Box bg={cardBg} borderRadius="16px" p={5}
-                    border="1px solid" borderColor={borderColor}>
-                    <Flex justify="space-between" mb={4}>
-                      <Text fontWeight="700" fontSize="sm">Daily Activity (Last 7 Days)</Text>
-                      <Button size="xs" leftIcon={<FiRefreshCw />} variant="ghost" onClick={loadStats}>
-                        Refresh
-                      </Button>
-                    </Flex>
+                  <SectionCard title="Daily Activity (Last 7 Days)" action={<Button size="xs" leftIcon={<FiRefreshCw />} variant="ghost" onClick={loadStats}>Refresh</Button>}>
                     <HStack spacing={3} align="flex-end" h="80px">
                       {stats.daily_activity.map((d) => {
                         const maxCnt = Math.max(...stats.daily_activity.map((x) => x.count), 1);
@@ -954,18 +1001,12 @@ export default function BarcodesPage() {
                         );
                       })}
                     </HStack>
-                  </Box>
+                  </SectionCard>
                 )}
 
                 {/* Recent logs */}
                 {stats.recent_logs.length > 0 && (
-                  <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
-                    <Flex px={5} py={4} borderBottom="1px solid" borderColor={borderColor}
-                      align="center" justify="space-between">
-                      <Text fontWeight="700" fontSize="sm">Recent Scan Activity</Text>
-                      <Button size="xs" variant="ghost" colorScheme="blue"
-                        onClick={() => setActiveTab(3)}>View All Logs →</Button>
-                    </Flex>
+                  <SectionCard title="Recent Scan Activity" action={<Button size="xs" variant="ghost" colorScheme="blue" onClick={() => setActiveTab(3)}>View All Logs →</Button>} noPadding>
                     <TableContainer>
                       <Table variant="simple" size="sm">
                         <Thead>
@@ -1002,7 +1043,7 @@ export default function BarcodesPage() {
                         </Tbody>
                       </Table>
                     </TableContainer>
-                  </Box>
+                  </SectionCard>
                 )}
               </VStack>
             )}
@@ -1069,7 +1110,7 @@ export default function BarcodesPage() {
                 <Text>No scan logs found. Start scanning to see history here.</Text>
               </Center>
             ) : (
-              <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
+              <SectionCard noPadding>
                 <TableContainer>
                   <Table variant="simple" size="sm">
                     <Thead>
@@ -1083,21 +1124,43 @@ export default function BarcodesPage() {
                         <Th>Device</Th>
                         <Th>Scanned By</Th>
                         <Th>Time</Th>
+                        <Th></Th>
                       </Tr>
                     </Thead>
                     <Tbody>
                       {logs.map((log) => (
                         <LogRow key={log.id} log={log}
-                          hoverBg={hoverBg} textMuted={textMuted} />
+                          hoverBg={hoverBg} textMuted={textMuted}
+                          onDelete={(l) => { setDeleteLogTarget(l); deleteLogDlg.onOpen(); }} />
                       ))}
                     </Tbody>
                   </Table>
                 </TableContainer>
-              </Box>
+              </SectionCard>
             )}
           </TabPanel>
         </TabPanels>
       </Tabs>
+
+      {/* ── Delete Log Confirmation ──────────────────────────────────────────── */}
+      <AlertDialog isOpen={deleteLogDlg.isOpen} onClose={deleteLogDlg.onClose}
+        leastDestructiveRef={deleteLogRef} isCentered>
+        <AlertDialogOverlay backdropFilter="blur(4px)">
+          <AlertDialogContent borderRadius="16px">
+            <AlertDialogHeader fontSize="md" fontWeight="700">Delete Scan Log</AlertDialogHeader>
+            <AlertDialogBody fontSize="sm">
+              Permanently delete scan log for barcode{" "}
+              <strong>{deleteLogTarget?.barcode_value}</strong>? This cannot be undone.
+            </AlertDialogBody>
+            <AlertDialogFooter gap={3}>
+              <Button ref={deleteLogRef} onClick={deleteLogDlg.onClose} size="sm">Keep</Button>
+              <Button colorScheme="red" onClick={confirmDeleteLog} size="sm">
+                Yes, Delete
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </VStack>
   );
 }

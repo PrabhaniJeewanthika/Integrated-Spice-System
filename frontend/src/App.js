@@ -19,11 +19,11 @@ import PredictionsPage from "./features/predictions/PredictionsPage";
 import ReportsPage from "./features/reports/ReportsPage";
 import NotificationsPage from "./features/notifications/NotificationsPage";
 import SMSPage from "./features/notifications/SMSPage";
-import NotificationCenterPage from "./features/notifications/NotificationCenterPage";
 import SettingsPage from "./features/settings/SettingsPage";
-import PurchasesPage from "./features/purchases/PurchasesPage";
 import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
 import BarcodesPage from "./features/barcodes/BarcodesPage";
+import AnalyticsPage from "./features/analytics/AnalyticsPage";
+import BackupPage from "./features/backup/BackupPage";
 
 export default function App() {
   return (
@@ -45,11 +45,6 @@ export default function App() {
         >
           <Route path="/dashboard"     element={<Dashboard />} />
           <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/notification-center" element={
-            <ProtectedRoute roles={["Admin", "Production Staff"]}>
-              <NotificationCenterPage />
-            </ProtectedRoute>
-          } />
           <Route path="/sms"           element={
             <ProtectedRoute roles={["Admin", "Production Staff"]}>
               <SMSPage />
@@ -106,9 +101,14 @@ export default function App() {
               <ReportsPage />
             </ProtectedRoute>
           } />
-          <Route path="/purchases"     element={
+          <Route path="/analytics"     element={
             <ProtectedRoute roles={["Admin"]}>
-              <PurchasesPage />
+              <AnalyticsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/backup"        element={
+            <ProtectedRoute roles={["Admin"]}>
+              <BackupPage />
             </ProtectedRoute>
           } />
           <Route path="/settings"      element={<SettingsPage />} />

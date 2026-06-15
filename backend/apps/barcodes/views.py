@@ -39,7 +39,13 @@ def _entity_dict(product=None, raw_material=None):
 class BarcodeViewSet(viewsets.ReadOnlyModelViewSet):
     """
     Read-only log listing + custom scan / validate / stats actions.
+    DELETE /api/barcodes/<id>/ removes a scan log entry.
     """
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
     queryset         = BarcodeLog.objects.select_related("product", "raw_material", "scanned_by").all()
     serializer_class = BarcodeLogSerializer
 

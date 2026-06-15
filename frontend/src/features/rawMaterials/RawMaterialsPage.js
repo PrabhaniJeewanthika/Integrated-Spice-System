@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   Badge, IconButton, HStack, VStack, Text, Alert, AlertIcon, AlertDescription,
@@ -16,7 +16,11 @@ import {
   FiTrash2, FiSliders, FiRepeat, FiFilter, FiCalendar, FiClock, FiShield,
 } from "react-icons/fi";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import { productsApi } from "../../api/products";
 import BarcodeScanner from "../../components/BarcodeScanner";
+import { GiHerbsBundle } from "react-icons/gi";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const UNITS = ["kg", "g", "L", "ml", "units", "bags"];
@@ -120,7 +124,7 @@ function MovementTypeBadge({ type }) {
 function ImageUploadField({ preview, onFile }) {
   const fileRef = useRef(null);
   const borderC = useColorModeValue("gray.200", "gray.600");
-  const hoverBg = useColorModeValue("gray.50", "gray.700");
+  const hoverBg = useColorModeValue("rgba(0,0,0,0.03)", "rgba(255,255,255,0.04)");
   const muted   = useColorModeValue("gray.400", "gray.500");
   return (
     <>
@@ -149,7 +153,7 @@ function ImageUploadField({ preview, onFile }) {
 
 function SummaryCard({ label, value, icon: Icon, accent, sub, onClick }) {
   const bg     = useColorModeValue("white", "#1E293B");
-  const border = useColorModeValue("gray.100", "gray.700");
+  const border = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   return (
     <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
       p={5} boxShadow="sm" cursor={onClick ? "pointer" : "default"}
@@ -174,6 +178,7 @@ function SummaryCard({ label, value, icon: Icon, accent, sub, onClick }) {
 export default function RawMaterialsPage() {
   // State
   const [materials,       setMaterials]       = useState([]);
+  const [allProducts,     setAllProducts]     = useState([]);
   const [loading,         setLoading]         = useState(true);
   const [saving,          setSaving]          = useState(false);
   const [editing,         setEditing]         = useState(null);
@@ -203,11 +208,11 @@ export default function RawMaterialsPage() {
   // Colors — all at top level
   const tableBg    = useColorModeValue("white", "#1E293B");
   const theadBg    = useColorModeValue("#F8FAFC", "#0F172A");
-  const border     = useColorModeValue("gray.100", "gray.700");
+  const border     = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const rowHover   = useColorModeValue("gray.50", "#1a2744");
   const muted      = useColorModeValue("gray.500", "gray.400");
   const thColor    = useColorModeValue("gray.500", "gray.400");
-  const nameColor  = useColorModeValue("gray.800", "gray.100");
+  const nameColor  = useColorModeValue("#1A2535", "rgba(200,215,235,0.9)");
   const descColor  = useColorModeValue("gray.400", "gray.500");
   const cardBg     = useColorModeValue("white", "#1E293B");
   const subBg      = useColorModeValue("#F8FAFC", "#0F172A");
@@ -215,14 +220,29 @@ export default function RawMaterialsPage() {
   // ── Data loading ──────────────────────────────────────────────────────────
   const load = useCallback(async () => {
     try {
-      const { data } = await rawMaterialsApi.list();
-      setMaterials(data);
+      const [matRes, prodRes] = await Promise.all([
+        rawMaterialsApi.list(),
+        productsApi.list(),
+      ]);
+      setMaterials(matRes.data);
+      setAllProducts(prodRes.data);
     } catch {
       toast({ title: "Failed to load materials", status: "error", duration: 3000 });
     } finally {
       setLoading(false);
     }
   }, [toast]);
+
+  const productsByMaterial = useMemo(() => {
+    const map = {};
+    for (const prod of allProducts) {
+      for (const item of prod.recipe || []) {
+        if (!map[item.material]) map[item.material] = [];
+        map[item.material].push({ id: prod.id, name: prod.name });
+      }
+    }
+    return map;
+  }, [allProducts]);
 
   const loadAllMovements = useCallback(async () => {
     setLoadingTxns(true);
@@ -460,26 +480,20 @@ export default function RawMaterialsPage() {
   return (
     <VStack align="stretch" spacing={0}>
 
-      {/* ── Page Header ───────────────────────────────────────────────── */}
-      <Flex justify="space-between" align="flex-end" wrap="wrap" gap={3} mb={6}>
-        <Box>
-          <Text fontSize="2xl" fontWeight="800" color={nameColor}>Raw Materials</Text>
-          <Text color={muted} fontSize="sm" mt={0.5}>
-            {materials.length} materials · {lowStockCount + outStockCount} need attention
-          </Text>
-        </Box>
-        <HStack spacing={2}>
-          <Tooltip label="Scan barcode for quick stock-in">
-            <Button leftIcon={<FiCamera />} variant="outline" colorScheme="gray" size="sm"
-              onClick={() => setScannerOpen(true)}>
-              Scan
-            </Button>
-          </Tooltip>
-          <Button leftIcon={<FiPlus />} colorScheme="green" size="sm" onClick={openAdd}>
-            Add Material
+      <PageHeader
+        title="Raw Materials"
+        description="Manage inventory of raw spice materials and track stock levels"
+      >
+        <Tooltip label="Scan barcode for quick stock-in">
+          <Button leftIcon={<FiCamera />} variant="outline" colorScheme="gray" size="sm"
+            onClick={() => setScannerOpen(true)}>
+            Scan
           </Button>
-        </HStack>
-      </Flex>
+        </Tooltip>
+        <Button leftIcon={<FiPlus />} colorScheme="green" size="sm" onClick={openAdd}>
+          Add Material
+        </Button>
+      </PageHeader>
 
       {/* ── Summary Cards ─────────────────────────────────────────────── */}
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} mb={6}>
@@ -600,8 +614,7 @@ export default function RawMaterialsPage() {
             </Flex>
 
             {/* Material Table */}
-            <Box bg={tableBg} borderRadius="xl" borderWidth="1px" borderColor={border}
-              boxShadow="sm" overflow="hidden">
+            <SectionCard noPadding>
               <TableContainer>
                 <Table variant="simple" size="md">
                   <Thead bg={theadBg}>
@@ -615,6 +628,7 @@ export default function RawMaterialsPage() {
                       <Th color={thColor} fontSize="xs" isNumeric>Safety</Th>
                       <Th color={thColor} fontSize="xs">Expiry</Th>
                       <Th color={thColor} fontSize="xs">Status</Th>
+                      <Th color={thColor} fontSize="xs">Used In</Th>
                       <Th color={thColor} fontSize="xs" textAlign="right" pr={5}>Actions</Th>
                     </Tr>
                   </Thead>
@@ -693,6 +707,21 @@ export default function RawMaterialsPage() {
 
                           <Td py={3}><StockBadge mat={mat} /></Td>
 
+                          <Td py={3}>
+                            {(productsByMaterial[mat.id] || []).length > 0 ? (
+                              <Tooltip
+                                label={(productsByMaterial[mat.id] || []).map(p => p.name).join(", ")}
+                                hasArrow placement="top">
+                                <Badge colorScheme="blue" borderRadius="full" px={2} cursor="default"
+                                  fontSize="xs">
+                                  {(productsByMaterial[mat.id] || []).length} product{(productsByMaterial[mat.id] || []).length !== 1 ? "s" : ""}
+                                </Badge>
+                              </Tooltip>
+                            ) : (
+                              <Text fontSize="xs" color={muted}>—</Text>
+                            )}
+                          </Td>
+
                           <Td py={3} pr={5}>
                             <HStack spacing={1} justify="flex-end">
                               <Tooltip label="Stock In" hasArrow>
@@ -733,7 +762,7 @@ export default function RawMaterialsPage() {
 
                     {filtered.length === 0 && (
                       <Tr>
-                        <Td colSpan={10} py={16} textAlign="center">
+                        <Td colSpan={11} py={16} textAlign="center">
                           <VStack spacing={2} color="gray.400">
                             <Box as={FiPackage} size="36px" />
                             <Text fontWeight="medium">
@@ -748,7 +777,7 @@ export default function RawMaterialsPage() {
                   </Tbody>
                 </Table>
               </TableContainer>
-            </Box>
+            </SectionCard>
           </TabPanel>
 
           {/* ══ MONITORING TAB ═══════════════════════════════════════════ */}
@@ -756,12 +785,7 @@ export default function RawMaterialsPage() {
             <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={5}>
 
               {/* Low Stock Panel */}
-              <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} boxShadow="sm" overflow="hidden">
-                <Flex bg={subBg} px={5} py={3} align="center" gap={3} borderBottomWidth="1px" borderColor={border}>
-                  <Box as={FiAlertTriangle} color="#F97316" />
-                  <Text fontWeight="700" fontSize="sm">Low Stock Alerts</Text>
-                  <Badge colorScheme="orange" borderRadius="full">{lowStockCount + outStockCount}</Badge>
-                </Flex>
+              <SectionCard title="Low Stock Alerts" action={<Badge colorScheme="orange" borderRadius="full">{lowStockCount + outStockCount}</Badge>} noPadding>
                 <VStack align="stretch" spacing={0} p={4}>
                   {materials.filter(m => m.is_low_stock || Number(m.current_stock) <= 0).length === 0 ? (
                     <Flex direction="column" align="center" py={6} gap={2} color="green.400">
@@ -801,15 +825,10 @@ export default function RawMaterialsPage() {
                     );
                   })}
                 </VStack>
-              </Box>
+              </SectionCard>
 
               {/* Expiry Alerts Panel */}
-              <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} boxShadow="sm" overflow="hidden">
-                <Flex bg={subBg} px={5} py={3} align="center" gap={3} borderBottomWidth="1px" borderColor={border}>
-                  <Box as={FiCalendar} color="#EF4444" />
-                  <Text fontWeight="700" fontSize="sm">Expiry Date Alerts</Text>
-                  <Badge colorScheme="red" borderRadius="full">{expiringMats.length}</Badge>
-                </Flex>
+              <SectionCard title="Expiry Date Alerts" action={<Badge colorScheme="red" borderRadius="full">{expiringMats.length}</Badge>} noPadding>
                 <VStack align="stretch" spacing={0} p={4}>
                   {expiringMats.length === 0 ? (
                     <Flex direction="column" align="center" py={6} gap={2}>
@@ -842,15 +861,10 @@ export default function RawMaterialsPage() {
                     );
                   })}
                 </VStack>
-              </Box>
+              </SectionCard>
 
               {/* Safety Stock Panel */}
-              <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} boxShadow="sm" overflow="hidden">
-                <Flex bg={subBg} px={5} py={3} align="center" gap={3} borderBottomWidth="1px" borderColor={border}>
-                  <Box as={FiShield} color="#8B5CF6" />
-                  <Text fontWeight="700" fontSize="sm">Safety Stock Monitoring</Text>
-                  <Badge colorScheme="purple" borderRadius="full">{safetyBreaches.length}</Badge>
-                </Flex>
+              <SectionCard title="Safety Stock Monitoring" action={<Badge colorScheme="purple" borderRadius="full">{safetyBreaches.length}</Badge>} noPadding>
                 <VStack align="stretch" spacing={0} p={4}>
                   {safetyBreaches.length === 0 ? (
                     <Flex direction="column" align="center" py={6} gap={2}>
@@ -881,15 +895,10 @@ export default function RawMaterialsPage() {
                     );
                   })}
                 </VStack>
-              </Box>
+              </SectionCard>
 
               {/* Reorder Level Monitoring */}
-              <Box bg={cardBg} borderRadius="xl" borderWidth="1px" borderColor={border} boxShadow="sm" overflow="hidden">
-                <Flex bg={subBg} px={5} py={3} align="center" gap={3} borderBottomWidth="1px" borderColor={border}>
-                  <Box as={FiClock} color="#F59E0B" />
-                  <Text fontWeight="700" fontSize="sm">Reorder Level Monitoring</Text>
-                  <Badge colorScheme="yellow" borderRadius="full">{lowStockCount}</Badge>
-                </Flex>
+              <SectionCard title="Reorder Level Monitoring" action={<Badge colorScheme="yellow" borderRadius="full">{lowStockCount}</Badge>} noPadding>
                 <VStack align="stretch" spacing={0} maxH="340px" overflowY="auto" p={4}>
                   {materials.length === 0 ? (
                     <Flex justify="center" py={6}><Text fontSize="sm" color={muted}>No materials</Text></Flex>
@@ -923,7 +932,7 @@ export default function RawMaterialsPage() {
                       );
                     })}
                 </VStack>
-              </Box>
+              </SectionCard>
             </SimpleGrid>
           </TabPanel>
 
@@ -965,8 +974,7 @@ export default function RawMaterialsPage() {
             {loadingTxns ? (
               <Flex justify="center" py={10}><Spinner color="green.500" /></Flex>
             ) : (
-              <Box bg={tableBg} borderRadius="xl" borderWidth="1px" borderColor={border}
-                boxShadow="sm" overflow="hidden">
+              <SectionCard noPadding>
                 <TableContainer maxH="540px" overflowY="auto">
                   <Table variant="simple" size="sm">
                     <Thead bg={theadBg} position="sticky" top={0} zIndex={1}>
@@ -1019,7 +1027,7 @@ export default function RawMaterialsPage() {
                     <Text fontSize="xs" color={muted}>{filteredTxns.length} transaction(s)</Text>
                   </Flex>
                 )}
-              </Box>
+              </SectionCard>
             )}
           </TabPanel>
         </TabPanels>

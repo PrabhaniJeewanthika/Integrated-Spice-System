@@ -35,4 +35,5 @@ urlpatterns = [
     # ── Admin: user management (Admin role only) ───────────────────────────────
     path("users/",                   AdminUserListView.as_view(),        name="admin_user_list"),
     path("users/<int:pk>/",          AdminUserDetailView.as_view(),      name="admin_user_detail"),
+
 ]

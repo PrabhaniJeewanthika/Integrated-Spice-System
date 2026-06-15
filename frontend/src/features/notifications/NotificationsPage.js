@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+﻿import { useEffect, useState, useCallback } from "react";
 import {
   Box, Heading, Text, VStack, HStack, Flex, Spinner, Button,
   Badge, Icon, IconButton, Divider, useToast, Tooltip,
@@ -14,6 +14,7 @@ import {
 import { notificationsApi } from "../../api/notifications";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import { suppliersApi } from "../../api/suppliers";
+import PageHeader from "../../components/PageHeader";
 
 const TYPE_META = {
   LOW_STOCK:    { color: "orange", icon: FiAlertTriangle, label: "Low Stock" },
@@ -213,40 +214,31 @@ export default function NotificationsPage() {
 
   return (
     <VStack align="stretch" spacing={6}>
-      {/* Header */}
-      <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <Box>
-          <HStack>
-            <Heading size="lg">Notifications</Heading>
-            {unread > 0 && (
-              <Badge colorScheme="red" borderRadius="full" px={2} fontSize="sm">{unread} unread</Badge>
-            )}
-          </HStack>
-          <Text color="gray.500">Low-stock alerts and supplier SMS log</Text>
-        </Box>
-        <HStack>
-          <Select size="sm" w="140px" value={filter}
-            onChange={e => setFilter(e.target.value)} focusBorderColor="#4CAF1A">
-            <option value="">All</option>
-            <option value="UNREAD">Unread</option>
-            <option value="READ">Read</option>
-            <option value="SENT">SMS Sent</option>
-            <option value="FAILED">Failed</option>
-          </Select>
-          <Tooltip label="Scan for low stock now">
-            <Button size="sm" leftIcon={<FiRefreshCw />} colorScheme="orange" variant="outline"
-              isLoading={scanning} onClick={scanLowStock}>
-              Scan Stock
-            </Button>
-          </Tooltip>
-          {unread > 0 && (
-            <Button size="sm" leftIcon={<FiCheckSquare />} variant="ghost"
-              onClick={markAllRead}>
-              Mark all read
-            </Button>
-          )}
-        </HStack>
-      </Flex>
+      <PageHeader
+        title="Notifications"
+        description="Low-stock alerts and inventory warning notifications"
+      >
+        <Select size="sm" w="140px" value={filter}
+          onChange={e => setFilter(e.target.value)} focusBorderColor="#4CAF1A">
+          <option value="">All</option>
+          <option value="UNREAD">Unread</option>
+          <option value="READ">Read</option>
+          <option value="SENT">SMS Sent</option>
+          <option value="FAILED">Failed</option>
+        </Select>
+        <Tooltip label="Scan for low stock now">
+          <Button size="sm" leftIcon={<FiRefreshCw />} colorScheme="orange" variant="outline"
+            isLoading={scanning} onClick={scanLowStock}>
+            Scan Stock
+          </Button>
+        </Tooltip>
+        {unread > 0 && (
+          <Button size="sm" leftIcon={<FiCheckSquare />} variant="ghost"
+            onClick={markAllRead}>
+            Mark all read
+          </Button>
+        )}
+      </PageHeader>
 
       {/* Notification list */}
       {notifications.length === 0 ? (
@@ -299,7 +291,7 @@ export default function NotificationsPage() {
                     <Text fontSize="xs" fontWeight="700" color="gray.500" mb={2} textTransform="uppercase" letterSpacing="wide">
                       Message Sent
                     </Text>
-                    <Text fontSize="sm" whiteSpace="pre-line" color="gray.700">{smsSent.message}</Text>
+                    <Text fontSize="sm" whiteSpace="pre-line" color="gray.600">{smsSent.message}</Text>
                   </Box>
                 )}
               </VStack>

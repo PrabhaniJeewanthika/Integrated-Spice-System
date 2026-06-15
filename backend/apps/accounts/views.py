@@ -558,3 +558,4 @@ class AdminUserDetailView(APIView):
         ActivityLog.log(ActivityLog.Action.PROFILE_UPDATE, user=request.user,
                         detail=f"Admin deleted user {username}", request=request)
         return Response({"detail": f"User '{username}' deleted."}, status=status.HTTP_200_OK)
+

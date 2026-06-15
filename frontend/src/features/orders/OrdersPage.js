@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
   Box, Flex, HStack, VStack, Text, Heading, Button, Input,
   Icon, IconButton, Badge, Spinner, Select, Textarea,
@@ -16,7 +16,7 @@ import {
 import {
   FiPlus, FiEdit2, FiFileText, FiTrendingUp,
   FiClock, FiX, FiBarChart2, FiChevronLeft, FiChevronRight,
-  FiChevronDown, FiRefreshCw, FiDownload, FiList, FiSearch,
+  FiChevronDown, FiRefreshCw, FiDownload, FiList, FiSearch, FiTrash2,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar,
@@ -25,6 +25,8 @@ import {
 import { saveAs } from "file-saver";
 import { ordersApi } from "../../api/orders";
 import { productsApi } from "../../api/products";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 function drfError(err, fallback = "Something went wrong.") {
   const d = err?.response?.data;
@@ -314,12 +316,12 @@ function OrderForm({ form, setForm, products, isEdit, inputBg, borderColor }) {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function OrdersPage() {
   const cardBg         = useColorModeValue("white", "#1E293B");
-  const borderColor    = useColorModeValue("gray.100", "gray.700");
+  const borderColor    = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const subduedBg      = useColorModeValue("gray.50", "#0F172A");
   const hoverBg        = useColorModeValue("gray.50", "gray.750");
   const textMuted      = useColorModeValue("gray.500", "gray.400");
-  const tabBorderColor = useColorModeValue("gray.200", "gray.700");
-  const inputBg        = useColorModeValue("white", "gray.800");
+  const tabBorderColor = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.06)");
+  const inputBg        = useColorModeValue("white", "#0D1A2D");
 
   // ── Page data ─────────────────────────────────────────────────────────────
   const [orders,       setOrders]       = useState([]);
@@ -358,11 +360,14 @@ export default function OrdersPage() {
   const [editForm,     setEditForm]     = useState(EMPTY_FORM);
   const [createForm,   setCreateForm]   = useState(EMPTY_FORM);
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const cancelRef   = useRef();
+  const deleteRef   = useRef();
   const createModal = useDisclosure();
   const editModal   = useDisclosure();
   const cancelDlg   = useDisclosure();
+  const deleteDlg   = useDisclosure();
   const toast       = useToast();
 
   // ── Debounce search input ─────────────────────────────────────────────────
@@ -563,6 +568,22 @@ export default function OrdersPage() {
     }
   }
 
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setSaving(true);
+    try {
+      await ordersApi.remove(deleteTarget.id);
+      toast({ title: `Order #${deleteTarget.id} deleted`, status: "success", duration: 2000 });
+      deleteDlg.onClose();
+      loadOrders();
+      if (activeTab === 1) loadKanban();
+    } catch (err) {
+      toast({ title: drfError(err, "Delete failed"), status: "error", duration: 3000 });
+    } finally {
+      setSaving(false);
+    }
+  }
+
   // ── CSV export ────────────────────────────────────────────────────────────
   function exportCSV() {
     const headers = [
@@ -612,19 +633,15 @@ export default function OrdersPage() {
   // ── Render ────────────────────────────────────────────────────────────────
   return (
     <VStack align="stretch" spacing={6}>
-      {/* Header */}
-      <Flex justify="space-between" align="center" wrap="wrap" gap={3}>
-        <Box>
-          <Heading size="lg">Order Management</Heading>
-          <Text fontSize="sm" color={textMuted}>
-            {totalCount.toLocaleString()} total orders
-          </Text>
-        </Box>
+      <PageHeader
+        title="Order Management"
+        description="Track and manage customer orders from creation to fulfillment"
+      >
         <Button leftIcon={<FiPlus />} colorScheme="blue" borderRadius="10px" fontWeight="700"
           onClick={() => { setCreateForm(EMPTY_FORM); createModal.onOpen(); }}>
           New Order
         </Button>
-      </Flex>
+      </PageHeader>
 
       <Tabs index={activeTab} onChange={setActiveTab} isLazy variant="enclosed" colorScheme="blue">
         <TabList borderColor={tabBorderColor}>
@@ -674,7 +691,7 @@ export default function OrdersPage() {
             </Flex>
 
             {/* Table */}
-            <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
+            <SectionCard noPadding>
               <TableContainer>
                 <Table variant="simple" size="sm">
                   <Thead>
@@ -766,6 +783,12 @@ export default function OrdersPage() {
                                     aria-label="Cancel" />
                                 </Tooltip>
                               )}
+                              <Tooltip label="Delete order">
+                                <IconButton icon={<FiTrash2 />} size="xs" variant="ghost"
+                                  colorScheme="red"
+                                  onClick={() => { setDeleteTarget(o); deleteDlg.onOpen(); }}
+                                  aria-label="Delete order" />
+                              </Tooltip>
                             </HStack>
                           </Td>
                         </Tr>
@@ -774,7 +797,7 @@ export default function OrdersPage() {
                   </Tbody>
                 </Table>
               </TableContainer>
-            </Box>
+            </SectionCard>
 
             {/* Pagination */}
             {totalCount > PAGE_SIZE && (
@@ -912,10 +935,7 @@ export default function OrdersPage() {
                 </SimpleGrid>
 
                 {analytics.daily_trend.length > 0 && (
-                  <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                    <Text fontWeight="700" fontSize="sm" mb={4}>
-                      Daily Revenue Trend — Last {analyticsDays} days
-                    </Text>
+                  <SectionCard title={`Daily Revenue Trend — Last ${analyticsDays} days`}>
                     <ResponsiveContainer width="100%" height={220}>
                       <AreaChart data={analytics.daily_trend}
                         margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
@@ -935,13 +955,12 @@ export default function OrdersPage() {
                           stroke="#3F51B5" fill="url(#revGrad)" strokeWidth={2} dot={false} />
                       </AreaChart>
                     </ResponsiveContainer>
-                  </Box>
+                  </SectionCard>
                 )}
 
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
                   {analytics.monthly_revenue.length > 0 && (
-                    <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                      <Text fontWeight="700" fontSize="sm" mb={4}>Monthly Revenue (12 months)</Text>
+                    <SectionCard title="Monthly Revenue (12 months)">
                       <ResponsiveContainer width="100%" height={220}>
                         <BarChart data={analytics.monthly_revenue}
                           margin={{ top: 5, right: 10, left: 10, bottom: 25 }}>
@@ -956,12 +975,11 @@ export default function OrdersPage() {
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
-                    </Box>
+                    </SectionCard>
                   )}
 
                   {analytics.top_customers.length > 0 && (
-                    <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                      <Text fontWeight="700" fontSize="sm" mb={4}>Top 10 Customers by Revenue</Text>
+                    <SectionCard title="Top 10 Customers by Revenue">
                       <ResponsiveContainer width="100%" height={220}>
                         <BarChart layout="vertical"
                           data={analytics.top_customers.map((c) => ({
@@ -980,12 +998,11 @@ export default function OrdersPage() {
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
-                    </Box>
+                    </SectionCard>
                   )}
 
                   {analytics.top_products.length > 0 && (
-                    <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                      <Text fontWeight="700" fontSize="sm" mb={4}>Top Products by Revenue</Text>
+                    <SectionCard title="Top Products by Revenue">
                       <ResponsiveContainer width="100%" height={220}>
                         <BarChart layout="vertical"
                           data={analytics.top_products.map((p) => ({
@@ -1004,11 +1021,10 @@ export default function OrdersPage() {
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
-                    </Box>
+                    </SectionCard>
                   )}
 
-                  <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} p={5}>
-                    <Text fontWeight="700" fontSize="sm" mb={4}>Payment Status Breakdown</Text>
+                  <SectionCard title="Payment Status Breakdown">
                     <VStack align="stretch" spacing={3}>
                       {Object.entries(PAYMENT_CONFIG).map(([k, cfg]) => {
                         const cnt  = analytics.by_payment[k] || 0;
@@ -1029,7 +1045,7 @@ export default function OrdersPage() {
                         );
                       })}
                     </VStack>
-                  </Box>
+                  </SectionCard>
                 </SimpleGrid>
               </VStack>
             )}
@@ -1105,7 +1121,7 @@ export default function OrdersPage() {
               </Text>
             )}
 
-            <Box bg={cardBg} borderRadius="16px" border="1px solid" borderColor={borderColor} overflow="hidden">
+            <SectionCard noPadding>
               <TableContainer>
                 <Table variant="simple" size="sm">
                   <Thead>
@@ -1159,7 +1175,7 @@ export default function OrdersPage() {
                   </Tbody>
                 </Table>
               </TableContainer>
-            </Box>
+            </SectionCard>
           </TabPanel>
 
         </TabPanels>
@@ -1225,6 +1241,26 @@ export default function OrdersPage() {
               <Button ref={cancelRef} onClick={cancelDlg.onClose} size="sm">Keep Order</Button>
               <Button colorScheme="red" onClick={confirmCancel} isLoading={saving} size="sm">
                 Yes, Cancel
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
+
+      {/* ── Delete Confirmation ─────────────────────────────────────────────── */}
+      <AlertDialog isOpen={deleteDlg.isOpen} onClose={deleteDlg.onClose}
+        leastDestructiveRef={deleteRef} isCentered>
+        <AlertDialogOverlay backdropFilter="blur(4px)">
+          <AlertDialogContent borderRadius="16px">
+            <AlertDialogHeader fontSize="md" fontWeight="700">Delete Order</AlertDialogHeader>
+            <AlertDialogBody fontSize="sm">
+              Permanently delete <strong>Order #{deleteTarget?.id}</strong> for{" "}
+              <strong>{deleteTarget?.customer_name}</strong>? This cannot be undone.
+            </AlertDialogBody>
+            <AlertDialogFooter gap={3}>
+              <Button ref={deleteRef} onClick={deleteDlg.onClose} size="sm">Keep Order</Button>
+              <Button colorScheme="red" onClick={confirmDelete} isLoading={saving} size="sm">
+                Yes, Delete
               </Button>
             </AlertDialogFooter>
           </AlertDialogContent>

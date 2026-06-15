@@ -7,11 +7,11 @@ import {
   FiBarChart2,
   FiBell,
   FiSettings,
-  FiShoppingCart,
   FiTarget,
   FiZap,
   FiMessageSquare,
-  FiInbox,
+  FiPieChart,
+  FiHardDrive,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -75,14 +75,6 @@ export const NAV_ITEMS = [
     group: "Commerce",
     roles: ["Admin", "Order Manager"],
   },
-  {
-    label: "Purchases",
-    path: "/purchases",
-    icon: FiShoppingCart,
-    group: "Commerce",
-    roles: ["Admin"],
-  },
-
   // ── Intelligence ──────────────────────────────────────────────────────────
   {
     label: "Predictions",
@@ -105,15 +97,16 @@ export const NAV_ITEMS = [
     group: "Intelligence",
     roles: ["Admin"],
   },
+  {
+    label: "Analytics",
+    path: "/analytics",
+    icon: FiPieChart,
+    group: "Intelligence",
+    roles: ["Admin"],
+  },
 
   // ── System ────────────────────────────────────────────────────────────────
-  {
-    label: "Notification Center",
-    path: "/notification-center",
-    icon: FiInbox,
-    group: "System",
-    roles: ["Admin", "Production Staff"],
-  },
+
   {
     label: "Notifications",
     path: "/notifications",
@@ -127,6 +120,13 @@ export const NAV_ITEMS = [
     icon: FiMessageSquare,
     group: "System",
     roles: ["Admin", "Production Staff"],
+  },
+  {
+    label: "Backup",
+    path: "/backup",
+    icon: FiHardDrive,
+    group: "System",
+    roles: ["Admin"],
   },
   {
     label: "Settings",

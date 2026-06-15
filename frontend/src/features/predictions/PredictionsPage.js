@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+﻿import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   VStack, HStack, Text, Badge, Spinner, Flex, Divider, Progress,
@@ -7,6 +7,8 @@ import {
   Input, SimpleGrid, Tooltip, useColorModeValue, Center, Tabs, TabList,
   Tab, TabPanels, TabPanel, Tag, TagLabel, Modal, ModalOverlay,
   ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
+  AlertDialog, AlertDialogBody, AlertDialogFooter,
+  AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
   useDisclosure, CircularProgress, CircularProgressLabel,
 } from "@chakra-ui/react";
 import {
@@ -14,7 +16,7 @@ import {
   FiAlertCircle, FiAlertTriangle, FiCheckCircle, FiPackage,
   FiBarChart2, FiCalendar, FiAward, FiCpu, FiActivity,
   FiTarget, FiEdit2, FiRefreshCw, FiDownload, FiInfo,
-  FiThermometer, FiSunrise,
+  FiThermometer, FiSunrise, FiTrash2,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
@@ -24,6 +26,8 @@ import {
 import { predictionsApi } from "../../api/predictions";
 import { productsApi } from "../../api/products";
 import { suppliersApi } from "../../api/suppliers";
+import PageHeader from "../../components/PageHeader";
+import SectionCard from "../../components/SectionCard";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -179,17 +183,20 @@ export default function PredictionsPage() {
   const [smsSent,  setSmsSent]  = useState(null);
 
   const [tabIndex, setTabIndex] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const smsDisc    = useDisclosure();
   const recordDisc = useDisclosure();
+  const deleteDlg  = useDisclosure();
+  const deleteRef  = useRef();
   const toast      = useToast();
 
   // Colors
   const bg        = useColorModeValue("white", "#1E293B");
   const panelBg   = useColorModeValue("gray.50", "#0F172A");
-  const border    = useColorModeValue("gray.100", "gray.700");
+  const border    = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const theadBg   = useColorModeValue("#F8FAFC", "#0F172A");
   const rowHover  = useColorModeValue("gray.50", "#1a2744");
-  const nameColor = useColorModeValue("gray.800", "gray.100");
+  const nameColor = useColorModeValue("#1A2535", "rgba(200,215,235,0.9)");
   const muted     = useColorModeValue("gray.500", "gray.400");
   const thColor   = useColorModeValue("gray.500", "gray.400");
   const axisColor = useColorModeValue("#94A3B8", "#475569");
@@ -289,6 +296,19 @@ export default function PredictionsPage() {
     } finally { setSavingActual(false); }
   }
 
+  async function confirmDeletePrediction() {
+    if (!deleteTarget) return;
+    try {
+      await predictionsApi.remove(deleteTarget.id);
+      const { data } = await predictionsApi.accuracySummary();
+      setAccuracy(data);
+      toast({ title: "Prediction deleted", status: "success", duration: 2000 });
+      deleteDlg.onClose();
+    } catch (err) {
+      toast({ title: "Delete failed", status: "error", duration: 3000 });
+    }
+  }
+
   // ── SMS ───────────────────────────────────────────────────────────────────
   function openSms(item) {
     setSmsMat(item); setSmsPhone(""); setSmsSent(null); smsDisc.onOpen();
@@ -327,14 +347,10 @@ export default function PredictionsPage() {
 
   return (
     <VStack align="stretch" spacing={0}>
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <Flex justify="space-between" align="flex-end" wrap="wrap" gap={3} mb={5}>
-        <Box>
-          <Text fontSize="2xl" fontWeight="800" color={nameColor}>Demand Prediction</Text>
-          <Text color={muted} fontSize="sm" mt={0.5}>
-            ML-powered forecasting — Prophet · XGBoost · Random Forest · EWMA
-          </Text>
-        </Box>
+      <PageHeader
+        title="Demand Prediction"
+        description="ML-powered demand forecasting using Prophet, XGBoost, and Random Forest"
+      >
         {modelInfo && (
           <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
             px={4} py={2.5} boxShadow="sm">
@@ -369,7 +385,7 @@ export default function PredictionsPage() {
             </HStack>
           </Box>
         )}
-      </Flex>
+      </PageHeader>
 
       {/* ── Tabs ──────────────────────────────────────────────────────────── */}
       <Tabs index={tabIndex} onChange={setTabIndex} colorScheme="blue" variant="line">
@@ -391,10 +407,7 @@ export default function PredictionsPage() {
           <TabPanel p={0}>
             <SimpleGrid columns={{ base: 1, lg: 2 }} spacing={5} mb={5}>
               {/* Controls */}
-              <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                  Run Demand Prediction
-                </Text>
+              <SectionCard title="Run Demand Prediction">
                 <VStack spacing={4}>
                   <FormControl isRequired>
                     <FormLabel fontSize="xs" fontWeight="600">Product</FormLabel>
@@ -426,11 +439,11 @@ export default function PredictionsPage() {
                     Run Prediction
                   </Button>
                 </VStack>
-              </Box>
+              </SectionCard>
 
               {/* Result card */}
               {result ? (
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
+                <SectionCard>
                   <Flex justify="space-between" align="flex-start" mb={3}>
                     <Box>
                       <Text fontSize="xs" fontWeight="700" color={muted} textTransform="uppercase" letterSpacing="wide">
@@ -460,7 +473,7 @@ export default function PredictionsPage() {
                     12-Month History + Forecast
                   </Text>
                   <SparkLine history={result.history_used || []} predicted={result.predicted_qty} w={320} h={64} />
-                </Box>
+                </SectionCard>
               ) : (
                 <Flex bg={panelBg} borderRadius="xl" borderWidth="1px" borderColor={border}
                   align="center" justify="center" direction="column" gap={3} minH="180px" p={6}>
@@ -472,10 +485,7 @@ export default function PredictionsPage() {
 
             {/* Weekly breakdown */}
             {(weeklyData || loadingWeek) && result && (
-              <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm" mb={5}>
-                <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                  Weekly Demand Breakdown — {MONTHS[result.month - 1]} {result.year}
-                </Text>
+              <SectionCard title={`Weekly Demand Breakdown — ${MONTHS[result.month - 1]} ${result.year}`} mb={5}>
                 {loadingWeek ? (
                   <Flex justify="center" py={6}><Spinner color="blue.500" /></Flex>
                 ) : (
@@ -509,28 +519,25 @@ export default function PredictionsPage() {
                     </BarChart>
                   </ResponsiveContainer>
                 )}
-              </Box>
+              </SectionCard>
             )}
 
             {/* Supply impact */}
             {result && result.supply_items && result.supply_items.length > 0 && (
-              <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                <Flex justify="space-between" align="center" mb={4}>
-                  <Text fontWeight="700" fontSize="sm" color={nameColor}>
-                    Supply Impact — {result.supply_items.length} Materials Required
-                  </Text>
-                  {(() => {
-                    const ok = result.supply_items.filter(s => Number(s.shortfall) <= 0).length;
-                    const total = result.supply_items.length;
-                    const pct = Math.round((ok / total) * 100);
-                    return (
-                      <Badge colorScheme={pct === 100 ? "green" : pct >= 60 ? "orange" : "red"}
-                        borderRadius="full" px={3}>
-                        {pct}% Ready
-                      </Badge>
-                    );
-                  })()}
-                </Flex>
+              <SectionCard
+                title={`Supply Impact — ${result.supply_items.length} Materials Required`}
+                action={(() => {
+                  const ok = result.supply_items.filter(s => Number(s.shortfall) <= 0).length;
+                  const total = result.supply_items.length;
+                  const pct = Math.round((ok / total) * 100);
+                  return (
+                    <Badge colorScheme={pct === 100 ? "green" : pct >= 60 ? "orange" : "red"}
+                      borderRadius="full" px={3}>
+                      {pct}% Ready
+                    </Badge>
+                  );
+                })()}
+              >
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={3}>
                   {result.supply_items.map(item => {
                     const u = getUrgency(item.shortfall, item.required_qty);
@@ -581,14 +588,13 @@ export default function PredictionsPage() {
                     );
                   })}
                 </SimpleGrid>
-              </Box>
+              </SectionCard>
             )}
           </TabPanel>
 
           {/* ══ PRODUCT RANKING TAB ════════════════════════════════════════ */}
           <TabPanel p={0}>
-            <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm" mb={5}>
-              <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>Rank All Products by Demand</Text>
+            <SectionCard title="Rank All Products by Demand" mb={5}>
               <Flex gap={3} wrap="wrap" align="flex-end">
                 <FormControl maxW="160px">
                   <FormLabel fontSize="xs" fontWeight="600">Month</FormLabel>
@@ -613,7 +619,7 @@ export default function PredictionsPage() {
                     onClick={exportRankingCSV}>Export CSV</Button>
                 )}
               </Flex>
-            </Box>
+            </SectionCard>
 
             {rankLoading && <Flex justify="center" py={10}><Spinner color="blue.500" size="lg" /></Flex>}
 
@@ -636,10 +642,7 @@ export default function PredictionsPage() {
                 </HStack>
 
                 {/* Horizontal bar chart */}
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                  <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                    Demand Ranking — {MONTHS[rankForm.month - 1]} {rankForm.year}
-                  </Text>
+                <SectionCard title={`Demand Ranking — ${MONTHS[rankForm.month - 1]} ${rankForm.year}`}>
                   <ResponsiveContainer width="100%" height={Math.max(200, filteredRank.length * 36)}>
                     <BarChart data={filteredRank} layout="vertical"
                       margin={{ top: 4, right: 60, bottom: 4, left: 120 }}>
@@ -663,10 +666,10 @@ export default function PredictionsPage() {
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
-                </Box>
+                </SectionCard>
 
                 {/* Ranking table */}
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} overflow="hidden" boxShadow="sm">
+                <SectionCard noPadding>
                   <TableContainer maxH="420px" overflowY="auto">
                     <Table size="sm">
                       <Thead bg={theadBg} position="sticky" top={0} zIndex={1}>
@@ -723,7 +726,7 @@ export default function PredictionsPage() {
                       </Tbody>
                     </Table>
                   </TableContainer>
-                </Box>
+                </SectionCard>
               </VStack>
             )}
           </TabPanel>
@@ -755,11 +758,7 @@ export default function PredictionsPage() {
 
               {/* Section 2: Climate & Festival Factors */}
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                  <HStack spacing={2} mb={4}>
-                    <Box as={FiSunrise} color="orange.400" />
-                    <Text fontWeight="700" fontSize="sm" color={nameColor}>Festival & Economic Demand Boosts</Text>
-                  </HStack>
+                <SectionCard title="Festival & Economic Demand Boosts">
                   <VStack align="stretch" spacing={2}>
                     {FESTIVAL_INFO.map(f => (
                       <Flex key={f.month} align="center" gap={3} p={2.5} borderRadius="lg"
@@ -776,13 +775,9 @@ export default function PredictionsPage() {
                       </Flex>
                     ))}
                   </VStack>
-                </Box>
+                </SectionCard>
 
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                  <HStack spacing={2} mb={4}>
-                    <Box as={FiThermometer} color="blue.400" />
-                    <Text fontWeight="700" fontSize="sm" color={nameColor}>Sri Lankan Climate Seasons</Text>
-                  </HStack>
+                <SectionCard title="Sri Lankan Climate Seasons">
                   <VStack align="stretch" spacing={3}>
                     {SL_CLIMATE_SEASONS.map(s => (
                       <Box key={s.name} p={3} borderRadius="lg" bg={panelBg}
@@ -795,24 +790,22 @@ export default function PredictionsPage() {
                       </Box>
                     ))}
                   </VStack>
-                </Box>
+                </SectionCard>
               </SimpleGrid>
 
               {/* Section 3: Historical Sales + Seasonal Pattern */}
-              <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                <Flex justify="space-between" align="center" mb={4}>
-                  <Text fontWeight="700" fontSize="sm" color={nameColor}>Historical Sales Analysis (24 months)</Text>
-                  <HStack spacing={2}>
-                    <Select size="sm" maxW="200px" borderRadius="lg" bg={panelBg}
-                      value={analysisProd}
-                      onChange={e => setAnalysisProd(e.target.value)}
-                      placeholder="All products">
-                      {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </Select>
-                    <IconButton icon={<FiRefreshCw />} size="sm" borderRadius="lg"
-                      isLoading={loadingSeason} onClick={loadSeasonalAnalysis} />
-                  </HStack>
-                </Flex>
+              <SectionCard title="Historical Sales Analysis (24 months)" action={
+                <HStack spacing={2}>
+                  <Select size="sm" maxW="200px" borderRadius="lg" bg={panelBg}
+                    value={analysisProd}
+                    onChange={e => setAnalysisProd(e.target.value)}
+                    placeholder="All products">
+                    {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  </Select>
+                  <IconButton icon={<FiRefreshCw />} size="sm" borderRadius="lg"
+                    isLoading={loadingSeason} onClick={loadSeasonalAnalysis} />
+                </HStack>
+              }>
                 {loadingSeason ? (
                   <Flex justify="center" py={8}><Spinner color="blue.500" /></Flex>
                 ) : seasonal ? (
@@ -872,7 +865,7 @@ export default function PredictionsPage() {
                     </HStack>
                   </>
                 ) : null}
-              </Box>
+              </SectionCard>
             </VStack>
           </TabPanel>
 
@@ -912,8 +905,7 @@ export default function PredictionsPage() {
 
                 {/* Model performance chart */}
                 {accuracy.model_summary.length > 0 && (
-                  <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                    <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>Model MAPE Comparison (lower = better)</Text>
+                  <SectionCard title="Model MAPE Comparison (lower = better)">
                     <ResponsiveContainer width="100%" height={180}>
                       <BarChart data={accuracy.model_summary}>
                         <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
@@ -941,15 +933,12 @@ export default function PredictionsPage() {
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
-                  </Box>
+                  </SectionCard>
                 )}
 
                 {/* Actual vs Predicted chart */}
                 {accuracy.predictions.length > 0 && (
-                  <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} p={5} boxShadow="sm">
-                    <Text fontWeight="700" fontSize="sm" color={nameColor} mb={4}>
-                      Actual vs Predicted
-                    </Text>
+                  <SectionCard title="Actual vs Predicted">
                     <ResponsiveContainer width="100%" height={220}>
                       <BarChart data={accuracy.predictions.slice(0, 20)}
                         margin={{ top: 5, right: 10, bottom: 30, left: 0 }}>
@@ -963,18 +952,11 @@ export default function PredictionsPage() {
                         <Bar dataKey="actual_qty"    name="Actual"    fill="#22C55E" radius={[3, 3, 0, 0]} maxBarSize={20} />
                       </BarChart>
                     </ResponsiveContainer>
-                  </Box>
+                  </SectionCard>
                 )}
 
                 {/* Predictions table with record-actual */}
-                <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border} overflow="hidden" boxShadow="sm">
-                  <Flex px={5} py={3} bg={theadBg} borderBottomWidth="1px" borderColor={border}
-                    justify="space-between" align="center">
-                    <Text fontWeight="700" fontSize="sm" color={nameColor}>Prediction History</Text>
-                    <Text fontSize="xs" color={muted}>
-                      {accuracy.total_with_actuals} with actuals recorded
-                    </Text>
-                  </Flex>
+                <SectionCard title="Prediction History" action={<Text fontSize="xs" color={muted}>{accuracy.total_with_actuals} with actuals recorded</Text>} noPadding>
                   <TableContainer maxH="400px" overflowY="auto">
                     <Table size="sm">
                       <Thead bg={theadBg} position="sticky" top={0} zIndex={1}>
@@ -1012,10 +994,17 @@ export default function PredictionsPage() {
                               </Badge>
                             </Td>
                             <Td>
-                              <Tooltip label="Update actual" hasArrow>
-                                <IconButton icon={<FiEdit2 />} size="xs" variant="ghost"
-                                  borderRadius="md" onClick={() => openRecord(pred)} />
-                              </Tooltip>
+                              <HStack spacing={1}>
+                                <Tooltip label="Update actual" hasArrow>
+                                  <IconButton icon={<FiEdit2 />} size="xs" variant="ghost"
+                                    borderRadius="md" onClick={() => openRecord(pred)} />
+                                </Tooltip>
+                                <Tooltip label="Delete prediction" hasArrow>
+                                  <IconButton icon={<FiTrash2 />} size="xs" variant="ghost"
+                                    colorScheme="red" borderRadius="md"
+                                    onClick={() => { setDeleteTarget(pred); deleteDlg.onOpen(); }} />
+                                </Tooltip>
+                              </HStack>
                             </Td>
                           </Tr>
                         ))}
@@ -1035,7 +1024,7 @@ export default function PredictionsPage() {
                       </Tbody>
                     </Table>
                   </TableContainer>
-                </Box>
+                </SectionCard>
 
                 {/* All predictions with missing actuals */}
                 <MissingActualsPanel onRecord={openRecord} toast={toast}
@@ -1148,6 +1137,26 @@ export default function PredictionsPage() {
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      {/* ── Delete Prediction Confirmation ──────────────────────────────────── */}
+      <AlertDialog isOpen={deleteDlg.isOpen} onClose={deleteDlg.onClose}
+        leastDestructiveRef={deleteRef} isCentered>
+        <AlertDialogOverlay backdropFilter="blur(4px)">
+          <AlertDialogContent borderRadius="16px">
+            <AlertDialogHeader fontSize="md" fontWeight="700">Delete Prediction</AlertDialogHeader>
+            <AlertDialogBody fontSize="sm">
+              Permanently delete the <strong>{deleteTarget?.product_name}</strong> prediction for{" "}
+              <strong>{deleteTarget?.month_label}</strong>? This cannot be undone.
+            </AlertDialogBody>
+            <AlertDialogFooter gap={3}>
+              <Button ref={deleteRef} onClick={deleteDlg.onClose} size="sm">Keep</Button>
+              <Button colorScheme="red" onClick={confirmDeletePrediction} size="sm">
+                Yes, Delete
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialogOverlay>
+      </AlertDialog>
     </VStack>
   );
 }

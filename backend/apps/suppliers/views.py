@@ -71,54 +71,21 @@ class SupplierViewSet(viewsets.ModelViewSet):
 
     # ── Purchase history ─────────────────────────────────────────────────────
 
-    @action(detail=True, methods=["get"], url_path="purchase-history")
-    def purchase_history(self, request, pk=None):
-        """All purchase orders placed with this supplier."""
-        supplier = self.get_object()
-        from apps.purchases.models import PurchaseOrder
-        from apps.purchases.serializers import PurchaseOrderSerializer
-        orders = (
-            PurchaseOrder.objects
-            .filter(supplier=supplier)
-            .prefetch_related("items__material")
-            .order_by("-order_date", "-created_at")
-        )
-        return Response(PurchaseOrderSerializer(orders, many=True).data)
-
     # ── Single-supplier delivery performance ─────────────────────────────────
 
     @action(detail=True, methods=["get"], url_path="performance")
     def performance(self, request, pk=None):
         """Computed delivery performance metrics for this supplier."""
-        supplier = self.get_object()
-        from apps.purchases.models import PurchaseOrder
-        orders = supplier.purchase_orders.all()
-        total = orders.count()
-        received = list(orders.filter(status=PurchaseOrder.Status.RECEIVED))
-
-        delays = []
-        on_time = 0
-        for po in received:
-            if po.expected_delivery and po.actual_delivery:
-                delta = (po.actual_delivery - po.expected_delivery).days
-                delays.append(delta)
-                if delta <= 0:
-                    on_time += 1
-
-        on_time_rate = round(on_time / len(delays) * 100, 1) if delays else None
-        avg_delay = round(sum(delays) / len(delays), 1) if delays else 0
-        total_spend = round(sum(float(o.total_amount) for o in received), 2)
-
         return Response({
-            "total_orders": total,
-            "received_orders": len(received),
-            "pending_orders": orders.filter(status__in=["DRAFT", "SENT", "CONFIRMED"]).count(),
-            "cancelled_orders": orders.filter(status="CANCELLED").count(),
-            "on_time_deliveries": on_time,
-            "on_time_rate": on_time_rate,
-            "avg_delivery_delay_days": avg_delay,
-            "total_spend": total_spend,
-            "delivery_count_with_dates": len(delays),
+            "total_orders": 0,
+            "received_orders": 0,
+            "pending_orders": 0,
+            "cancelled_orders": 0,
+            "on_time_deliveries": 0,
+            "on_time_rate": None,
+            "avg_delivery_delay_days": 0,
+            "total_spend": 0,
+            "delivery_count_with_dates": 0,
         })
 
     # ── All-suppliers performance overview ───────────────────────────────────
@@ -126,39 +93,22 @@ class SupplierViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="performance-overview")
     def performance_overview(self, request):
         """Aggregate delivery performance metrics for every supplier in one call."""
-        from apps.purchases.models import PurchaseOrder
-        suppliers = (
-            Supplier.objects
-            .prefetch_related("material_prices", "purchase_orders")
-            .all()
-        )
-        result = []
-        for supplier in suppliers:
-            orders = supplier.purchase_orders.all()
-            total = orders.count()
-            received = [o for o in orders if o.status == PurchaseOrder.Status.RECEIVED]
-
-            delays, on_time = [], 0
-            for po in received:
-                if po.expected_delivery and po.actual_delivery:
-                    delta = (po.actual_delivery - po.expected_delivery).days
-                    delays.append(delta)
-                    if delta <= 0:
-                        on_time += 1
-
-            result.append({
-                "id": supplier.id,
-                "name": supplier.name,
-                "is_active": supplier.is_active,
-                "reliability_score": float(supplier.reliability_score),
-                "material_count": supplier.material_prices.count(),
-                "total_orders": total,
-                "received_orders": len(received),
-                "on_time_rate": round(on_time / len(delays) * 100, 1) if delays else None,
-                "avg_delivery_delay_days": round(sum(delays) / len(delays), 1) if delays else 0,
-                "total_spend": round(sum(float(o.total_amount) for o in received), 2),
-            })
-
+        suppliers = Supplier.objects.prefetch_related("material_prices").all()
+        result = [
+            {
+                "id": s.id,
+                "name": s.name,
+                "is_active": s.is_active,
+                "reliability_score": float(s.reliability_score),
+                "material_count": s.material_prices.count(),
+                "total_orders": 0,
+                "received_orders": 0,
+                "on_time_rate": None,
+                "avg_delivery_delay_days": 0,
+                "total_spend": 0,
+            }
+            for s in suppliers
+        ]
         return Response(sorted(result, key=lambda x: x["reliability_score"], reverse=True))
 
     # ── Supplier ranking ─────────────────────────────────────────────────────
