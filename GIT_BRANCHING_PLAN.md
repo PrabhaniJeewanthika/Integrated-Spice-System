@@ -1,4 +1,4 @@
-# Git Branching & GitHub Plan — Integrated Spice Operations System
+se # Git Branching & GitHub Plan — Integrated Spice Operations System
 
 > A branch-wise development plan for the 3-member team (IIT 21). It uses a
 > simple **Git Flow** style model that matches your 6 sprints and modules.

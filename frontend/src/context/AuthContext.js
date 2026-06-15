@@ -1,91 +1,69 @@
 import { createContext, useContext, useEffect, useState } from "react";
-
-/**
- * AuthContext
- * -----------
- * Provides authentication state across the app.
- *
- * NOTE (Sprint 1): Authentication is MOCKED here so we can build and test the
- * UI/navigation flow. In Sprint 2 the `login` function will be replaced with a
- * real call to the Django REST API (JWT + MFA) and the user will be loaded
- * from a token instead of localStorage demo data.
- */
+import { loginRequest, fetchCurrentUser, logoutRequest } from "../api/auth";
+import { getAccessToken } from "../api/client";
 
 const AuthContext = createContext(null);
 
-// Demo accounts for Sprint 1 (frontend-only). Remove in Sprint 2.
-const DEMO_USERS = [
-  { username: "admin", password: "admin123", name: "System Admin", role: "Admin" },
-  { username: "staff", password: "staff123", name: "Production Staff", role: "Production Staff" },
-  { username: "order", password: "order123", name: "Order Manager", role: "Order Manager" },
-];
-
-const STORAGE_KEY = "spice_auth_user";
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore session on first load
+  // Restore session on first load if a stored token exists
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
+    async function restore() {
+      if (!getAccessToken()) { setLoading(false); return; }
       try {
-        setUser(JSON.parse(saved));
+        const me = await fetchCurrentUser();
+        setUser(me);
       } catch {
-        localStorage.removeItem(STORAGE_KEY);
+        logoutRequest();
+      } finally {
+        setLoading(false);
       }
     }
-    setLoading(false);
+    restore();
   }, []);
 
   /**
-   * Mock login. Returns { success, error }.
-   * Sprint 2: replace with POST /api/auth/login/ (returns JWT tokens).
+   * Login. Returns:
+   *   { success: true }                          — logged in normally
+   *   { success: false, mfa_required: true, mfa_token } — MFA step needed
+   *   { success: false, error: "..." }           — error
    */
-  const login = async ({ username, password }) => {
-    // Simulate a small network delay for realistic UX
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const match = DEMO_USERS.find(
-      (u) => u.username === username && u.password === password
-    );
-
-    if (!match) {
-      return { success: false, error: "Invalid username or password." };
+  const login = async ({ username, password, remember_me = false }) => {
+    try {
+      const result = await loginRequest({ username, password, remember_me });
+      // MFA gate — result has mfa_required flag, not a user object
+      if (result?.mfa_required) {
+        return { success: false, mfa_required: true, mfa_token: result.mfa_token };
+      }
+      setUser(result);
+      return { success: true };
+    } catch (err) {
+      const data   = err?.response?.data;
+      const status = err?.response?.status;
+      const error  =
+        status === 403 ? (data?.error || "Account is locked.")
+        : status === 401 ? "Invalid username or password."
+        : data?.detail || data?.error || "Unable to sign in. Please check your connection and try again.";
+      return { success: false, error };
     }
-
-    const sessionUser = {
-      username: match.username,
-      name: match.name,
-      role: match.role,
-    };
-    setUser(sessionUser);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionUser));
-    return { success: true };
   };
 
   const logout = () => {
+    logoutRequest();   // also hits /api/auth/logout/ to blacklist token
     setUser(null);
-    localStorage.removeItem(STORAGE_KEY);
   };
 
-  const value = {
-    user,
-    loading,
-    isAuthenticated: Boolean(user),
-    login,
-    logout,
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, loading, isAuthenticated: Boolean(user), login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
-// Convenience hook
 export function useAuth() {
   const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error("useAuth must be used within an <AuthProvider>");
-  }
+  if (!ctx) throw new Error("useAuth must be used within <AuthProvider>");
   return ctx;
 }

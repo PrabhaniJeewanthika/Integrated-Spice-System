@@ -1,0 +1,109 @@
+version: "3.9"
+
+# ── Paradise Spices — Full Stack Docker Compose ────────────────────────────
+# Services: PostgreSQL · Redis · Django API · Celery Worker · React Frontend
+#
+# Quick start:
+#   cp backend/.env.example backend/.env   # fill in secrets
+#   docker compose up --build
+#   docker compose exec backend python manage.py seed_all
+#   docker compose exec backend python manage.py train_models
+#
+# Access:
+#   Frontend  → http://localhost:3000
+#   API       → http://localhost:8000/api/
+#   Admin     → http://localhost:8000/admin/
+# ──────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL database ──────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${DB_NAME:-spicedb}
+      POSTGRES_USER:     ${DB_USER:-spiceuser}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-spicepass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-spiceuser} -d ${DB_NAME:-spicedb}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis (Celery broker + result backend) ───────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Django REST API ──────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4"
+    env_file: ./backend/.env
+    environment:
+      DB_HOST:     db
+      REDIS_URL:   redis://redis:6379/0
+      CELERY_ALWAYS_EAGER: "False"
+    volumes:
+      - media_files:/app/media
+      - static_files:/app/staticfiles
+      - ml_models:/app/ml_models
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── Celery Worker (background tasks: SMS, report jobs) ───────────────────
+  celery:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: celery -A config worker --loglevel=info --concurrency=2
+    env_file: ./backend/.env
+    environment:
+      DB_HOST:   db
+      REDIS_URL: redis://redis:6379/0
+      CELERY_ALWAYS_EAGER: "False"
+    volumes:
+      - media_files:/app/media
+      - ml_models:/app/ml_models
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── React Frontend (served via Nginx) ────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  media_files:
+  static_files:
+  ml_models:
