@@ -27,6 +27,7 @@ import { productsApi } from "../../api/products";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Scanner CSS overrides ─────────────────────────────────────────────────────
 const SCANNER_CSS = `
@@ -358,7 +359,15 @@ export default function BarcodesPage() {
 
   const deleteLogRef = useRef();
   const deleteLogDlg = useDisclosure();
+  const confirmDisc  = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const toast = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   // ── Loaders ───────────────────────────────────────────────────────────────────
   const loadCatalog = useCallback(async () => {
@@ -827,7 +836,21 @@ export default function BarcodesPage() {
 
                     <Button w="full" colorScheme="blue" borderRadius="10px" fontWeight="700"
                       leftIcon={<FiZap />} isLoading={scanning}
-                      onClick={() => submitScan()}>
+                      onClick={() => {
+                        if (scanAction === "LOOKUP") {
+                          submitScan();
+                        } else {
+                          const actionLabel = scanAction === "STOCK_IN" ? "Stock In" : "Stock Out";
+                          const qty = scanQuantity ? ` ${scanQuantity} units` : "";
+                          askConfirm(
+                            `Confirm ${actionLabel}`,
+                            `Record${qty} for barcode "${manualBarcode || "scanned"}" as ${actionLabel}?`,
+                            () => submitScan(),
+                            `Confirm ${actionLabel}`,
+                            scanAction === "STOCK_IN" ? "green" : "orange"
+                          );
+                        }
+                      }}>
                       Submit Scan
                     </Button>
                   </VStack>
@@ -1141,6 +1164,17 @@ export default function BarcodesPage() {
           </TabPanel>
         </TabPanels>
       </Tabs>
+
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={scanning}
+      />
 
       {/* ── Delete Log Confirmation ──────────────────────────────────────────── */}
       <AlertDialog isOpen={deleteLogDlg.isOpen} onClose={deleteLogDlg.onClose}

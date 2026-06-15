@@ -15,6 +15,7 @@ import { notificationsApi } from "../../api/notifications";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import { suppliersApi } from "../../api/suppliers";
 import PageHeader from "../../components/PageHeader";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 const TYPE_META = {
   LOW_STOCK:    { color: "orange", icon: FiAlertTriangle, label: "Low Stock" },
@@ -104,8 +105,16 @@ export default function NotificationsPage() {
   const [phone, setPhone]                 = useState("");
   const [smsSent, setSmsSent]             = useState(null);
 
-  const smsModal = useDisclosure();
-  const toast    = useToast();
+  const smsModal    = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
+  const toast = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   const load = useCallback(async () => {
     try {
@@ -228,7 +237,8 @@ export default function NotificationsPage() {
         </Select>
         <Tooltip label="Scan for low stock now">
           <Button size="sm" leftIcon={<FiRefreshCw />} colorScheme="orange" variant="outline"
-            isLoading={scanning} onClick={scanLowStock}>
+            isLoading={scanning}
+            onClick={() => askConfirm("Scan Low Stock", "Scan inventory and create low-stock alerts for materials below reorder level?", scanLowStock, "Scan Now", "orange")}>
             Scan Stock
           </Button>
         </Tooltip>
@@ -402,7 +412,13 @@ export default function NotificationsPage() {
                   leftIcon={<FiSend />}
                   isLoading={sending}
                   loadingText="Sending…"
-                  onClick={sendSms}
+                  onClick={() => askConfirm(
+                    "Send Supply SMS",
+                    `Send SMS to ${bestSupplier?.supplier_name || phone} for ${requiredQty} units of ${smsTarget?.name}?`,
+                    sendSms,
+                    "Send SMS",
+                    "blue"
+                  )}
                   borderRadius="lg"
                   isDisabled={!phone.trim() || loadingSupplier}
                 >
@@ -413,6 +429,16 @@ export default function NotificationsPage() {
           </ModalFooter>
         </ModalContent>
       </Modal>
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={scanning || sending}
+      />
     </VStack>
   );
 }

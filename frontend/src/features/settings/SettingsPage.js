@@ -28,6 +28,7 @@ import {
   getUsers, createUser, updateUser, deleteUser,
 } from "../../api/auth";
 import PageHeader from "../../components/PageHeader";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Role config ───────────────────────────────────────────────────────────────
 const ROLE_META = {
@@ -143,12 +144,20 @@ function InstallPWAButton() {
 function ProfileTab({ user }) {
   const toast = useToast();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const [form, setForm] = useState({
     first_name: user.first_name || "",
     last_name:  user.last_name  || "",
     email:      user.email      || "",
   });
   const [saving, setSaving] = useState(false);
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
   const roleMeta = ROLE_META[user.role] || ROLE_META["Production Staff"];
   const joined = user.date_joined
     ? new Date(user.date_joined).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
@@ -249,10 +258,22 @@ function ProfileTab({ user }) {
           <ModalFooter gap={3} borderTop="1px solid" borderColor="gray.100">
             <Button variant="ghost" onClick={onClose} size="sm">Cancel</Button>
             <Button colorScheme="spice" size="sm" leftIcon={<FiSave />}
-              onClick={handleSave} isLoading={saving}>Save Changes</Button>
+              onClick={() => askConfirm("Save Profile", "Save changes to your profile?", handleSave, "Save Changes", "green")}>
+              Save Changes
+            </Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </VStack>
   );
 }
@@ -403,12 +424,20 @@ function MFASection({ user, onMFAChange }) {
 function SecurityTab() {
   const { user } = useAuth();
   const toast = useToast();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const [form, setForm]     = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [mfaEnabled, setMfaEnabled] = useState(user?.mfa_enabled ?? false);
   const [logs, setLogs]     = useState([]);
   const [logsLoading, setLogsLoading] = useState(true);
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   useEffect(() => {
     getActivityLog()
@@ -474,8 +503,9 @@ function SecurityTab() {
               <Text fontSize="xs" color="gray.400" mt={1}>{strength.label}</Text>
             </Box>
           )}
-          <Button colorScheme="spice" leftIcon={<FiSave />} onClick={handleSubmit}
-            isLoading={saving} loadingText="Updating…" alignSelf="flex-start">
+          <Button colorScheme="spice" leftIcon={<FiSave />} alignSelf="flex-start"
+            isLoading={saving} loadingText="Updating…"
+            onClick={() => askConfirm("Update Password", "Are you sure you want to change your password?", handleSubmit, "Update Password", "blue")}>
             Update Password
           </Button>
         </VStack>
@@ -524,6 +554,16 @@ function SecurityTab() {
           </Box>
         )}
       </SectionCard>
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </VStack>
   );
 }
@@ -734,11 +774,19 @@ const BLANK_FORM = { first_name: "", last_name: "", username: "", email: "", pas
 // ── User form modal (create + edit) ──────────────────────────────────────────
 function UserFormModal({ isOpen, onClose, editUser, onSaved }) {
   const toast            = useToast();
+  const confirmDisc      = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const [form, setForm]  = useState(BLANK_FORM);
   const [errors, setErrors] = useState({});
   const [showPw, setShowPw] = useState(false);
   const [saving, setSaving] = useState(false);
   const isEdit = Boolean(editUser);
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   useEffect(() => {
     if (isOpen) {
@@ -844,11 +892,30 @@ function UserFormModal({ isOpen, onClose, editUser, onSaved }) {
         <ModalFooter pt={2} gap={2}>
           <Button size="sm" variant="ghost" onClick={onClose}>Cancel</Button>
           <Button size="sm" colorScheme="spice" leftIcon={<FiSave />}
-            isLoading={saving} loadingText="Saving…" onClick={handleSave}>
+            isLoading={saving} loadingText="Saving…"
+            onClick={() => askConfirm(
+              isEdit ? "Save Changes" : "Create User",
+              isEdit
+                ? `Save changes to ${form.first_name || form.username || "this user"}?`
+                : `Create new user "${form.username}"?`,
+              handleSave,
+              isEdit ? "Save Changes" : "Create User",
+              "blue"
+            )}>
             {isEdit ? "Save Changes" : "Create User"}
           </Button>
         </ModalFooter>
       </ModalContent>
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </Modal>
   );
 }

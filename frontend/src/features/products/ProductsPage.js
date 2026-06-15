@@ -26,6 +26,7 @@ import { productsApi } from "../../api/products";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 function drfError(err, fallback = "Something went wrong.") {
   const d = err?.response?.data;
@@ -252,7 +253,18 @@ export default function ProductsPage() {
   const imageModal   = useDisclosure();
   const deleteDialog = useDisclosure();
   const adjustModal  = useDisclosure();
+  const confirmDisc  = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const toast        = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() {
+    confirmDisc.onClose();
+    confirmState?.action();
+  }
 
   const matStockMap = useMemo(() => {
     const m = {};
@@ -1058,8 +1070,16 @@ export default function ProductsPage() {
           </ModalBody>
           <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
             <Button variant="ghost" onClick={prodModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="blue" isLoading={saving} onClick={saveProduct}
-              isDisabled={!form.name} leftIcon={editing ? <FiEdit2 /> : <FiPlus />}>
+            <Button colorScheme="blue" isDisabled={!form.name} leftIcon={editing ? <FiEdit2 /> : <FiPlus />}
+              onClick={() => askConfirm(
+                editing ? "Save Changes" : "Create Product",
+                editing
+                  ? `Save changes to "${form.name}"?`
+                  : `Add "${form.name}" as a new product?`,
+                saveProduct,
+                editing ? "Save Changes" : "Create Product",
+                "blue"
+              )}>
               {editing ? "Save Changes" : "Create Product"}
             </Button>
           </ModalFooter>
@@ -1198,7 +1218,7 @@ export default function ProductsPage() {
                             </Td>
                             <Td>
                               <IconButton icon={<FiTrash2 />} size="xs" variant="ghost" colorScheme="red"
-                                onClick={() => removeRecipeItem(item.id)} aria-label="Remove" />
+                                onClick={() => askConfirm("Remove Ingredient", `Remove "${item.material_name}" from the recipe?`, () => removeRecipeItem(item.id), "Remove", "red")} aria-label="Remove" />
                             </Td>
                           </Tr>
                         );
@@ -1227,8 +1247,9 @@ export default function ProductsPage() {
                     <NumberInputField placeholder="0" borderRadius="8px" bg={inputBg} />
                   </NumberInput>
                 </FormControl>
-                <Button size="sm" colorScheme="blue" isLoading={saving}
-                  onClick={addRecipeItem} leftIcon={<FiPlus />}>Add</Button>
+                <Button size="sm" colorScheme="blue"
+                  onClick={() => askConfirm("Add Ingredient", "Add this ingredient to the recipe?", addRecipeItem, "Add", "blue")}
+                  leftIcon={<FiPlus />}>Add</Button>
               </HStack>
             </VStack>
           </ModalBody>
@@ -1295,13 +1316,31 @@ export default function ProductsPage() {
           </ModalBody>
           <ModalFooter gap={3}>
             <Button variant="ghost" onClick={adjustModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme={adjType === "add" ? "green" : "red"} isLoading={saving}
-              onClick={submitAdjust} isDisabled={!adjAmount}>
+            <Button colorScheme={adjType === "add" ? "green" : "red"} isDisabled={!adjAmount}
+              onClick={() => askConfirm(
+                "Confirm Stock Adjustment",
+                `${adjType === "add" ? "Add" : "Reduce"} ${adjAmount} ${adjustTarget?.unit} ${adjType === "add" ? "to" : "from"} "${adjustTarget?.name}" stock?`,
+                submitAdjust,
+                "Confirm Adjustment",
+                adjType === "add" ? "green" : "red"
+              )}>
               Confirm Adjustment
             </Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      {/* ── Confirm Dialog ───────────────────────────────────────────────────── */}
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
 
     </VStack>
   );

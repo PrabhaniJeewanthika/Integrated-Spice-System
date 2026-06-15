@@ -27,6 +27,7 @@ import { ordersApi } from "../../api/orders";
 import { productsApi } from "../../api/products";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 function drfError(err, fallback = "Something went wrong.") {
   const d = err?.response?.data;
@@ -368,7 +369,18 @@ export default function OrdersPage() {
   const editModal   = useDisclosure();
   const cancelDlg   = useDisclosure();
   const deleteDlg   = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const toast       = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() {
+    confirmDisc.onClose();
+    confirmState?.action();
+  }
 
   // ── Debounce search input ─────────────────────────────────────────────────
   useEffect(() => {
@@ -1195,10 +1207,14 @@ export default function OrdersPage() {
           </ModalBody>
           <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
             <Button variant="ghost" onClick={createModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="blue" isLoading={saving} onClick={createOrder}
+            <Button colorScheme="blue" leftIcon={<FiPlus />}
               isDisabled={!createForm.customer_name || !createForm.product ||
                           !createForm.quantity || !createForm.order_date}
-              leftIcon={<FiPlus />}>
+              onClick={() => askConfirm(
+                "Create Order",
+                `Create a new order for "${createForm.customer_name}"?`,
+                createOrder, "Create Order", "blue"
+              )}>
               Create Order
             </Button>
           </ModalFooter>
@@ -1221,8 +1237,12 @@ export default function OrdersPage() {
           </ModalBody>
           <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
             <Button variant="ghost" onClick={editModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="blue" isLoading={saving} onClick={saveEdit}
-              leftIcon={<FiEdit2 />}>Save Changes</Button>
+            <Button colorScheme="blue" leftIcon={<FiEdit2 />}
+              onClick={() => askConfirm(
+                "Save Order Changes",
+                `Save changes to Order #${editOrder?.id}?`,
+                saveEdit, "Save Changes", "blue"
+              )}>Save Changes</Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
@@ -1266,6 +1286,18 @@ export default function OrdersPage() {
           </AlertDialogContent>
         </AlertDialogOverlay>
       </AlertDialog>
+
+      {/* ── Confirm Dialog ───────────────────────────────────────────────────── */}
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </VStack>
   );
 }

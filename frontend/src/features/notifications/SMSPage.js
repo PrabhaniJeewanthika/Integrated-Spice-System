@@ -27,6 +27,7 @@ import { suppliersApi }     from "../../api/suppliers";
 import { rawMaterialsApi }  from "../../api/rawMaterials";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const COMPANY = "Paradise Spices & Herbs";
@@ -157,6 +158,15 @@ export default function SMSPage() {
   const [sending,    setSending]    = useState(false);
   const [statsLoading, setStatsLoading] = useState(false);
   const [histLoading,  setHistLoading]  = useState(false);
+
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "blue") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   // ── History filters ───────────────────────────────────────────────────────
   const [histType,   setHistType]   = useState("");
@@ -448,8 +458,18 @@ export default function SMSPage() {
                   )}
 
                   <Button colorScheme="blue" leftIcon={<FiSend />} borderRadius="10px"
-                    isLoading={sending} onClick={sendSupplierSms}
-                    isDisabled={!supplierPhone.trim()}>
+                    isLoading={sending}
+                    isDisabled={!supplierPhone.trim()}
+                    onClick={() => {
+                      const s = suppliers.find(x => String(x.id) === selSupplierId);
+                      askConfirm(
+                        "Send Supplier SMS",
+                        `Send ${SUPPLIER_TYPES.find(t => t.key === supplierSmsType)?.label} SMS to ${s?.name || supplierPhone}?`,
+                        sendSupplierSms,
+                        "Send SMS",
+                        "blue"
+                      );
+                    }}>
                     Send SMS
                   </Button>
                 </VStack>
@@ -593,8 +613,15 @@ export default function SMSPage() {
                   )}
 
                   <Button colorScheme="blue" leftIcon={<FiSend />} borderRadius="10px"
-                    isLoading={sending} onClick={sendInternalSms}
-                    isDisabled={!internalPhone.trim()}>
+                    isLoading={sending}
+                    isDisabled={!internalPhone.trim()}
+                    onClick={() => askConfirm(
+                      "Send Internal SMS",
+                      `Send ${INTERNAL_TYPES.find(t => t.key === internalSmsType)?.label} to ${recipientName || internalPhone}?`,
+                      sendInternalSms,
+                      "Send SMS",
+                      "blue"
+                    )}>
                     Send SMS
                   </Button>
                 </VStack>
@@ -789,6 +816,16 @@ export default function SMSPage() {
 
         </TabPanels>
       </Tabs>
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={sending}
+      />
     </VStack>
   );
 }

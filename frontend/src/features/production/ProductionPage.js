@@ -24,6 +24,7 @@ import {
 import { GiFactory, GiHerbsBundle } from "react-icons/gi";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar,
   XAxis, YAxis, CartesianGrid, Tooltip as ReTooltip, Cell,
@@ -395,7 +396,18 @@ export default function ProductionPage() {
   const completeModal = useDisclosure();
   const qcModal       = useDisclosure();
   const deleteDlg     = useDisclosure();
+  const confirmDisc   = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const toast         = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() {
+    confirmDisc.onClose();
+    confirmState?.action();
+  }
   const cancelRef     = useRef();
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -1118,8 +1130,8 @@ export default function ProductionPage() {
           </ModalBody>
           <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
             <Button variant="ghost" onClick={batchModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="blue" isLoading={saving} onClick={createBatch}
-              isDisabled={!form.product || !form.planned_qty} leftIcon={<FiPlus />}>
+            <Button colorScheme="blue" isDisabled={!form.product || !form.planned_qty} leftIcon={<FiPlus />}
+              onClick={() => askConfirm("Start Production Batch", `Start a new production batch for ${form.planned_qty} units?`, createBatch, "Start Batch", "blue")}>
               Start Batch
             </Button>
           </ModalFooter>
@@ -1224,8 +1236,12 @@ export default function ProductionPage() {
               </ModalBody>
               <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
                 <Button variant="ghost" onClick={completeModal.onClose} size="sm">Cancel</Button>
-                <Button colorScheme="green" isLoading={saving} onClick={completeBatch}
-                  leftIcon={<FiCheck />} isDisabled={hasShortage && qty > 0}>
+                <Button colorScheme="green" leftIcon={<FiCheck />} isDisabled={hasShortage && qty > 0}
+                  onClick={() => askConfirm(
+                    "Complete Batch",
+                    `Mark Batch #${completingBatch?.id} complete with ${actualQty} units? Raw materials will be deducted from inventory.`,
+                    completeBatch, "Confirm & Complete", "green"
+                  )}>
                   Confirm &amp; Complete
                 </Button>
               </ModalFooter>
@@ -1315,7 +1331,8 @@ export default function ProductionPage() {
           </ModalBody>
           <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
             <Button variant="ghost" onClick={qcModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="orange" isLoading={saving} onClick={submitQC} leftIcon={<FiCheck />}>
+            <Button colorScheme="orange" leftIcon={<FiCheck />}
+              onClick={() => askConfirm("Save QC Record", `Save quality inspection record for Batch #${qcBatch?.id} with result "${qcForm.result}"?`, submitQC, "Save QC Record", "orange")}>
               Save QC Record
             </Button>
           </ModalFooter>
@@ -1341,6 +1358,18 @@ export default function ProductionPage() {
           </AlertDialogContent>
         </AlertDialogOverlay>
       </AlertDialog>
+
+      {/* ── Confirm Dialog ───────────────────────────────────────────────────── */}
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </VStack>
   );
 }

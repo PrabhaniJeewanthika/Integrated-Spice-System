@@ -17,6 +17,7 @@ import {
 import { backupApi } from "../../api/backup";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmtBytes = b => {
@@ -182,9 +183,17 @@ function ScheduleSubTab({ type, theme }) {
   const [running, setRunning] = useState(false);
   const { rows, loading, reload } = useBackups(type);
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const [selRecord, setSelRecord] = useState(null);
   const [restoring, setRestoring] = useState(false);
   const toast = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   const loadSched = useCallback(async () => {
     try { const r = await backupApi.getSchedule(); setSched(r.data); }
@@ -230,15 +239,27 @@ function ScheduleSubTab({ type, theme }) {
   }
 
   async function handleDelete(r) {
-    if (!window.confirm(`Delete backup #${r.id}?`)) return;
-    try { await backupApi.remove(r.id); await reload(); toast({ title: "Deleted", status: "info", duration: 2000 }); }
-    catch { toast({ title: "Delete failed", status: "error", duration: 2000 }); }
+    askConfirm(
+      "Delete Backup",
+      `Permanently delete backup #${r.id}? This cannot be undone.`,
+      async () => {
+        try { await backupApi.remove(r.id); await reload(); toast({ title: "Deleted", status: "info", duration: 2000 }); }
+        catch { toast({ title: "Delete failed", status: "error", duration: 2000 }); }
+      },
+      "Delete",
+      "red"
+    );
   }
 
   return (
     <VStack spacing={5} align="stretch">
       {/* Schedule config card */}
-      <SectionCard title={`${label} Backup Schedule`} action={<Button size="sm" leftIcon={<FiPlay />} colorScheme="green" onClick={runNow} isLoading={running}>Run {label} Backup Now</Button>}>
+      <SectionCard title={`${label} Backup Schedule`} action={
+        <Button size="sm" leftIcon={<FiPlay />} colorScheme="green" isLoading={running}
+          onClick={() => askConfirm(`Run ${label} Backup`, `Run a ${label.toLowerCase()} backup now?`, runNow, `Run ${label} Backup`, "green")}>
+          Run {label} Backup Now
+        </Button>
+      }>
         {!sched ? <Center py={4}><Spinner /></Center> : (
           <VStack spacing={4} align="stretch">
             <FormControl display="flex" alignItems="center" gap={3}>
@@ -306,6 +327,16 @@ function ScheduleSubTab({ type, theme }) {
 
       <RestoreModal record={selRecord} isOpen={isOpen} onClose={onClose}
         onConfirm={handleRestore} loading={restoring} />
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={running}
+      />
     </VStack>
   );
 }
@@ -315,9 +346,17 @@ function ManualBackupTab({ theme }) {
   const [creating, setCreating] = useState(false);
   const { rows, loading, reload } = useBackups("MANUAL");
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const [selRecord, setSelRecord] = useState(null);
   const [restoring, setRestoring] = useState(false);
   const toast = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() { confirmDisc.onClose(); confirmState?.action(); }
 
   async function handleCreate() {
     setCreating(true);
@@ -343,9 +382,16 @@ function ManualBackupTab({ theme }) {
   }
 
   async function handleDelete(r) {
-    if (!window.confirm(`Delete backup #${r.id}?`)) return;
-    try { await backupApi.remove(r.id); await reload(); toast({ title: "Deleted", status: "info", duration: 2000 }); }
-    catch { toast({ title: "Delete failed", status: "error", duration: 2000 }); }
+    askConfirm(
+      "Delete Backup",
+      `Permanently delete backup #${r.id}? This cannot be undone.`,
+      async () => {
+        try { await backupApi.remove(r.id); await reload(); toast({ title: "Deleted", status: "info", duration: 2000 }); }
+        catch { toast({ title: "Delete failed", status: "error", duration: 2000 }); }
+      },
+      "Delete",
+      "red"
+    );
   }
 
   return (
@@ -371,7 +417,8 @@ function ManualBackupTab({ theme }) {
           <AlertIcon boxSize={4} />
           Backup includes: full database (JSON fixture) + media files. Average time: 5–30 seconds.
         </Alert>
-        <Button colorScheme="blue" leftIcon={<FiDatabase />} onClick={handleCreate} isLoading={creating}>
+        <Button colorScheme="blue" leftIcon={<FiDatabase />} isLoading={creating}
+          onClick={() => askConfirm("Create Backup", `Create a manual ${form.storage_type.toLowerCase()} backup now?`, handleCreate, "Create Backup", "blue")}>
           Create Backup Now
         </Button>
       </SectionCard>
@@ -386,6 +433,16 @@ function ManualBackupTab({ theme }) {
 
       <RestoreModal record={selRecord} isOpen={isOpen} onClose={onClose}
         onConfirm={handleRestore} loading={restoring} />
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={creating}
+      />
     </VStack>
   );
 }
@@ -426,8 +483,7 @@ function RestoreTab({ theme }) {
           onRestore={r => { setSelRecord(r); setLogs([]); onOpen(); }}
           onDownload={r => backupApi.download(r.id, r.filename)}
           onDelete={async r => {
-            if (!window.confirm(`Delete backup #${r.id}?`)) return;
-            await backupApi.remove(r.id); reload();
+            if (window.confirm(`Delete backup #${r.id}?`)) { await backupApi.remove(r.id); reload(); }
           }}
           {...theme} />
       </SectionCard>

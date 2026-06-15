@@ -28,6 +28,7 @@ import { productsApi } from "../../api/products";
 import { suppliersApi } from "../../api/suppliers";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const MONTHS = [
@@ -187,6 +188,17 @@ export default function PredictionsPage() {
   const smsDisc    = useDisclosure();
   const recordDisc = useDisclosure();
   const deleteDlg  = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() {
+    confirmDisc.onClose();
+    confirmState?.action();
+  }
   const deleteRef  = useRef();
   const toast      = useToast();
 
@@ -435,7 +447,7 @@ export default function PredictionsPage() {
                     </FormControl>
                   </HStack>
                   <Button w="full" colorScheme="blue" leftIcon={<FiPlay />} borderRadius="lg"
-                    isLoading={running} loadingText="Running prediction…" onClick={runPrediction}>
+                    onClick={() => askConfirm("Run Demand Prediction", `Run AI demand prediction for ${form.month}/${form.year}?`, runPrediction, "Run Prediction", "blue")}>
                     Run Prediction
                   </Button>
                 </VStack>
@@ -1079,7 +1091,8 @@ export default function PredictionsPage() {
           <Divider />
           <ModalFooter gap={2}>
             <Button variant="ghost" onClick={recordDisc.onClose} borderRadius="lg">Cancel</Button>
-            <Button colorScheme="blue" isLoading={savingActual} onClick={saveActual} borderRadius="lg">
+            <Button colorScheme="blue" borderRadius="lg"
+              onClick={() => askConfirm("Save Actual Quantity", "Save the actual quantity for this prediction period?", saveActual, "Save Actual", "blue")}>
               Save Actual
             </Button>
           </ModalFooter>
@@ -1131,7 +1144,8 @@ export default function PredictionsPage() {
               <>
                 <Button variant="ghost" onClick={smsDisc.onClose} borderRadius="lg">Cancel</Button>
                 <Button colorScheme="blue" leftIcon={<FiSend />}
-                  isLoading={smsSending} onClick={sendSms} borderRadius="lg">Send SMS</Button>
+                  isLoading={smsSending} borderRadius="lg"
+                  onClick={() => askConfirm("Send Supply SMS", "Send an SMS notification to the supplier for this material shortfall?", sendSms, "Send SMS", "blue")}>Send SMS</Button>
               </>
             )}
           </ModalFooter>
@@ -1157,6 +1171,18 @@ export default function PredictionsPage() {
           </AlertDialogContent>
         </AlertDialogOverlay>
       </AlertDialog>
+
+      {/* ── Confirm Dialog ───────────────────────────────────────────────────── */}
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={running || savingActual || smsSending}
+      />
     </VStack>
   );
 }

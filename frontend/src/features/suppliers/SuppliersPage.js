@@ -27,6 +27,7 @@ import { suppliersApi } from "../../api/suppliers";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const AVAIL_OPTIONS = [
@@ -172,6 +173,17 @@ export default function SuppliersPage() {
   const smsModal   = useDisclosure();
   const deleteDisc = useDisclosure();
   const detailDisc = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() {
+    confirmDisc.onClose();
+    confirmState?.action();
+  }
   const cancelRef  = useRef();
   const toast      = useToast();
 
@@ -1000,7 +1012,16 @@ export default function SuppliersPage() {
           <Divider />
           <ModalFooter gap={2}>
             <Button variant="ghost" onClick={supModal.onClose} borderRadius="lg">Cancel</Button>
-            <Button colorScheme="blue" isLoading={saving} onClick={saveSupplier} borderRadius="lg">
+            <Button colorScheme="blue" borderRadius="lg"
+              onClick={() => askConfirm(
+                editing ? "Save Changes" : "Create Supplier",
+                editing
+                  ? `Save changes to supplier "${form.name}"?`
+                  : `Create new supplier "${form.name}"?`,
+                saveSupplier,
+                editing ? "Save Changes" : "Create Supplier",
+                "blue"
+              )}>
               {editing ? "Save Changes" : "Create Supplier"}
             </Button>
           </ModalFooter>
@@ -1098,8 +1119,8 @@ export default function SuppliersPage() {
                 </FormControl>
               </SimpleGrid>
               <Button size="sm" colorScheme="blue" leftIcon={<FiPlus />} borderRadius="lg"
-                isLoading={saving} onClick={addPrice}
-                isDisabled={!newPrice.material || !newPrice.unit_price}>
+                isDisabled={!newPrice.material || !newPrice.unit_price}
+                onClick={() => askConfirm("Add Price", "Add this material price for the supplier?", addPrice, "Add Price", "blue")}>
                 Add Price
               </Button>
             </VStack>
@@ -1270,6 +1291,18 @@ export default function SuppliersPage() {
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      {/* ── Confirm Dialog ───────────────────────────────────────────────────── */}
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </VStack>
   );
 }

@@ -21,6 +21,7 @@ import BarcodeScanner from "../../components/BarcodeScanner";
 import { GiHerbsBundle } from "react-icons/gi";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
+import ConfirmDialog from "../../components/ConfirmDialog";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const UNITS = ["kg", "g", "L", "ml", "units", "bags"];
@@ -202,8 +203,19 @@ export default function RawMaterialsPage() {
   const moveModal   = useDisclosure();
   const histModal   = useDisclosure();
   const deleteDisc  = useDisclosure();
+  const confirmDisc = useDisclosure();
+  const [confirmState, setConfirmState] = useState(null);
   const cancelRef   = useRef();
   const toast       = useToast();
+
+  function askConfirm(title, body, action, label = "Confirm", scheme = "green") {
+    setConfirmState({ title, body, action, label, scheme });
+    confirmDisc.onOpen();
+  }
+  function runConfirm() {
+    confirmDisc.onClose();
+    confirmState?.action();
+  }
 
   // Colors — all at top level
   const tableBg    = useColorModeValue("white", "#1E293B");
@@ -1124,7 +1136,16 @@ export default function RawMaterialsPage() {
           <Divider />
           <ModalFooter gap={2}>
             <Button variant="ghost" onClick={matModal.onClose} borderRadius="lg">Cancel</Button>
-            <Button colorScheme="green" isLoading={saving} onClick={saveMaterial} borderRadius="lg">
+            <Button colorScheme="green" borderRadius="lg"
+              onClick={() => askConfirm(
+                editing ? "Save Changes" : "Add Material",
+                editing
+                  ? `Save changes to "${form.name}"?`
+                  : `Add "${form.name}" as a new raw material?`,
+                saveMaterial,
+                editing ? "Save Changes" : "Add Material",
+                "green"
+              )}>
               {editing ? "Save Changes" : "Add Material"}
             </Button>
           </ModalFooter>
@@ -1219,14 +1240,27 @@ export default function RawMaterialsPage() {
           <Divider />
           <ModalFooter gap={2}>
             <Button variant="ghost" onClick={moveModal.onClose} borderRadius="lg">Cancel</Button>
-            <Button
+            <Button borderRadius="lg"
               colorScheme={
                 movement.movement_type === "IN" ? "green"
                 : movement.movement_type === "OUT" ? "red"
                 : movement.movement_type === "ADJUSTMENT" ? "purple"
                 : "blue"
               }
-              isLoading={saving} onClick={saveMovement} borderRadius="lg">
+              onClick={() => {
+                const label = movement.movement_type === "IN" ? "Add Stock"
+                  : movement.movement_type === "OUT" ? "Deduct Stock"
+                  : movement.movement_type === "ADJUSTMENT" ? "Adjust Stock"
+                  : "Record Transfer";
+                const scheme = movement.movement_type === "IN" ? "green"
+                  : movement.movement_type === "OUT" ? "red"
+                  : movement.movement_type === "ADJUSTMENT" ? "purple" : "blue";
+                askConfirm(
+                  label,
+                  `Record ${movement.quantity || 0} ${movementTarget?.unit} ${movement.movement_type.toLowerCase()} for "${movementTarget?.name}"?`,
+                  saveMovement, label, scheme
+                );
+              }}>
               {movement.movement_type === "IN" ? "Add Stock"
                 : movement.movement_type === "OUT" ? "Deduct Stock"
                 : movement.movement_type === "ADJUSTMENT" ? "Adjust Stock"
@@ -1336,6 +1370,18 @@ export default function RawMaterialsPage() {
       {/* ── Barcode Scanner ─────────────────────────────────────────── */}
       <BarcodeScanner isOpen={scannerOpen} onClose={() => setScannerOpen(false)}
         onScan={handleBarcodeScan} title="Scan Raw Material Barcode" />
+
+      {/* ── Confirm Dialog ───────────────────────────────────────────── */}
+      <ConfirmDialog
+        isOpen={confirmDisc.isOpen}
+        onClose={confirmDisc.onClose}
+        onConfirm={runConfirm}
+        title={confirmState?.title}
+        body={confirmState?.body}
+        confirmLabel={confirmState?.label}
+        colorScheme={confirmState?.scheme}
+        isLoading={saving}
+      />
     </VStack>
   );
 }
