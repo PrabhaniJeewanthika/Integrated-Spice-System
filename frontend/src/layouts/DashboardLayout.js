@@ -65,21 +65,20 @@ function NavItem({ item, onNavigate, unreadCount }) {
       sx={{
         "& .ni": {
           transition: "all 0.15s ease",
-          color: "rgba(255,255,255,0.42)",
-          borderColor: "transparent",
-          bg: "transparent",
+          color: "#7E8CA3",
+          borderColor: "#0C1830",
+          bg: "#0C1830",
         },
         "&:hover .ni": {
-          color: "rgba(255,255,255,0.78)",
-          bg: "rgba(255,255,255,0.06)",
-          borderColor: "rgba(255,255,255,0.07)",
+          color: "#E5ECF7",
+          bg: "#16263D",
+          borderColor: "#223655",
         },
         "&.active .ni": {
           color: "white",
           fontWeight: "600",
-          bg: "rgba(76,175,26,0.13)",
-          borderColor: "rgba(76,175,26,0.3)",
-          boxShadow: "0 2px 16px rgba(76,175,26,0.1), inset 0 1px 0 rgba(76,175,26,0.12)",
+          bg: "#173A1C",
+          borderColor: "#2E6B1F",
         },
         "&.active .ni-icon": { color: "#6EDE30" },
       }}
@@ -105,7 +104,7 @@ function NavItem({ item, onNavigate, unreadCount }) {
         <Text flex="1" noOfLines={1}>{item.label}</Text>
         {showBadge && (
           <Box
-            bg="rgba(239,68,68,0.88)"
+            bg="#EF4444"
             color="white"
             borderRadius="5px"
             fontSize="9px"
@@ -137,10 +136,10 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   }
 
   const roleTag = {
-    "Admin":            { color: "#86EFAC", bg: "rgba(134,239,172,0.1)"  },
-    "Production Staff": { color: "#93C5FD", bg: "rgba(147,197,253,0.1)"  },
-    "Order Manager":    { color: "#FBB76E", bg: "rgba(251,183,110,0.1)"  },
-  }[user.role] || { color: "#86EFAC", bg: "rgba(134,239,172,0.1)" };
+    "Admin":            { color: "#86EFAC", bg: "#123B22"  },
+    "Production Staff": { color: "#93C5FD", bg: "#13284A"  },
+    "Order Manager":    { color: "#FBB76E", bg: "#402B12"  },
+  }[user.role] || { color: "#86EFAC", bg: "#123B22" };
 
   return (
     <Flex
@@ -149,7 +148,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
       position="relative"
       bg="linear-gradient(160deg, #070F1D 0%, #0C1830 55%, #091422 100%)"
       overflow="hidden"
-      borderRight="1px solid rgba(255,255,255,0.04)"
+      borderRight="1px solid #0F1A2B"
     >
       {/* ── Logo ──── */}
       <Flex
@@ -157,7 +156,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         gap={3}
         px={5}
         h={TOPBAR_H}
-        borderBottom="1px solid rgba(255,255,255,0.04)"
+        borderBottom="1px solid #0F1A2B"
         flexShrink={0}
         position="relative"
         zIndex={1}
@@ -165,13 +164,12 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         <Flex
           w="34px" h="34px"
           borderRadius="10px"
-          bg="rgba(76,175,26,0.14)"
-          border="1px solid rgba(76,175,26,0.28)"
+          bg="#163B1A"
+          border="1px solid #2C6B1F"
           align="center"
           justify="center"
           flexShrink={0}
           overflow="hidden"
-          boxShadow="0 0 22px rgba(76,175,26,0.12)"
         >
           <Image
             src="/logo.png"
@@ -194,7 +192,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           <Text
             fontSize="9px"
             letterSpacing="1.8px"
-            color="rgba(255,255,255,0.26)"
+            color="#5B6B82"
             textTransform="uppercase"
             mt="2px"
           >
@@ -224,7 +222,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
                 fontSize="9.5px"
                 fontWeight="700"
                 letterSpacing="1.5px"
-                color="rgba(212,165,58,0.6)"
+                color="#A88A3E"
                 textTransform="uppercase"
               >
                 {group.label}
@@ -239,7 +237,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               />
             ))}
             {gi < groups.length - 1 && (
-              <Box h="1px" bg="rgba(255,255,255,0.05)" mx={4} mt={3} />
+              <Box h="1px" bg="#101D30" mx={4} mt={3} />
             )}
           </Box>
         ))}
@@ -247,25 +245,25 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 
       {/* ── Decorative spice background ──── */}
       <Box
-        position="absolute"
-        left={0}
-        right={0}
-        bottom={0}
-        h={{ base: "150px", md: "200px", lg: "240px", xl: "280px" }}
-        bgImage="url(/spices-bg.png)"
-        bgSize="cover"
-        bgPosition="center"
-        bgRepeat="no-repeat"
-        pointerEvents="none"
-        zIndex={0}
-      />
+  position="absolute"
+  left={0}
+  right={0}
+  bottom={0}
+  h={{ base: "60px", md: "80px", lg: "100px", xl: "120px" }}
+  bgImage="url(/spices-bg.png)"
+  bgSize="contain"
+  bgPosition="center bottom"
+  bgRepeat="no-repeat"
+  pointerEvents="none"
+  zIndex={0}
+/>
 
       {/* ── User strip ──── */}
       <Box
         px={3}
         py={3}
-        borderTop="1px solid rgba(255,255,255,0.05)"
-        bg="rgba(0,0,0,0.18)"
+        borderTop="1px solid #101D30"
+        bg="#060D1A"
         flexShrink={0}
         position="relative"
         zIndex={1}
@@ -317,7 +315,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         </Flex>
         <Text
           fontSize="9px"
-          color="rgba(255,255,255,0.17)"
+          color="#3D4F6B"
           textAlign="center"
           mt={2.5}
           letterSpacing="0.8px"
@@ -341,23 +339,24 @@ export default function DashboardLayout() {
 
   // Colours — all called at component top level
   const mainBg            = useColorModeValue("#EEF2F7", "#070D1B");
-  const topbarBg          = useColorModeValue("rgba(255,255,255,0.96)", "rgba(10,18,35,0.96)");
-  const topbarBorder      = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
+  const topbarBg          = useColorModeValue("#FFFFFF", "#0A1223");
+  const topbarBorder      = useColorModeValue("#E2E8F0", "#16243A");
   const titleColor        = useColorModeValue("#0F172A", "#F0F6FF");
   const subtitleColor     = useColorModeValue("#94A3B8", "#3D4F6B");
   const iconColor         = useColorModeValue("#6B7280", "#526070");
-  const hoverBg           = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.05)");
-  const userBtnBg         = useColorModeValue("rgba(0,0,0,0.025)", "rgba(255,255,255,0.04)");
-  const userBtnBorder     = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.07)");
-  const userBtnHoverBorder= useColorModeValue("rgba(0,0,0,0.14)", "rgba(255,255,255,0.12)");
-  const userBtnHoverBg    = useColorModeValue("rgba(0,0,0,0.05)", "rgba(255,255,255,0.06)");
+  const hoverBg           = useColorModeValue("#F1F5F9", "#16243A");
+  const userBtnBg         = useColorModeValue("#F8FAFC", "#101C2E");
+  const userBtnBorder     = useColorModeValue("#E2E8F0", "#1B2A40");
+  const userBtnHoverBorder= useColorModeValue("#CBD5E1", "#27395A");
+  const userBtnHoverBg    = useColorModeValue("#EEF2F7", "#152238");
   const menuBg            = useColorModeValue("white", "#0E1A2E");
-  const menuBorder        = useColorModeValue("rgba(0,0,0,0.07)", "rgba(255,255,255,0.07)");
+  const menuBorder        = useColorModeValue("#E5E9F0", "#1C2C44");
   const menuItemColor     = useColorModeValue("#1E293B", "#D1E0F0");
-  const menuItemHover     = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.05)");
-  const dividerColor      = useColorModeValue("rgba(0,0,0,0.05)", "rgba(255,255,255,0.06)");
-  const notifHoverBg      = useColorModeValue("orange.50", "rgba(251,146,60,0.08)");
-  const bellBorderColor   = useColorModeValue("white", "rgba(10,18,35,0.96)");
+  const menuItemHover     = useColorModeValue("#F1F4F8", "#142235");
+  const dividerColor      = useColorModeValue("#EAEDF2", "#172639");
+  const notifHoverBg      = useColorModeValue("orange.50", "#3A2A18");
+  const bellBorderColor   = useColorModeValue("white", "#0A1223");
+  const logoutHoverBg     = useColorModeValue("#FDEAEA", "#3A1414");
 
   const navItems = getNavForRole(user.role);
 
@@ -431,7 +430,6 @@ export default function DashboardLayout() {
           top={0}
           zIndex={20}
           boxShadow="0 2px 24px rgba(0,0,0,0.05)"
-          backdropFilter="blur(14px)"
         >
           {!isDesktop && (
             <IconButton
@@ -655,7 +653,7 @@ export default function DashboardLayout() {
                   fontWeight="500"
                   color="red.400"
                   onClick={handleLogout}
-                  _hover={{ bg: "rgba(239,68,68,0.08)" }}
+                  _hover={{ bg: logoutHoverBg }}
                   bg="transparent"
                   px={4}
                   py={2.5}
