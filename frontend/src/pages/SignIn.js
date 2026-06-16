@@ -18,7 +18,7 @@ function BrandPanel() {
     <Flex
       display={{ base: "none", lg: "flex" }}
       direction="column"
-      bg="#002B6B"
+      bg="#1E293B"
       position="relative"
       overflow="hidden"
       p={10}
@@ -26,9 +26,9 @@ function BrandPanel() {
     >
       {/* Decorative circles */}
       <Box position="absolute" top="-60px" right="-60px" w="260px" h="260px"
-        bg="#4CAF1A" opacity={0.1} borderRadius="full" />
+        bg="#2E7D32" opacity={0.1} borderRadius="full" />
       <Box position="absolute" bottom="120px" left="-80px" w="220px" h="220px"
-        bg="#4CAF1A" opacity={0.07} borderRadius="full" />
+        bg="#2E7D32" opacity={0.07} borderRadius="full" />
 
       {/* Logo */}
       <Flex align="center" gap={4} mb={10} zIndex={1}>
@@ -51,7 +51,7 @@ function BrandPanel() {
             letterSpacing="-0.3px">
             PARADISE
           </Text>
-          <Text fontSize="11px" color="#4CAF1A" fontWeight="700"
+          <Text fontSize="11px" color="#2E7D32" fontWeight="700"
             letterSpacing="2px" textTransform="uppercase">
             Spice Products
           </Text>
@@ -69,7 +69,7 @@ function BrandPanel() {
           mb={4}
         >
           Integrated Spice<br />
-          <Text as="span" color="#4CAF1A">Operations</Text> System
+          <Text as="span" color="#2E7D32">Operations</Text> System
         </Heading>
         <Text color="whiteAlpha.700" fontSize="15px" lineHeight="1.7" maxW="340px">
           A complete platform for inventory, production, supplier management,
@@ -84,7 +84,7 @@ function BrandPanel() {
         </Text>
         <HStack spacing={2} flexWrap="wrap">
           {[
-            { label: "Admin",            color: "#4CAF1A" },
+            { label: "Admin",            color: "#2E7D32" },
             { label: "Production Staff", color: "#60A5FA" },
             { label: "Order Manager",    color: "#FB923C" },
           ].map(({ label, color }) => (
@@ -220,17 +220,17 @@ export default function SignIn() {
               <HStack justify="center">
                 <PinInput otp size="lg" value={otp} onChange={setOtp} onComplete={handleMFAVerify}>
                   {[0,1,2,3,4,5].map((i) => (
-                    <PinInputField key={i} borderColor="#CBD5E1" focusBorderColor="#4CAF1A"
+                    <PinInputField key={i} borderColor="#CBD5E1" focusBorderColor="#2E7D32"
                       borderRadius="10px" fontWeight="700" fontSize="xl" />
                   ))}
                 </PinInput>
               </HStack>
               <Button w="full" h="48px" borderRadius="xl"
-                bgGradient="linear(135deg, #0E7A2F, #4CAF1A)" color="white"
+                bgGradient="linear(135deg, #1B5E20, #2E7D32)" color="white"
                 fontWeight="700" fontSize="15px" isLoading={mfaLoading}
                 loadingText="Verifying…" onClick={handleMFAVerify}
                 isDisabled={otp.length < 6}
-                _hover={{ bgGradient: "linear(135deg, #085a20, #3d8d14)", transform: "translateY(-1px)" }}
+                _hover={{ bgGradient: "linear(135deg, #143F17, #27692A)", transform: "translateY(-1px)" }}
                 transition="all 0.2s">
                 Verify Code
               </Button>
@@ -261,7 +261,7 @@ export default function SignIn() {
         {/* Subtle background pattern */}
         <Box
           position="absolute" inset={0} opacity={0.03}
-          backgroundImage="radial-gradient(circle, #002B6B 1px, transparent 1px)"
+          backgroundImage="radial-gradient(circle, #1E293B 1px, transparent 1px)"
           backgroundSize="24px 24px"
         />
 
@@ -282,14 +282,14 @@ export default function SignIn() {
             <Image src="/logo.png" alt="Paradise Spices" boxSize="40px"
               objectFit="contain" borderRadius="full"
               fallback={<Text fontSize="24px">🌿</Text>} />
-            <Text fontWeight="800" fontSize="16px" color="#002B6B">Paradise Spices</Text>
+            <Text fontWeight="800" fontSize="16px" color="#1E293B">Paradise Spices</Text>
           </Flex>
 
           {/* Header */}
           <VStack align="center" spacing={1} mb={8}>
             <HStack spacing={2} mb={1}>
               <Text fontSize="15px">🌿</Text>
-              <Text fontSize="14px" fontWeight="700" color="#4CAF1A">Welcome back!</Text>
+              <Text fontSize="14px" fontWeight="700" color="#2E7D32">Welcome back!</Text>
             </HStack>
             <Heading fontSize="26px" fontWeight="800" color="#1E293B" letterSpacing="-0.5px">
               Sign in to your account
@@ -311,7 +311,7 @@ export default function SignIn() {
               <FormControl isRequired>
                 <InputGroup size="lg">
                   <InputLeftElement pointerEvents="none" pl={1}>
-                    <Icon as={FiUser} color="#4CAF1A" fontSize="18px" />
+                    <Icon as={FiUser} color="#2E7D32" fontSize="18px" />
                   </InputLeftElement>
                   <Input
                     name="username"
@@ -330,11 +330,11 @@ export default function SignIn() {
                     h="52px"
                     _placeholder={{ color: "#A0AEC0" }}
                     _focus={{
-                      borderColor: "#4CAF1A",
+                      borderColor: "#2E7D32",
                       bg: "white",
                       boxShadow: "0 0 0 3px rgba(76,175,26,0.12)",
                     }}
-                    _hover={{ borderColor: "#4CAF1A" }}
+                    _hover={{ borderColor: "#2E7D32" }}
                   />
                 </InputGroup>
               </FormControl>
@@ -343,7 +343,7 @@ export default function SignIn() {
               <FormControl isRequired>
                 <InputGroup size="lg">
                   <InputLeftElement pointerEvents="none" pl={1}>
-                    <Icon as={FiLock} color="#4CAF1A" fontSize="18px" />
+                    <Icon as={FiLock} color="#2E7D32" fontSize="18px" />
                   </InputLeftElement>
                   <Input
                     name="password"
@@ -361,11 +361,11 @@ export default function SignIn() {
                     h="52px"
                     _placeholder={{ color: "#A0AEC0" }}
                     _focus={{
-                      borderColor: "#4CAF1A",
+                      borderColor: "#2E7D32",
                       bg: "white",
                       boxShadow: "0 0 0 3px rgba(76,175,26,0.12)",
                     }}
-                    _hover={{ borderColor: "#4CAF1A" }}
+                    _hover={{ borderColor: "#2E7D32" }}
                   />
                   <InputRightElement h="52px">
                     <IconButton
@@ -374,7 +374,7 @@ export default function SignIn() {
                       icon={showPw ? <FiEyeOff /> : <FiEye />}
                       color="#94A3B8"
                       onClick={() => setShowPw((s) => !s)}
-                      _hover={{ color: "#4CAF1A", bg: "transparent" }}
+                      _hover={{ color: "#2E7D32", bg: "transparent" }}
                     />
                   </InputRightElement>
                 </InputGroup>
@@ -391,8 +391,8 @@ export default function SignIn() {
                   <Text fontSize="14px" color="#475569" fontWeight="500">Remember me</Text>
                 </Checkbox>
                 <Link as={RouterLink} to="/forgot-password" fontSize="14px"
-                  color="#002B6B" fontWeight="600"
-                  _hover={{ color: "#4CAF1A", textDecoration: "none" }}>
+                  color="#1E293B" fontWeight="600"
+                  _hover={{ color: "#2E7D32", textDecoration: "none" }}>
                   Forgot password?
                 </Link>
               </Flex>
@@ -403,7 +403,7 @@ export default function SignIn() {
                 w="full"
                 h="52px"
                 borderRadius="xl"
-                bg="#4CAF1A"
+                bg="#2E7D32"
                 color="white"
                 fontWeight="700"
                 fontSize="16px"
@@ -411,11 +411,11 @@ export default function SignIn() {
                 isLoading={submitting}
                 loadingText="Signing in…"
                 _hover={{
-                  bg: "#3d9a16",
+                  bg: "#388E3C",
                   transform: "translateY(-1px)",
                   boxShadow: "0 6px 20px rgba(76,175,26,0.4)",
                 }}
-                _active={{ bg: "#2d7a0f", transform: "translateY(0)" }}
+                _active={{ bg: "#27692A", transform: "translateY(0)" }}
                 transition="all 0.2s"
                 mt={1}
               >
@@ -432,9 +432,9 @@ export default function SignIn() {
               {/* Security banner */}
               <Box
                 w="full"
-                bg="#F0FDF4"
+                bg="#E8F5E9"
                 border="1px solid"
-                borderColor="#BBF7D0"
+                borderColor="#A5D6A7"
                 borderRadius="xl"
                 p={4}
               >
@@ -442,17 +442,17 @@ export default function SignIn() {
                   <Flex
                     w="36px" h="36px" flexShrink={0}
                     borderRadius="lg"
-                    bg="#4CAF1A"
+                    bg="#2E7D32"
                     align="center"
                     justify="center"
                   >
                     <Icon as={FiShield} color="white" fontSize="16px" />
                   </Flex>
                   <Box>
-                    <Text fontSize="13px" fontWeight="700" color="#166534">
+                    <Text fontSize="13px" fontWeight="700" color="#1B5E20">
                       Secure. Reliable. Efficient.
                     </Text>
-                    <Text fontSize="12px" color="#15803D">
+                    <Text fontSize="12px" color="#2E7D32">
                       Your data is protected with enterprise-grade security.
                     </Text>
                   </Box>
@@ -462,8 +462,8 @@ export default function SignIn() {
               {/* Register link */}
               <Text fontSize="14px" color="#64748B" textAlign="center">
                 Don't have an account?{" "}
-                <Link as={RouterLink} to="/register" color="#002B6B" fontWeight="700"
-                  _hover={{ color: "#4CAF1A", textDecoration: "none" }}>
+                <Link as={RouterLink} to="/register" color="#1E293B" fontWeight="700"
+                  _hover={{ color: "#2E7D32", textDecoration: "none" }}>
                   Register
                 </Link>
               </Text>
@@ -476,10 +476,10 @@ export default function SignIn() {
               <Text fontSize="12px">🌿</Text>
               <Text fontSize="12px" color="#94A3B8">
                 Delivering{" "}
-                <Text as="span" color="#002B6B" fontWeight="700">Purity</Text>,{" "}
-                <Text as="span" color="#4CAF1A" fontWeight="700">Flavor</Text>{" "}
+                <Text as="span" color="#1E293B" fontWeight="700">Purity</Text>,{" "}
+                <Text as="span" color="#2E7D32" fontWeight="700">Flavor</Text>{" "}
                 &amp;{" "}
-                <Text as="span" color="#D4A53A" fontWeight="700">Trust</Text>{" "}
+                <Text as="span" color="#FF8F00" fontWeight="700">Trust</Text>{" "}
                 in Every Spice.
               </Text>
             </HStack>

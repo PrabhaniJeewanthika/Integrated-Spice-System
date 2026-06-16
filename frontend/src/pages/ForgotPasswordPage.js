@@ -160,8 +160,8 @@ export default function ForgotPasswordPage() {
             objectFit="contain" borderRadius="full"
             fallback={<Text fontSize="24px">🌿</Text>} />
           <Box>
-            <Text fontWeight="800" fontSize="15px" color="#002B6B" lineHeight="1.1">PARADISE</Text>
-            <Text fontSize="10px" color="#4CAF1A" fontWeight="700" letterSpacing="1.5px">SPICE PRODUCTS</Text>
+            <Text fontWeight="800" fontSize="15px" color="#1E293B" lineHeight="1.1">PARADISE</Text>
+            <Text fontSize="10px" color="#2E7D32" fontWeight="700" letterSpacing="1.5px">SPICE PRODUCTS</Text>
           </Box>
         </HStack>
 
@@ -197,7 +197,7 @@ export default function ForgotPasswordPage() {
                 placeholder="you@example.com"
                 autoComplete="email"
                 autoFocus
-                focusBorderColor="#4CAF1A"
+                focusBorderColor="#2E7D32"
                 borderColor="#CBD5E1"
                 borderRadius="lg"
                 h="44px"
@@ -210,18 +210,18 @@ export default function ForgotPasswordPage() {
               w="full"
               h="48px"
               borderRadius="lg"
-              bgGradient="linear(90deg, #0E7A2F, #4CAF1A)"
+              bgGradient="linear(90deg, #1B5E20, #2E7D32)"
               color="white"
               fontWeight="700"
               fontSize="md"
               isLoading={submitting}
               loadingText="Sending…"
               _hover={{
-                bgGradient: "linear(90deg, #085a20, #3d8d14)",
+                bgGradient: "linear(90deg, #143F17, #27692A)",
                 transform: "translateY(-1px)",
                 boxShadow: "0 4px 15px rgba(76,175,26,0.35)",
               }}
-              _active={{ bgGradient: "linear(90deg, #064018, #2d6b0e)" }}
+              _active={{ bgGradient: "linear(90deg, #0D2A0F, #1B5E20)" }}
               transition="all 0.2s"
             >
               Send Reset Link

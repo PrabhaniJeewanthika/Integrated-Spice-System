@@ -21,11 +21,11 @@ const RULES = [
 ];
 
 const STRENGTH_META = [
-  { label: "Very Weak",   color: "#E74C3C" },
+  { label: "Very Weak",   color: "#EF4444" },
   { label: "Weak",        color: "#FB8C00" },
-  { label: "Fair",        color: "#D4A53A" },
-  { label: "Strong",      color: "#4CAF1A" },
-  { label: "Very Strong", color: "#0E7A2F" },
+  { label: "Fair",        color: "#FF8F00" },
+  { label: "Strong",      color: "#2E7D32" },
+  { label: "Very Strong", color: "#1B5E20" },
 ];
 
 function getStrength(pw) {
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
           <VStack spacing={3}>
             <Button as={RouterLink} to="/forgot-password"
               w="full" h="44px" borderRadius="lg"
-              bgGradient="linear(90deg, #0E7A2F, #4CAF1A)"
+              bgGradient="linear(90deg, #1B5E20, #2E7D32)"
               color="white" fontWeight="700">
               Request New Link
             </Button>
@@ -127,8 +127,8 @@ export default function ResetPasswordPage() {
             You can now sign in with your new password.
           </Text>
           <Button as={RouterLink} to="/signin" w="full" h="44px" borderRadius="lg"
-            bgGradient="linear(90deg, #0E7A2F, #4CAF1A)" color="white" fontWeight="700"
-            _hover={{ bgGradient: "linear(90deg, #085a20, #3d8d14)" }}>
+            bgGradient="linear(90deg, #1B5E20, #2E7D32)" color="white" fontWeight="700"
+            _hover={{ bgGradient: "linear(90deg, #143F17, #27692A)" }}>
             Sign In Now
           </Button>
         </Box>
@@ -192,8 +192,8 @@ export default function ResetPasswordPage() {
             objectFit="contain" borderRadius="full"
             fallback={<Text fontSize="24px">🌿</Text>} />
           <Box>
-            <Text fontWeight="800" fontSize="15px" color="#002B6B" lineHeight="1.1">PARADISE</Text>
-            <Text fontSize="10px" color="#4CAF1A" fontWeight="700" letterSpacing="1.5px">SPICE PRODUCTS</Text>
+            <Text fontWeight="800" fontSize="15px" color="#1E293B" lineHeight="1.1">PARADISE</Text>
+            <Text fontSize="10px" color="#2E7D32" fontWeight="700" letterSpacing="1.5px">SPICE PRODUCTS</Text>
           </Box>
         </HStack>
 
@@ -229,7 +229,7 @@ export default function ResetPasswordPage() {
                   placeholder="Create a strong password"
                   autoComplete="new-password"
                   autoFocus
-                  focusBorderColor="#4CAF1A"
+                  focusBorderColor="#2E7D32"
                   borderColor="#CBD5E1"
                   borderRadius="lg"
                 />
@@ -256,7 +256,7 @@ export default function ResetPasswordPage() {
                   onChange={handleChange}
                   placeholder="Re-enter your password"
                   autoComplete="new-password"
-                  focusBorderColor="#4CAF1A"
+                  focusBorderColor="#2E7D32"
                   borderColor="#CBD5E1"
                   borderRadius="lg"
                 />
@@ -294,18 +294,18 @@ export default function ResetPasswordPage() {
               w="full"
               h="48px"
               borderRadius="lg"
-              bgGradient="linear(90deg, #0E7A2F, #4CAF1A)"
+              bgGradient="linear(90deg, #1B5E20, #2E7D32)"
               color="white"
               fontWeight="700"
               fontSize="md"
               isLoading={submitting}
               loadingText="Resetting…"
               _hover={{
-                bgGradient: "linear(90deg, #085a20, #3d8d14)",
+                bgGradient: "linear(90deg, #143F17, #27692A)",
                 transform: "translateY(-1px)",
                 boxShadow: "0 4px 15px rgba(76,175,26,0.35)",
               }}
-              _active={{ bgGradient: "linear(90deg, #064018, #2d6b0e)" }}
+              _active={{ bgGradient: "linear(90deg, #0D2A0F, #1B5E20)" }}
               transition="all 0.2s"
             >
               Reset Password

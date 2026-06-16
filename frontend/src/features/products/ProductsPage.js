@@ -42,7 +42,7 @@ function drfError(err, fallback = "Something went wrong.") {
 const UNITS = ["kg", "g", "packets", "bottles", "jars", "units"];
 
 const CATEGORIES = [
-  { value: "curry_powder", label: "Curry Powders",   color: "#D4A53A", scheme: "yellow" },
+  { value: "curry_powder", label: "Curry Powders",   color: "#FF8F00", scheme: "yellow" },
   { value: "whole_spice",  label: "Whole Spices",    color: "#E65100", scheme: "orange" },
   { value: "chilli",       label: "Chilli Products", color: "#C62828", scheme: "red"    },
   { value: "herb",         label: "Herbs",           color: "#2E7D32", scheme: "green"  },
@@ -66,10 +66,10 @@ const EMPTY_RECIPE = { material: "", quantity_per_unit: "" };
 
 const CARD_COLORS = {
   P001: "#E53E3E", P002: "#DD6B20", P003: "#D69E2E", P004: "#38A169",
-  P005: "#2F855A", P006: "#C05621", P007: "#D4A53A", P008: "#2D3748",
+  P005: "#2F855A", P006: "#C05621", P007: "#FF8F00", P008: "#2D3748",
 };
 
-const BAR_COLORS = ["#4CAF1A","#D4A53A","#E65100","#3F51B5","#7B1FA2","#C62828","#00796B","#F57F17"];
+const BAR_COLORS = ["#2E7D32","#FF8F00","#E65100","#3F51B5","#7B1FA2","#C62828","#00796B","#F57F17"];
 
 function getAvailStatus(p) {
   const stock = parseFloat(p.current_stock);
@@ -116,7 +116,7 @@ function KpiCard({ label, value, sub, color, icon, cardBg, borderColor }) {
 
 // ── Product card (module-level, no hooks) ─────────────────────────────────────
 function ProductCard({ prod, onEdit, onRecipe, onUploadImage, onDelete, cardBg, borderColor }) {
-  const accent = CARD_COLORS[prod.barcode] || CAT_MAP[prod.category]?.color || "#4CAF1A";
+  const accent = CARD_COLORS[prod.barcode] || CAT_MAP[prod.category]?.color || "#2E7D32";
   const avail  = AVAIL_CONFIG[getAvailStatus(prod)];
   const margin = prod.profit_margin;
 
@@ -591,10 +591,10 @@ export default function ProductsPage() {
           <TabPanel px={0} pt={5}>
             <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} mb={6}>
               <KpiCard label="Total Products"  value={products.length}
-                sub="In catalog" color="#002B6B" icon={FiPackage}
+                sub="In catalog" color="#1E293B" icon={FiPackage}
                 cardBg={cardBg} borderColor={borderColor} />
               <KpiCard label="Available"       value={inventorySummary.available.length}
-                sub="Above min level" color="#4CAF1A" icon={FiCheckCircle}
+                sub="Above min level" color="#2E7D32" icon={FiCheckCircle}
                 cardBg={cardBg} borderColor={borderColor} />
               <KpiCard label="Low Stock"       value={inventorySummary.lowStock.length}
                 sub="At or below min level" color="#E65100" icon={FiAlertTriangle}
@@ -705,7 +705,7 @@ export default function ProductsPage() {
               <VStack align="stretch" spacing={6}>
                 {/* KPIs */}
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
-                  <KpiCard label="Total Revenue" icon={FiTrendingUp} color="#4CAF1A"
+                  <KpiCard label="Total Revenue" icon={FiTrendingUp} color="#2E7D32"
                     value={`LKR ${Number(perfData.summary.total_revenue).toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
                     sub={`Last ${perfDays} days`} cardBg={cardBg} borderColor={borderColor} />
                   <KpiCard label="Units Sold" icon={FiPackage} color="#3F51B5"
@@ -965,7 +965,7 @@ export default function ProductsPage() {
       <Modal isOpen={prodModal.isOpen} onClose={prodModal.onClose} size="lg" isCentered scrollBehavior="inside">
         <ModalOverlay backdropFilter="blur(4px)" />
         <ModalContent borderRadius="16px" overflow="hidden" maxH="92vh">
-          <ModalHeader bg="linear-gradient(135deg,#001840,#002B6B)" color="white" fontSize="md" fontWeight="700" py={4}>
+          <ModalHeader bg="linear-gradient(135deg,#001840,#1E293B)" color="white" fontSize="md" fontWeight="700" py={4}>
             {editing ? "Edit Product" : "Add New Product"}
           </ModalHeader>
           <ModalCloseButton color="white" />

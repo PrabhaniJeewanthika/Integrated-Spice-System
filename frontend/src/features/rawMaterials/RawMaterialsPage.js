@@ -53,7 +53,7 @@ const EMPTY_FORM = {
 const EMPTY_MOVEMENT = { movement_type: "IN", quantity: "", date: "", reason: "" };
 
 const AVATAR_PALETTE = [
-  "#E74C3C", "#3498DB", "#2ECC71", "#F39C12",
+  "#EF4444", "#3498DB", "#2ECC71", "#F39C12",
   "#9B59B6", "#1ABC9C", "#E67E22", "#27AE60",
   "#C0392B", "#2980B9", "#8E44AD", "#16A085",
 ];

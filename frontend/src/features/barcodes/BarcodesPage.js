@@ -38,7 +38,7 @@ const SCANNER_CSS = `
   #html5qr-scanner__dashboard_section_csr > span { display: none !important; }
   #html5qr-scanner__camera-permission { text-align: center !important; }
   button[id^="html5qr-scanner"] {
-    background: linear-gradient(135deg, #001840, #002B6B) !important;
+    background: linear-gradient(135deg, #001840, #1E293B) !important;
     color: white !important;
     border: none !important;
     padding: 8px 20px !important;
@@ -168,11 +168,11 @@ function BarcodeLabel({ entity, height, showCategory, labelRef }) {
   if (!entity) return null;
 
   const CATEGORY_COLORS = {
-    curry_powder: "#D4A53A", whole_spice: "#E65100", chilli: "#C62828",
+    curry_powder: "#FF8F00", whole_spice: "#E65100", chilli: "#C62828",
     herb: "#2E7D32", seed: "#5D4037", blend: "#7B1FA2", other: "#546E7A",
     ground_spice: "#795548", additive: "#0097A7", packaging: "#607D8B",
   };
-  const accent = CATEGORY_COLORS[entity.category] || "#002B6B";
+  const accent = CATEGORY_COLORS[entity.category] || "#1E293B";
 
   return (
     <Box ref={labelRef} textAlign="center" p={4}
@@ -909,7 +909,7 @@ export default function BarcodesPage() {
                     sub="All actions" color="#3F51B5" icon={FiZap}
                     cardBg={cardBg} borderColor={borderColor} />
                   <KpiCard label="Total Scans"   value={stats.total_scans}
-                    sub="All time" color="#002B6B" icon={FiBarChart2}
+                    sub="All time" color="#1E293B" icon={FiBarChart2}
                     cardBg={cardBg} borderColor={borderColor} />
                   <KpiCard label="Stock Ins Today" value={stats.today_stock_in}
                     sub="Via barcode" color="#2E7D32" icon={FiTrendingUp}

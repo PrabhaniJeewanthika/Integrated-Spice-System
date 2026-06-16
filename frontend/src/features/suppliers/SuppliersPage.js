@@ -39,7 +39,7 @@ const AVAIL_COLORS  = { IN_STOCK: "green", LIMITED: "orange", OUT_OF_STOCK: "red
 const CHART_COLORS = ["#3B82F6", "#22C55E", "#F97316", "#8B5CF6", "#EF4444", "#06B6D4", "#F59E0B"];
 
 const AVATAR_PALETTE = [
-  "#E74C3C","#3498DB","#2ECC71","#F39C12","#9B59B6","#1ABC9C","#E67E22","#2980B9",
+  "#EF4444","#3498DB","#2ECC71","#F39C12","#9B59B6","#1ABC9C","#E67E22","#2980B9",
 ];
 function avatarColor(name) {
   return AVATAR_PALETTE[(name || "?").charCodeAt(0) % AVATAR_PALETTE.length];

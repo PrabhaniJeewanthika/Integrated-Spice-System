@@ -228,7 +228,7 @@ export default function NotificationsPage() {
         description="Low-stock alerts and inventory warning notifications"
       >
         <Select size="sm" w="140px" value={filter}
-          onChange={e => setFilter(e.target.value)} focusBorderColor="#4CAF1A">
+          onChange={e => setFilter(e.target.value)} focusBorderColor="#2E7D32">
           <option value="">All</option>
           <option value="UNREAD">Unread</option>
           <option value="READ">Read</option>

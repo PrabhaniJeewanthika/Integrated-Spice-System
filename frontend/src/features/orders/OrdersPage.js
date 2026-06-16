@@ -54,7 +54,7 @@ const PAYMENT_CONFIG = {
   REFUNDED: { label: "Refunded", scheme: "purple" },
 };
 
-const CHART_COLORS = ["#3F51B5","#4CAF1A","#E65100","#7B1FA2","#C62828","#D4A53A","#00796B","#F57F17"];
+const CHART_COLORS = ["#3F51B5","#2E7D32","#E65100","#7B1FA2","#C62828","#FF8F00","#00796B","#F57F17"];
 const PAGE_SIZE = 50;
 
 const EMPTY_FORM = {
@@ -917,7 +917,7 @@ export default function OrdersPage() {
             ) : !analytics ? null : (
               <VStack align="stretch" spacing={6}>
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
-                  <KpiCard label="Revenue (Period)" icon={FiTrendingUp} color="#4CAF1A"
+                  <KpiCard label="Revenue (Period)" icon={FiTrendingUp} color="#2E7D32"
                     value={`LKR ${Number(analytics.summary.period_revenue).toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
                     sub={`Last ${analyticsDays} days`} cardBg={cardBg} borderColor={borderColor} />
                   <KpiCard label="Orders (Period)" icon={FiFileText} color="#3F51B5"
@@ -1198,7 +1198,7 @@ export default function OrdersPage() {
         isCentered scrollBehavior="inside">
         <ModalOverlay backdropFilter="blur(4px)" />
         <ModalContent borderRadius="16px" maxH="92vh">
-          <ModalHeader bg="linear-gradient(135deg,#001840,#002B6B)" color="white"
+          <ModalHeader bg="linear-gradient(135deg,#001840,#1E293B)" color="white"
             fontSize="md" fontWeight="700" py={4}>New Customer Order</ModalHeader>
           <ModalCloseButton color="white" />
           <ModalBody py={5} overflowY="auto">
@@ -1226,7 +1226,7 @@ export default function OrdersPage() {
         isCentered scrollBehavior="inside">
         <ModalOverlay backdropFilter="blur(4px)" />
         <ModalContent borderRadius="16px" maxH="92vh">
-          <ModalHeader bg="linear-gradient(135deg,#001840,#002B6B)" color="white"
+          <ModalHeader bg="linear-gradient(135deg,#001840,#1E293B)" color="white"
             fontSize="md" fontWeight="700" py={4}>
             Edit Order #{editOrder?.id} — {editOrder?.customer_name}
           </ModalHeader>

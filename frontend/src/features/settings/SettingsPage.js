@@ -33,7 +33,7 @@ import ConfirmDialog from "../../components/ConfirmDialog";
 // ── Role config ───────────────────────────────────────────────────────────────
 const ROLE_META = {
   "Admin": {
-    color: "green", bg: "#4CAF1A",
+    color: "green", bg: "#2E7D32",
     description: "Full system access — inventory, predictions, reports, settings.",
     permissions: ["Inventory Management", "Production Control", "Supplier Portal", "AI Predictions", "Reports & Analytics", "System Settings"],
   },
@@ -179,7 +179,7 @@ function ProfileTab({ user }) {
   return (
     <VStack spacing={5} align="stretch">
       {/* Hero */}
-      <Box bg="linear-gradient(135deg,#001840 0%,#002B6B 50%,#003580 100%)"
+      <Box bg="linear-gradient(135deg,#001840 0%,#1E293B 50%,#003580 100%)"
         borderRadius="16px" p={8} position="relative" overflow="hidden">
         <Box position="absolute" top="-20px" right="-20px" w="120px" h="120px"
           borderRadius="full" bg="whiteAlpha.50" />
@@ -233,7 +233,7 @@ function ProfileTab({ user }) {
       <Modal isOpen={isOpen} onClose={onClose} isCentered size="md">
         <ModalOverlay backdropFilter="blur(4px)" />
         <ModalContent borderRadius="16px" overflow="hidden">
-          <ModalHeader bg="linear-gradient(135deg,#001840,#002B6B)" color="white" fontSize="md" fontWeight="700">
+          <ModalHeader bg="linear-gradient(135deg,#001840,#1E293B)" color="white" fontSize="md" fontWeight="700">
             Edit Profile
           </ModalHeader>
           <ModalCloseButton color="white" />
@@ -354,7 +354,7 @@ function MFASection({ user, onMFAChange }) {
         <HStack justify="center">
           <PinInput otp size="md" value={otp} onChange={setOtp} onComplete={confirmEnable}>
             {[0,1,2,3,4,5].map((i) => (
-              <PinInputField key={i} borderColor="#CBD5E1" focusBorderColor="#4CAF1A" borderRadius="8px" fontWeight="700" />
+              <PinInputField key={i} borderColor="#CBD5E1" focusBorderColor="#2E7D32" borderRadius="8px" fontWeight="700" />
             ))}
           </PinInput>
         </HStack>
@@ -659,7 +659,7 @@ function AboutTab() {
   return (
     <VStack spacing={5} align="stretch">
       {/* Brand hero */}
-      <Box bg="linear-gradient(135deg,#001840 0%,#002B6B 60%,#003580 100%)"
+      <Box bg="linear-gradient(135deg,#001840 0%,#1E293B 60%,#003580 100%)"
         borderRadius="16px" p={8} textAlign="center" position="relative" overflow="hidden">
         <Box position="absolute" top="-30px" left="-30px" w="120px" h="120px"
           borderRadius="full" bg="whiteAlpha.50" />
@@ -669,7 +669,7 @@ function AboutTab() {
           <Flex w="72px" h="72px" borderRadius="20px" bg="rgba(76,175,26,.25)"
             border="2px solid rgba(76,175,26,.4)" align="center" justify="center"
             boxShadow="0 8px 32px rgba(0,0,0,.3)">
-            <Icon as={GiHotSpices} boxSize={9} color="#4CAF1A" />
+            <Icon as={GiHotSpices} boxSize={9} color="#2E7D32" />
           </Flex>
         </Flex>
         <Heading size="md" color="white" fontWeight="800">Integrated Spice Operations System</Heading>
@@ -1163,7 +1163,7 @@ export default function SettingsPage() {
 
   const TAB = {
     fontWeight: "600", fontSize: "sm", color: "gray.500",
-    _selected: { color: "#002B6B", borderColor: "#4CAF1A" },
+    _selected: { color: "#1E293B", borderColor: "#2E7D32" },
     _hover: { color: "#1E293B" },
     borderBottomWidth: "3px", borderBottomStyle: "solid", borderBottomColor: "transparent",
     px: 4, py: 3, transition: "all .15s",

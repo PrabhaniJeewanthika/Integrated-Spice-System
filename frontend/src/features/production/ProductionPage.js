@@ -70,7 +70,7 @@ const EMPTY_FORM = { product: "", planned_qty: "", schedule_date: "", notes: "" 
 const EMPTY_QC   = { result: "PENDING", color_grade: "", aroma_grade: "", texture_grade: "",
                      moisture_pct: "", foreign_matter: false, notes: "" };
 
-const BAR_COLORS = ["#3F51B5","#7B1FA2","#E65100","#00796B","#C62828","#F57F17","#1565C0","#4CAF1A"];
+const BAR_COLORS = ["#3F51B5","#7B1FA2","#E65100","#00796B","#C62828","#F57F17","#1565C0","#2E7D32"];
 
 // ── Stage pipeline ────────────────────────────────────────────────────────────
 function StagePipeline({ stage }) {
@@ -80,7 +80,7 @@ function StagePipeline({ stage }) {
       {STAGES.map((s, idx) => {
         const isDone   = idx < activeIdx;
         const isActive = idx === activeIdx;
-        const dot = isDone ? "#4CAF1A" : isActive ? s.color : "#E2E8F0";
+        const dot = isDone ? "#2E7D32" : isActive ? s.color : "#E2E8F0";
         const txt = isDone ? "green.600" : isActive ? s.color : "gray.300";
         return (
           <Flex key={s.key} align="flex-start" flex={idx < STAGES.length - 1 ? "1" : "0"}>
@@ -96,7 +96,7 @@ function StagePipeline({ stage }) {
               {isActive && <Text fontSize="9px" color={s.color} fontWeight="600" mt="2px">Active</Text>}
             </Flex>
             {idx < STAGES.length - 1 && (
-              <Box flex="1" h="2px" bg={isDone ? "#4CAF1A" : "#E2E8F0"} mt="17px" mx="2px" transition="background .3s" />
+              <Box flex="1" h="2px" bg={isDone ? "#2E7D32" : "#E2E8F0"} mt="17px" mx="2px" transition="background .3s" />
             )}
           </Flex>
         );
@@ -198,7 +198,7 @@ function BatchCard({ batch, onAdvance, onCancel, onQC, saving, cardBg, borderCol
           )}
           {batch.next_stage && (
             <Button size="sm" borderRadius="10px" fontWeight="700" fontSize="12px"
-              bg={batch.next_stage === "COMPLETED" ? "#4CAF1A" : nextMeta?.color || "blue.500"}
+              bg={batch.next_stage === "COMPLETED" ? "#2E7D32" : nextMeta?.color || "blue.500"}
               color="white" _hover={{ opacity: 0.88 }}
               leftIcon={batch.next_stage === "COMPLETED" ? <FiCheck /> : <FiChevronRight />}
               onClick={() => onAdvance(batch)} isLoading={saving}>
@@ -237,7 +237,7 @@ function ProductionRequirements({ product, plannedQty, stockMap }) {
     Math.floor(Math.min(...items.map((i) => i.quantity_per_unit > 0 ? i.inStock / i.quantity_per_unit : Infinity)));
 
   const CFG = {
-    ok:  { color: "green.600",  bg: "#F0FDF4", bar: "green",  icon: FiCheckCircle,   label: "OK"           },
+    ok:  { color: "green.600",  bg: "#E8F5E9", bar: "green",  icon: FiCheckCircle,   label: "OK"           },
     low: { color: "orange.600", bg: "#FFF7ED", bar: "orange", icon: FiAlertTriangle, label: "Insufficient" },
     out: { color: "red.600",    bg: "#FFF5F5", bar: "red",    icon: FiAlertCircle,   label: "No Stock"     },
   };
@@ -680,8 +680,8 @@ export default function ProductionPage() {
 
       {/* KPI Row */}
       <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
-        <KpiCard label="Active Batches"  value={activeBatches.length}      icon={GiFactory}      color="#002B6B" sub="In pipeline now"     cardBg={cardBg} borderColor={borderColor} />
-        <KpiCard label="Completed Today" value={completedToday}             icon={FiCheckCircle}  color="#4CAF1A" sub="Finished this session" cardBg={cardBg} borderColor={borderColor} />
+        <KpiCard label="Active Batches"  value={activeBatches.length}      icon={GiFactory}      color="#1E293B" sub="In pipeline now"     cardBg={cardBg} borderColor={borderColor} />
+        <KpiCard label="Completed Today" value={completedToday}             icon={FiCheckCircle}  color="#2E7D32" sub="Finished this session" cardBg={cardBg} borderColor={borderColor} />
         <KpiCard label="Total Batches"   value={batches.length}             icon={FiList}         color="#7B1FA2" sub="All time"              cardBg={cardBg} borderColor={borderColor} />
         <KpiCard label="At Quality Check" value={byStage[2]?.count || 0}   icon={FiShield}       color="#E65100" sub="Awaiting inspection"   cardBg={cardBg} borderColor={borderColor} />
       </SimpleGrid>
@@ -899,16 +899,16 @@ export default function ProductionPage() {
                       <AreaChart data={trendData} margin={{ top: 5, right: 10, left: -10, bottom: 5 }}>
                         <defs>
                           <linearGradient id="yieldGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%"  stopColor="#4CAF1A" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#4CAF1A" stopOpacity={0}   />
+                            <stop offset="5%"  stopColor="#2E7D32" stopOpacity={0.3} />
+                            <stop offset="95%" stopColor="#2E7D32" stopOpacity={0}   />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                         <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} unit="%" />
                         <ReTooltip content={<ChartTip />} />
-                        <Area type="monotone" dataKey="yield" name="Yield %" stroke="#4CAF1A"
-                          fill="url(#yieldGrad)" strokeWidth={2} dot={{ r: 3, fill: "#4CAF1A" }}
+                        <Area type="monotone" dataKey="yield" name="Yield %" stroke="#2E7D32"
+                          fill="url(#yieldGrad)" strokeWidth={2} dot={{ r: 3, fill: "#2E7D32" }}
                           activeDot={{ r: 5 }} />
                       </AreaChart>
                     </ResponsiveContainer>
@@ -1059,7 +1059,7 @@ export default function ProductionPage() {
         size={selectedProduct ? "xl" : "md"} isCentered scrollBehavior="inside">
         <ModalOverlay backdropFilter="blur(4px)" />
         <ModalContent borderRadius="16px" overflow="hidden" maxH="90vh">
-          <ModalHeader bg="linear-gradient(135deg,#001840,#002B6B)" color="white" fontSize="md" fontWeight="700" py={4}>
+          <ModalHeader bg="linear-gradient(135deg,#001840,#1E293B)" color="white" fontSize="md" fontWeight="700" py={4}>
             <HStack spacing={2}><Icon as={GiFactory} /><Text>Start Production Batch</Text></HStack>
           </ModalHeader>
           <ModalCloseButton color="white" />
@@ -1155,7 +1155,7 @@ export default function ProductionPage() {
             size={deductions.length > 0 ? "md" : "sm"} isCentered scrollBehavior="inside">
             <ModalOverlay backdropFilter="blur(4px)" />
             <ModalContent borderRadius="16px" overflow="hidden" maxH="90vh">
-              <ModalHeader bg="linear-gradient(135deg,#2E7D32,#4CAF1A)" color="white" fontSize="md" fontWeight="700" py={4}>
+              <ModalHeader bg="linear-gradient(135deg,#2E7D32,#2E7D32)" color="white" fontSize="md" fontWeight="700" py={4}>
                 <HStack spacing={2}><Icon as={FiCheckCircle} /><Text>Complete Batch #{completingBatch?.id}</Text></HStack>
               </ModalHeader>
               <ModalCloseButton color="white" />

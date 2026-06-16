@@ -24,11 +24,11 @@ const RULES = [
 ];
 
 const STRENGTH_META = [
-  { label: "Very Weak",   color: "#E74C3C" },
+  { label: "Very Weak",   color: "#EF4444" },
   { label: "Weak",        color: "#FB8C00" },
-  { label: "Fair",        color: "#D4A53A" },
-  { label: "Strong",      color: "#4CAF1A" },
-  { label: "Very Strong", color: "#0E7A2F" },
+  { label: "Fair",        color: "#FF8F00" },
+  { label: "Strong",      color: "#2E7D32" },
+  { label: "Very Strong", color: "#1B5E20" },
 ];
 
 function getStrength(pw) {
@@ -71,16 +71,16 @@ function BrandPanel() {
     <Flex
       display={{ base: "none", lg: "flex" }}
       direction="column"
-      bg="#002B6B"
+      bg="#1E293B"
       position="relative"
       overflow="hidden"
       p={10}
       minH="100vh"
     >
       <Box position="absolute" top="-60px" right="-60px" w="260px" h="260px"
-        bg="#4CAF1A" opacity={0.1} borderRadius="full" />
+        bg="#2E7D32" opacity={0.1} borderRadius="full" />
       <Box position="absolute" bottom="120px" left="-80px" w="220px" h="220px"
-        bg="#4CAF1A" opacity={0.07} borderRadius="full" />
+        bg="#2E7D32" opacity={0.07} borderRadius="full" />
 
       {/* Logo */}
       <Flex align="center" gap={4} mb={10} zIndex={1}>
@@ -103,7 +103,7 @@ function BrandPanel() {
             letterSpacing="-0.3px">
             PARADISE
           </Text>
-          <Text fontSize="11px" color="#4CAF1A" fontWeight="700"
+          <Text fontSize="11px" color="#2E7D32" fontWeight="700"
             letterSpacing="2px" textTransform="uppercase">
             Spice Products
           </Text>
@@ -115,7 +115,7 @@ function BrandPanel() {
         <Heading fontSize="36px" fontWeight="900" color="white"
           lineHeight="1.15" letterSpacing="-0.8px" mb={4}>
           Join the<br />
-          <Text as="span" color="#4CAF1A">Operations</Text> Team
+          <Text as="span" color="#2E7D32">Operations</Text> Team
         </Heading>
         <Text color="whiteAlpha.700" fontSize="15px" lineHeight="1.7" maxW="320px">
           Create your account to access the integrated spice operations platform
@@ -133,7 +133,7 @@ function BrandPanel() {
           <HStack key={text} spacing={3}>
             <Flex boxSize={8} borderRadius="lg" bg="whiteAlpha.100"
               align="center" justify="center" flexShrink={0}>
-              <Icon as={icon} color="#4CAF1A" boxSize={4} />
+              <Icon as={icon} color="#2E7D32" boxSize={4} />
             </Flex>
             <Text fontSize="13px" color="whiteAlpha.800">{text}</Text>
           </HStack>
@@ -145,7 +145,7 @@ function BrandPanel() {
         <Text color="whiteAlpha.500" fontSize="12px" mb={2}>Role-based access for</Text>
         <HStack spacing={2} flexWrap="wrap">
           {[
-            { label: "Admin",            color: "#4CAF1A" },
+            { label: "Admin",            color: "#2E7D32" },
             { label: "Production Staff", color: "#60A5FA" },
             { label: "Order Manager",    color: "#FB923C" },
           ].map(({ label, color }) => (
@@ -183,11 +183,11 @@ const INPUT_STYLE = {
   h: "46px",
   _placeholder: { color: "#A0AEC0" },
   _focus: {
-    borderColor: "#4CAF1A",
+    borderColor: "#2E7D32",
     bg: "white",
     boxShadow: "0 0 0 3px rgba(76,175,26,0.12)",
   },
-  _hover: { borderColor: "#4CAF1A" },
+  _hover: { borderColor: "#2E7D32" },
 };
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ export default function RegisterPage() {
       >
         <Box
           position="absolute" inset={0} opacity={0.03}
-          backgroundImage="radial-gradient(circle, #002B6B 1px, transparent 1px)"
+          backgroundImage="radial-gradient(circle, #1E293B 1px, transparent 1px)"
           backgroundSize="24px 24px"
         />
 
@@ -292,14 +292,14 @@ export default function RegisterPage() {
             <Image src="/logo.png" alt="Paradise Spices" boxSize="38px"
               objectFit="contain" borderRadius="full"
               fallback={<Text fontSize="22px">🌿</Text>} />
-            <Text fontWeight="800" fontSize="15px" color="#002B6B">Paradise Spices</Text>
+            <Text fontWeight="800" fontSize="15px" color="#1E293B">Paradise Spices</Text>
           </Flex>
 
           {/* Header */}
           <VStack align="center" spacing={1} mb={7}>
             <HStack spacing={2} mb={1}>
               <Text fontSize="15px">🌿</Text>
-              <Text fontSize="14px" fontWeight="700" color="#4CAF1A">Create your account</Text>
+              <Text fontSize="14px" fontWeight="700" color="#2E7D32">Create your account</Text>
             </HStack>
             <Heading fontSize="24px" fontWeight="800" color="#1E293B" letterSpacing="-0.5px">
               Join the Operations Team
@@ -326,7 +326,7 @@ export default function RegisterPage() {
                   </FormLabel>
                   <InputGroup>
                     <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                      <Icon as={FiUser} color="#4CAF1A" fontSize="15px" />
+                      <Icon as={FiUser} color="#2E7D32" fontSize="15px" />
                     </InputLeftElement>
                     <Input name="first_name" value={form.first_name} onChange={handleChange}
                       placeholder="First name" autoComplete="given-name"
@@ -341,7 +341,7 @@ export default function RegisterPage() {
                   </FormLabel>
                   <InputGroup>
                     <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                      <Icon as={FiUser} color="#4CAF1A" fontSize="15px" />
+                      <Icon as={FiUser} color="#2E7D32" fontSize="15px" />
                     </InputLeftElement>
                     <Input name="last_name" value={form.last_name} onChange={handleChange}
                       placeholder="Last name" autoComplete="family-name"
@@ -359,7 +359,7 @@ export default function RegisterPage() {
                 </FormLabel>
                 <InputGroup>
                   <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiUser} color="#4CAF1A" fontSize="15px" />
+                    <Icon as={FiUser} color="#2E7D32" fontSize="15px" />
                   </InputLeftElement>
                   <Input name="username" value={form.username} onChange={handleChange}
                     placeholder="e.g. prabhani_j" autoComplete="username"
@@ -376,7 +376,7 @@ export default function RegisterPage() {
                 </FormLabel>
                 <InputGroup>
                   <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiMail} color="#4CAF1A" fontSize="15px" />
+                    <Icon as={FiMail} color="#2E7D32" fontSize="15px" />
                   </InputLeftElement>
                   <Input name="email" type="email" value={form.email} onChange={handleChange}
                     placeholder="you@example.com" autoComplete="email"
@@ -394,8 +394,8 @@ export default function RegisterPage() {
                 <Select name="role" value={form.role} onChange={handleChange}
                   borderRadius="xl" borderColor="#D1E0F0" borderWidth="1.5px"
                   bg="#F8FAFC" fontSize="14px" h="46px"
-                  _focus={{ borderColor: "#4CAF1A", boxShadow: "0 0 0 3px rgba(76,175,26,0.12)" }}
-                  _hover={{ borderColor: "#4CAF1A" }}>
+                  _focus={{ borderColor: "#2E7D32", boxShadow: "0 0 0 3px rgba(76,175,26,0.12)" }}
+                  _hover={{ borderColor: "#2E7D32" }}>
                   <option value="Production Staff">Production Staff</option>
                   <option value="Order Manager">Order Manager</option>
                 </Select>
@@ -412,7 +412,7 @@ export default function RegisterPage() {
                 </FormLabel>
                 <InputGroup>
                   <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiLock} color="#4CAF1A" fontSize="15px" />
+                    <Icon as={FiLock} color="#2E7D32" fontSize="15px" />
                   </InputLeftElement>
                   <Input
                     name="password"
@@ -428,7 +428,7 @@ export default function RegisterPage() {
                     <IconButton variant="ghost" size="sm"
                       aria-label={showPw ? "Hide" : "Show"}
                       icon={showPw ? <FiEyeOff /> : <FiEye />}
-                      color="#94A3B8" _hover={{ color: "#4CAF1A", bg: "transparent" }}
+                      color="#94A3B8" _hover={{ color: "#2E7D32", bg: "transparent" }}
                       onClick={() => setShowPw((s) => !s)} />
                   </InputRightElement>
                 </InputGroup>
@@ -444,7 +444,7 @@ export default function RegisterPage() {
                 </FormLabel>
                 <InputGroup>
                   <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiLock} color="#4CAF1A" fontSize="15px" />
+                    <Icon as={FiLock} color="#2E7D32" fontSize="15px" />
                   </InputLeftElement>
                   <Input
                     name="confirm_password"
@@ -460,7 +460,7 @@ export default function RegisterPage() {
                     <IconButton variant="ghost" size="sm"
                       aria-label={showConfirm ? "Hide" : "Show"}
                       icon={showConfirm ? <FiEyeOff /> : <FiEye />}
-                      color="#94A3B8" _hover={{ color: "#4CAF1A", bg: "transparent" }}
+                      color="#94A3B8" _hover={{ color: "#2E7D32", bg: "transparent" }}
                       onClick={() => setShowConfirm((s) => !s)} />
                   </InputRightElement>
                 </InputGroup>
@@ -503,7 +503,7 @@ export default function RegisterPage() {
                 w="full"
                 h="50px"
                 borderRadius="xl"
-                bg="#4CAF1A"
+                bg="#2E7D32"
                 color="white"
                 fontWeight="700"
                 fontSize="15px"
@@ -511,11 +511,11 @@ export default function RegisterPage() {
                 isLoading={submitting}
                 loadingText="Creating account…"
                 _hover={{
-                  bg: "#3d9a16",
+                  bg: "#388E3C",
                   transform: "translateY(-1px)",
                   boxShadow: "0 6px 20px rgba(76,175,26,0.4)",
                 }}
-                _active={{ bg: "#2d7a0f", transform: "translateY(0)" }}
+                _active={{ bg: "#27692A", transform: "translateY(0)" }}
                 transition="all 0.2s"
                 mt={1}
               >
@@ -530,18 +530,18 @@ export default function RegisterPage() {
               </Flex>
 
               {/* Security banner */}
-              <Box w="full" bg="#F0FDF4" border="1px solid" borderColor="#BBF7D0"
+              <Box w="full" bg="#E8F5E9" border="1px solid" borderColor="#A5D6A7"
                 borderRadius="xl" p={3}>
                 <HStack spacing={3}>
                   <Flex w="32px" h="32px" flexShrink={0} borderRadius="lg"
-                    bg="#4CAF1A" align="center" justify="center">
+                    bg="#2E7D32" align="center" justify="center">
                     <Icon as={FiShield} color="white" fontSize="14px" />
                   </Flex>
                   <Box>
-                    <Text fontSize="12px" fontWeight="700" color="#166534">
+                    <Text fontSize="12px" fontWeight="700" color="#1B5E20">
                       Secure. Reliable. Efficient.
                     </Text>
-                    <Text fontSize="11px" color="#15803D">
+                    <Text fontSize="11px" color="#2E7D32">
                       Your data is protected with enterprise-grade security.
                     </Text>
                   </Box>
@@ -550,8 +550,8 @@ export default function RegisterPage() {
 
               <Text fontSize="14px" color="#64748B" textAlign="center">
                 Already have an account?{" "}
-                <Link as={RouterLink} to="/signin" color="#002B6B" fontWeight="700"
-                  _hover={{ color: "#4CAF1A", textDecoration: "none" }}>
+                <Link as={RouterLink} to="/signin" color="#1E293B" fontWeight="700"
+                  _hover={{ color: "#2E7D32", textDecoration: "none" }}>
                   Sign In
                 </Link>
               </Text>
@@ -564,10 +564,10 @@ export default function RegisterPage() {
               <Text fontSize="12px">🌿</Text>
               <Text fontSize="12px" color="#94A3B8">
                 Delivering{" "}
-                <Text as="span" color="#002B6B" fontWeight="700">Purity</Text>,{" "}
-                <Text as="span" color="#4CAF1A" fontWeight="700">Flavor</Text>{" "}
+                <Text as="span" color="#1E293B" fontWeight="700">Purity</Text>,{" "}
+                <Text as="span" color="#2E7D32" fontWeight="700">Flavor</Text>{" "}
                 &amp;{" "}
-                <Text as="span" color="#D4A53A" fontWeight="700">Trust</Text>{" "}
+                <Text as="span" color="#FF8F00" fontWeight="700">Trust</Text>{" "}
                 in Every Spice.
               </Text>
             </HStack>

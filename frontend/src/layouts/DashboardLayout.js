@@ -65,22 +65,22 @@ function NavItem({ item, onNavigate, unreadCount }) {
       sx={{
         "& .ni": {
           transition: "all 0.15s ease",
-          color: "#7E8CA3",
-          borderColor: "#0C1830",
-          bg: "#0C1830",
+          color: "#94A3B8",
+          borderColor: "#1E293B",
+          bg: "#1E293B",
         },
         "&:hover .ni": {
-          color: "#E5ECF7",
-          bg: "#16263D",
-          borderColor: "#223655",
+          color: "#F1F5F9",
+          bg: "#334155",
+          borderColor: "#475569",
         },
         "&.active .ni": {
           color: "white",
           fontWeight: "600",
-          bg: "#173A1C",
-          borderColor: "#2E6B1F",
+          bg: "#143F17",
+          borderColor: "#27692A",
         },
-        "&.active .ni-icon": { color: "#6EDE30" },
+        "&.active .ni-icon": { color: "#66BB6A" },
       }}
     >
       <Flex
@@ -136,19 +136,19 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   }
 
   const roleTag = {
-    "Admin":            { color: "#86EFAC", bg: "#123B22"  },
-    "Production Staff": { color: "#93C5FD", bg: "#13284A"  },
-    "Order Manager":    { color: "#FBB76E", bg: "#402B12"  },
-  }[user.role] || { color: "#86EFAC", bg: "#123B22" };
+    "Admin":            { color: "#81C784", bg: "#143F17"  },
+    "Production Staff": { color: "#80CBC4", bg: "#0D3B36"  },
+    "Order Manager":    { color: "#FFB74D", bg: "#4A2E10"  },
+  }[user.role] || { color: "#81C784", bg: "#143F17" };
 
   return (
     <Flex
       direction="column"
       h="full"
       position="relative"
-      bg="linear-gradient(160deg, #070F1D 0%, #0C1830 55%, #091422 100%)"
+      bg="#1E293B"
       overflow="hidden"
-      borderRight="1px solid #0F1A2B"
+      borderRight="1px solid #334155"
     >
       {/* ── Logo ──── */}
       <Flex
@@ -156,7 +156,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         gap={3}
         px={5}
         h={TOPBAR_H}
-        borderBottom="1px solid #0F1A2B"
+        borderBottom="1px solid #334155"
         flexShrink={0}
         position="relative"
         zIndex={1}
@@ -164,8 +164,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         <Flex
           w="34px" h="34px"
           borderRadius="10px"
-          bg="#163B1A"
-          border="1px solid #2C6B1F"
+          bg="#143F17"
+          border="1px solid #27692A"
           align="center"
           justify="center"
           flexShrink={0}
@@ -176,7 +176,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             alt="Paradise Spices"
             boxSize="26px"
             objectFit="contain"
-            fallback={<Icon as={GiHotSpices} boxSize="17px" color="#6EDE30" />}
+            fallback={<Icon as={GiHotSpices} boxSize="17px" color="#66BB6A" />}
           />
         </Flex>
         <Box minW={0}>
@@ -192,7 +192,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           <Text
             fontSize="9px"
             letterSpacing="1.8px"
-            color="#5B6B82"
+            color="#64748B"
             textTransform="uppercase"
             mt="2px"
           >
@@ -222,7 +222,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
                 fontSize="9.5px"
                 fontWeight="700"
                 letterSpacing="1.5px"
-                color="#A88A3E"
+                color="#FFB74D"
                 textTransform="uppercase"
               >
                 {group.label}
@@ -237,7 +237,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               />
             ))}
             {gi < groups.length - 1 && (
-              <Box h="1px" bg="#101D30" mx={4} mt={3} />
+              <Box h="1px" bg="#334155" mx={4} mt={3} />
             )}
           </Box>
         ))}
@@ -262,8 +262,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
       <Box
         px={3}
         py={3}
-        borderTop="1px solid #101D30"
-        bg="#060D1A"
+        borderTop="1px solid #334155"
+        bg="#0F172A"
         flexShrink={0}
         position="relative"
         zIndex={1}
@@ -276,7 +276,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               color="white"
               fontSize="12px"
               fontWeight="700"
-              sx={{ background: "linear-gradient(135deg, #0E7A2F, #4CAF1A)" }}
+              sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
             />
             <Box
               position="absolute"
@@ -285,7 +285,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               w="9px" h="9px"
               borderRadius="full"
               bg="#22C55E"
-              border="1.5px solid #070F1D"
+              border="1.5px solid #0F172A"
               animation={`${onlinePulse} 3s ease-in-out infinite`}
             />
           </Box>
@@ -315,7 +315,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         </Flex>
         <Text
           fontSize="9px"
-          color="#3D4F6B"
+          color="#64748B"
           textAlign="center"
           mt={2.5}
           letterSpacing="0.8px"
@@ -338,24 +338,24 @@ export default function DashboardLayout() {
   const { colorMode, toggleColorMode } = useColorMode();
 
   // Colours — all called at component top level
-  const mainBg            = useColorModeValue("#EEF2F7", "#070D1B");
-  const topbarBg          = useColorModeValue("#FFFFFF", "#0A1223");
-  const topbarBorder      = useColorModeValue("#E2E8F0", "#16243A");
+  const mainBg            = useColorModeValue("#F5F7FA", "#0F172A");
+  const topbarBg          = useColorModeValue("#FFFFFF", "#1E293B");
+  const topbarBorder      = useColorModeValue("#E2E8F0", "#334155");
   const titleColor        = useColorModeValue("#0F172A", "#F0F6FF");
-  const subtitleColor     = useColorModeValue("#94A3B8", "#3D4F6B");
-  const iconColor         = useColorModeValue("#6B7280", "#526070");
-  const hoverBg           = useColorModeValue("#F1F5F9", "#16243A");
-  const userBtnBg         = useColorModeValue("#F8FAFC", "#101C2E");
-  const userBtnBorder     = useColorModeValue("#E2E8F0", "#1B2A40");
-  const userBtnHoverBorder= useColorModeValue("#CBD5E1", "#27395A");
-  const userBtnHoverBg    = useColorModeValue("#EEF2F7", "#152238");
-  const menuBg            = useColorModeValue("white", "#0E1A2E");
-  const menuBorder        = useColorModeValue("#E5E9F0", "#1C2C44");
+  const subtitleColor     = useColorModeValue("#94A3B8", "#94A3B8");
+  const iconColor         = useColorModeValue("#6B7280", "#94A3B8");
+  const hoverBg           = useColorModeValue("#F1F5F9", "#334155");
+  const userBtnBg         = useColorModeValue("#F8FAFC", "#1E293B");
+  const userBtnBorder     = useColorModeValue("#E2E8F0", "#334155");
+  const userBtnHoverBorder= useColorModeValue("#CBD5E1", "#475569");
+  const userBtnHoverBg    = useColorModeValue("#EEF2F7", "#334155");
+  const menuBg            = useColorModeValue("white", "#1E293B");
+  const menuBorder        = useColorModeValue("#E5E9F0", "#334155");
   const menuItemColor     = useColorModeValue("#1E293B", "#D1E0F0");
-  const menuItemHover     = useColorModeValue("#F1F4F8", "#142235");
-  const dividerColor      = useColorModeValue("#EAEDF2", "#172639");
-  const notifHoverBg      = useColorModeValue("orange.50", "#3A2A18");
-  const bellBorderColor   = useColorModeValue("white", "#0A1223");
+  const menuItemHover     = useColorModeValue("#F1F4F8", "#334155");
+  const dividerColor      = useColorModeValue("#EAEDF2", "#334155");
+  const notifHoverBg      = useColorModeValue("orange.50", "#4A2E10");
+  const bellBorderColor   = useColorModeValue("white", "#1E293B");
   const logoutHoverBg     = useColorModeValue("#FDEAEA", "#3A1414");
 
   const navItems = getNavForRole(user.role);
@@ -549,7 +549,7 @@ export default function DashboardLayout() {
                     color="white"
                     fontSize="10px"
                     fontWeight="800"
-                    sx={{ background: "linear-gradient(135deg, #0E7A2F, #4CAF1A)" }}
+                    sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
                   />
                   <Box display={{ base: "none", sm: "block" }} textAlign="left">
                     <Text
@@ -591,7 +591,7 @@ export default function DashboardLayout() {
                       color="white"
                       fontSize="12px"
                       fontWeight="700"
-                      sx={{ background: "linear-gradient(135deg, #0E7A2F, #4CAF1A)" }}
+                      sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
                     />
                     <Box minW={0}>
                       <Text fontWeight="700" fontSize="13.5px" color={menuItemColor} noOfLines={1}>

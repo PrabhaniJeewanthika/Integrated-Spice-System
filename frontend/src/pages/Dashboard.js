@@ -167,7 +167,7 @@ function productRevenueData(orders) {
     .map((d) => ({ name: d.name, revenue: Math.round(d.revenue), orders: d.orders }));
 }
 
-const CHART_COLORS = ["#4CAF1A", "#002B6B", "#D4A53A", "#E74C3C", "#3F51B5", "#00BCD4", "#8E44AD", "#FB8C00"];
+const CHART_COLORS = ["#2E7D32", "#1E293B", "#FF8F00", "#EF4444", "#3F51B5", "#00BCD4", "#8E44AD", "#FB8C00"];
 
 // ── Shared components ─────────────────────────────────────────────────────────
 
@@ -269,7 +269,7 @@ function ChartCard({ title, subtitle, children, extra }) {
   );
 }
 
-function QuickActionBtn({ label, icon, path, color = "#4CAF1A", description }) {
+function QuickActionBtn({ label, icon, path, color = "#2E7D32", description }) {
   const navigate    = useNavigate();
   const cardBg      = useColorModeValue("white", "#0D1A2D");
   const borderCol   = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
@@ -453,11 +453,11 @@ function AdminDashboard({ data, loading }) {
   const recentOrders     = data.orders.slice(0, 6);
 
   const secondaryKpis = [
-    { label: "Total Products",    value: data.products,  icon: FiPackage,   color: "#4CAF1A", path: "/products" },
+    { label: "Total Products",    value: data.products,  icon: FiPackage,   color: "#2E7D32", path: "/products" },
     { label: "Total Raw Materials", value: data.materials, icon: GiHerbsBundle, color: "#00A86B", path: "/raw-materials" },
     { label: "Total Suppliers",   value: data.suppliers, icon: FiTruck,     color: "#8E44AD", path: "/suppliers" },
     { label: "Low Stock Materials", value: data.lowStock, icon: FiAlertTriangle,
-      color: data.lowStock > 0 ? "#E74C3C" : "#4CAF1A", path: "/raw-materials" },
+      color: data.lowStock > 0 ? "#EF4444" : "#2E7D32", path: "/raw-materials" },
   ];
 
   return (
@@ -545,7 +545,7 @@ function AdminDashboard({ data, loading }) {
           subtitle="Current stock vs reorder level (kg / units)"
         >
           {loading ? (
-            <Flex justify="center" py={8}><Spinner color="#4CAF1A" /></Flex>
+            <Flex justify="center" py={8}><Spinner color="#2E7D32" /></Flex>
           ) : inventoryData.length === 0 ? (
             <Flex justify="center" py={8}>
               <Text fontSize="sm" color="gray.400">No inventory data</Text>
@@ -567,7 +567,7 @@ function AdminDashboard({ data, loading }) {
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                 <Bar dataKey="stock" name="Current Stock" radius={[0, 3, 3, 0]} maxBarSize={14}>
                   {inventoryData.map((entry, i) => (
-                    <Cell key={i} fill={entry.stock < entry.reorder ? "#E74C3C" : "#4CAF1A"} />
+                    <Cell key={i} fill={entry.stock < entry.reorder ? "#EF4444" : "#2E7D32"} />
                   ))}
                 </Bar>
                 <Bar dataKey="reorder" name="Reorder Level" fill="#FB8C0066"
@@ -596,7 +596,7 @@ function AdminDashboard({ data, loading }) {
               />
               <Legend wrapperStyle={{ fontSize: "11px" }} />
               <Bar dataKey="started" name="Started" fill="#3F51B5" radius={[4, 4, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="completed" name="Completed" fill="#4CAF1A" radius={[4, 4, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="completed" name="Completed" fill="#2E7D32" radius={[4, 4, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -633,7 +633,7 @@ function AdminDashboard({ data, loading }) {
                   {supplierPerfData.map((entry, i) => (
                     <Cell
                       key={i}
-                      fill={entry.score >= 7 ? "#4CAF1A" : entry.score >= 4 ? "#D4A53A" : "#E74C3C"}
+                      fill={entry.score >= 7 ? "#2E7D32" : entry.score >= 4 ? "#FF8F00" : "#EF4444"}
                     />
                   ))}
                 </Bar>
@@ -719,9 +719,9 @@ function AdminDashboard({ data, loading }) {
                 />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                 <Bar dataKey="available" name="Available" stackId="a"
-                  fill="#4CAF1A" radius={[0, 0, 0, 0]} maxBarSize={18} />
+                  fill="#2E7D32" radius={[0, 0, 0, 0]} maxBarSize={18} />
                 <Bar dataKey="shortfall" name="Shortfall" stackId="a"
-                  fill="#E74C3C" radius={[0, 3, 3, 0]} maxBarSize={18} />
+                  fill="#EF4444" radius={[0, 3, 3, 0]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -738,7 +738,7 @@ function AdminDashboard({ data, loading }) {
           }
         >
           {loading ? (
-            <Flex justify="center" py={8}><Spinner color="#4CAF1A" /></Flex>
+            <Flex justify="center" py={8}><Spinner color="#2E7D32" /></Flex>
           ) : productPerfData.length === 0 ? (
             <Flex justify="center" py={8}>
               <Text fontSize="sm" color="gray.400">No order data yet</Text>
@@ -787,8 +787,8 @@ function AdminDashboard({ data, loading }) {
                 }}
                 formatter={(v) => [`LKR ${v.toLocaleString()}`, "Revenue"]}
               />
-              <Line type="monotone" dataKey="revenue" stroke="#4CAF1A" strokeWidth={2.5}
-                dot={{ fill: "#4CAF1A", r: 4 }} activeDot={{ r: 6 }} />
+              <Line type="monotone" dataKey="revenue" stroke="#2E7D32" strokeWidth={2.5}
+                dot={{ fill: "#2E7D32", r: 4 }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -805,7 +805,7 @@ function AdminDashboard({ data, loading }) {
         >
           <VStack align="stretch" spacing={0} mt={2}>
             {loading ? (
-              <Flex justify="center" py={6}><Spinner color="#4CAF1A" /></Flex>
+              <Flex justify="center" py={6}><Spinner color="#2E7D32" /></Flex>
             ) : recentOrders.length === 0 ? (
               <Text fontSize="sm" color="gray.400" textAlign="center" py={4}>No orders yet</Text>
             ) : recentOrders.map((o) => (
@@ -820,7 +820,7 @@ function AdminDashboard({ data, loading }) {
                   </Text>
                 </Box>
                 <HStack spacing={2} flexShrink={0} ml={3}>
-                  <Text fontSize="sm" fontWeight="600" color="#4CAF1A">
+                  <Text fontSize="sm" fontWeight="600" color="#2E7D32">
                     {o.total_amount
                       ? `LKR ${parseFloat(o.total_amount).toLocaleString()}`
                       : "—"}
@@ -873,7 +873,7 @@ function ProductionDashboard({ data, loading }) {
   const tooltipBorder = useColorModeValue("#e2e8f0", "#334155");
 
   const STAGE_COLORS = {
-    MIXING: "#3F51B5", PACKAGING: "#4CAF1A", QUALITY_CHECK: "#D4A53A",
+    MIXING: "#3F51B5", PACKAGING: "#2E7D32", QUALITY_CHECK: "#FF8F00",
   };
   const activeBatches = data.batches.filter(
     (b) => !["COMPLETED", "CANCELLED"].includes(b.stage)
@@ -912,16 +912,16 @@ function ProductionDashboard({ data, loading }) {
           loading={loading} onClick={() => navigate("/production")} />
         <StatCard label="Production Progress" value={`${productionProgress}%`}
           hint={`${completedBatches} of ${totalBatches} batches done`}
-          icon={FiCheckCircle} color="#4CAF1A"
+          icon={FiCheckCircle} color="#2E7D32"
           loading={loading} onClick={() => navigate("/production")} />
         <StatCard label="Low Stock Alerts" value={lowMaterials.length}
           hint={lowMaterials.length > 0 ? "Materials need reorder" : "All materials OK"}
           icon={FiAlertTriangle}
-          color={lowMaterials.length > 0 ? "#E74C3C" : "#4CAF1A"}
+          color={lowMaterials.length > 0 ? "#EF4444" : "#2E7D32"}
           loading={loading} alert={lowMaterials.length > 0}
           onClick={() => navigate("/raw-materials")} />
         <StatCard label="Completed Today" value={completedToday}
-          hint="Batches finished today" icon={FiActivity} color="#D4A53A"
+          hint="Batches finished today" icon={FiActivity} color="#FF8F00"
           loading={loading} onClick={() => navigate("/production")} />
       </SimpleGrid>
 
@@ -955,7 +955,7 @@ function ProductionDashboard({ data, loading }) {
           subtitle="Current stock vs reorder level"
         >
           {loading ? (
-            <Flex justify="center" py={8}><Spinner color="#4CAF1A" /></Flex>
+            <Flex justify="center" py={8}><Spinner color="#2E7D32" /></Flex>
           ) : inventoryData.length === 0 ? (
             <Flex justify="center" py={8}>
               <Text fontSize="sm" color="gray.400">No inventory data</Text>
@@ -977,7 +977,7 @@ function ProductionDashboard({ data, loading }) {
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                 <Bar dataKey="stock" name="Current Stock" radius={[0, 3, 3, 0]} maxBarSize={14}>
                   {inventoryData.map((entry, i) => (
-                    <Cell key={i} fill={entry.stock < entry.reorder ? "#E74C3C" : "#4CAF1A"} />
+                    <Cell key={i} fill={entry.stock < entry.reorder ? "#EF4444" : "#2E7D32"} />
                   ))}
                 </Bar>
                 <Bar dataKey="reorder" name="Reorder Level" fill="#FB8C0066"
@@ -1006,7 +1006,7 @@ function ProductionDashboard({ data, loading }) {
               />
               <Legend wrapperStyle={{ fontSize: "11px" }} />
               <Bar dataKey="started" name="Started" fill="#3F51B5" radius={[4, 4, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="completed" name="Completed" fill="#4CAF1A" radius={[4, 4, 0, 0]} maxBarSize={28} />
+              <Bar dataKey="completed" name="Completed" fill="#2E7D32" radius={[4, 4, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -1068,7 +1068,7 @@ function ProductionDashboard({ data, loading }) {
               onClick={() => navigate("/raw-materials")}>Reorder</Button>
           }>
           {loading ? (
-            <Flex justify="center" py={6}><Spinner color="#E74C3C" /></Flex>
+            <Flex justify="center" py={6}><Spinner color="#EF4444" /></Flex>
           ) : lowMaterials.length === 0 ? (
             <Flex direction="column" align="center" py={6} gap={2}>
               <Icon as={FiCheckCircle} color="green.400" boxSize={8} />
@@ -1144,7 +1144,7 @@ function ProductionDashboard({ data, loading }) {
         <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3}>
           <QuickActionBtn label="Start Batch"   icon={GiFactory}    path="/production"   color="#3F51B5" description="Begin production" />
           <QuickActionBtn label="Raw Materials"  icon={GiHerbsBundle} path="/raw-materials" color="#00A86B" description="Inventory check" />
-          <QuickActionBtn label="Products"       icon={FiPackage}    path="/products"     color="#4CAF1A" description="Finished goods" />
+          <QuickActionBtn label="Products"       icon={FiPackage}    path="/products"     color="#2E7D32" description="Finished goods" />
           <QuickActionBtn label="AI Forecast"    icon={FiTrendingUp} path="/predictions"  color="#6A1B9A" description="Demand prediction" />
         </SimpleGrid>
       </Box>
@@ -1201,7 +1201,7 @@ function OrderDashboard({ data, loading }) {
           icon={FiDollarSign} color="#00897B"
           loading={loading} />
         <StatCard label="Total Revenue" value={formatLKR(totalRevenue)}
-          hint={`${delivered} orders delivered`} icon={FiActivity} color="#4CAF1A"
+          hint={`${delivered} orders delivered`} icon={FiActivity} color="#2E7D32"
           loading={loading} />
         <StatCard label="Avg Order Value" value={formatLKR(avgOrder)}
           hint="Per order average" icon={FiTrendingUp} color="#3F51B5"
@@ -1242,7 +1242,7 @@ function OrderDashboard({ data, loading }) {
           }
         >
           {loading ? (
-            <Flex justify="center" py={8}><Spinner color="#4CAF1A" /></Flex>
+            <Flex justify="center" py={8}><Spinner color="#2E7D32" /></Flex>
           ) : productPerfData.length === 0 ? (
             <Flex justify="center" py={8}>
               <Text fontSize="sm" color="gray.400">No order data yet</Text>
@@ -1295,7 +1295,7 @@ function OrderDashboard({ data, loading }) {
                 <Text fontSize="11px" color={subColor}>{o.product_name}</Text>
               </Box>
               <HStack spacing={2} flexShrink={0} ml={3}>
-                <Text fontSize="xs" fontWeight="600" color="#4CAF1A">
+                <Text fontSize="xs" fontWeight="600" color="#2E7D32">
                   {o.total_amount ? `LKR ${parseFloat(o.total_amount).toLocaleString()}` : "—"}
                 </Text>
                 <Badge
@@ -1362,7 +1362,7 @@ function OrderDashboard({ data, loading }) {
         <SimpleGrid columns={{ base: 2, md: 4 }} spacing={3}>
           <QuickActionBtn label="New Order"   icon={FiPlus}       path="/orders"   color="#FB8C00" description="Create customer order" />
           <QuickActionBtn label="All Orders"  icon={FiList}       path="/orders"   color="#3F51B5" description="Manage existing" />
-          <QuickActionBtn label="Products"    icon={FiPackage}    path="/products" color="#4CAF1A" description="Check availability" />
+          <QuickActionBtn label="Products"    icon={FiPackage}    path="/products" color="#2E7D32" description="Check availability" />
           <QuickActionBtn label="Reports"     icon={FiBarChart2}  path="/reports"  color="#6A1B9A" description="Order analytics" />
         </SimpleGrid>
       </Box>

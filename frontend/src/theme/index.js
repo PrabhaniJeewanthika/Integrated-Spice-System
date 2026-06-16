@@ -3,54 +3,72 @@ import { extendTheme } from "@chakra-ui/react";
 /**
  * Paradise Spices & Herbs — Enterprise Design System
  * ---------------------------------------------------
- * Primary brand: Paradise Royal Blue  #002B6B
- * Primary action: Paradise Green      #4CAF1A  (maps to "spice" colorScheme)
- * Accent: Paradise Gold               #D4A53A
+ * Primary:    Emerald Green  #2E7D32  (maps to "spice" colorScheme)
+ * Secondary:  Spice Orange   #FF8F00
+ * Accent:     Teal           #00897B
+ * Background: Light Gray     #F5F7FA
+ * Sidebar:    Dark Slate     #1E293B
+ * Cards:      White          #FFFFFF
  */
 
 // ── Color scales ────────────────────────────────────────────────────────────
 
-// Paradise Green (replaces old cinnamon "spice" — every colorScheme="spice"
-// button in the app automatically becomes the brand green).
-const paradiseGreen = {
-  50: "#f0fae6",
-  100: "#d5f1b4",
-  200: "#b8e880",
-  300: "#99dc4c",
-  400: "#7eca36",
-  500: "#4CAF1A", // primary action
-  600: "#3d8d14",
-  700: "#0E7A2F", // dark green
-  800: "#085a20",
-  900: "#043b13",
+// Emerald Green — primary brand/action color. Every colorScheme="spice"
+// component in the app automatically becomes this green.
+const emeraldGreen = {
+  50: "#E8F5E9",
+  100: "#C8E6C9",
+  200: "#A5D6A7",
+  300: "#81C784",
+  400: "#66BB6A",
+  500: "#2E7D32", // primary
+  600: "#27692A",
+  700: "#1B5E20", // dark variant (gradients)
+  800: "#143F17",
+  900: "#0D2A0F",
 };
 
-// Paradise Royal Blue
-const paradiseBlue = {
-  50: "#e6edf8",
-  100: "#c0d0ec",
-  200: "#97b0de",
-  300: "#6d8fcf",
-  400: "#4571bf",
-  500: "#1c57ae",
-  600: "#0f419e",
-  700: "#002B6B", // main brand blue
-  800: "#001d4a",
-  900: "#000e2b",
+// Spice Orange — secondary brand color.
+const spiceOrange = {
+  50: "#FFF3E0",
+  100: "#FFE0B2",
+  200: "#FFCC80",
+  300: "#FFB74D",
+  400: "#FFA726",
+  500: "#FF8F00", // secondary
+  600: "#E67E00",
+  700: "#CC6F00",
+  800: "#A85900",
+  900: "#7A4000",
 };
 
-// Paradise Gold
-const paradiseGold = {
-  50: "#fdf6e3",
-  100: "#f9e8b8",
-  200: "#f4d67c",
-  300: "#eec042",
-  400: "#D4A53A", // main gold
-  500: "#b88a24",
-  600: "#9a6f14",
-  700: "#7c560e",
-  800: "#5d3d08",
-  900: "#3e2604",
+// Teal — accent color.
+const tealAccent = {
+  50: "#E0F2F1",
+  100: "#B2DFDB",
+  200: "#80CBC4",
+  300: "#4DB6AC",
+  400: "#26A69A",
+  500: "#00897B", // accent
+  600: "#00796B",
+  700: "#00695C",
+  800: "#004D40",
+  900: "#00332B",
+};
+
+// Dark Slate — sidebar / dark-surface scale (matches Tailwind's slate ramp,
+// anchored so 800 = the exact #1E293B sidebar color).
+const darkSlate = {
+  50: "#F8FAFC",
+  100: "#F1F5F9",
+  200: "#E2E8F0",
+  300: "#CBD5E1",
+  400: "#94A3B8",
+  500: "#64748B",
+  600: "#475569",
+  700: "#334155",
+  800: "#1E293B", // sidebar
+  900: "#0F172A",
 };
 
 // ── Theme ────────────────────────────────────────────────────────────────────
@@ -62,50 +80,51 @@ const theme = extendTheme({
   },
 
   colors: {
-    // "spice" → Paradise Green (preserves all existing colorScheme="spice" usage)
-    spice: paradiseGreen,
+    // "spice" → Emerald Green (preserves all existing colorScheme="spice" usage)
+    spice: emeraldGreen,
     // Additional brand palettes
-    paradise: paradiseBlue,
-    gold: paradiseGold,
+    ember: spiceOrange,
+    tealAccent: tealAccent,
+    slate: darkSlate,
 
-    // Semantic aliases used directly as hex values in components
+    // Semantic aliases
     brand: {
-      royalBlue: "#002B6B",
-      hoverBlue: "#003B8E",
-      green: "#4CAF1A",
-      darkGreen: "#0E7A2F",
-      gold: "#D4A53A",
-      lightGray: "#F5F7FA",
+      primary: "#2E7D32",
+      secondary: "#FF8F00",
+      accent: "#00897B",
+      background: "#F5F7FA",
+      sidebar: "#1E293B",
+      cards: "#FFFFFF",
     },
 
     // KPI module colors (used on Dashboard stat cards)
     kpi: {
-      products: "#4CAF1A",
+      products: "#2E7D32",
       rawMaterials: "#00A86B",
-      production: "#3F51B5",
+      production: "#5E35B1",
       revenue: "#00897B",
-      orders: "#FB8C00",
+      orders: "#FF8F00",
       suppliers: "#8E44AD",
-      inventory: "#0288D1",
+      inventory: "#26A69A",
       analytics: "#6A1B9A",
     },
 
     // Spice accent palette (decorative / badge use)
-    turmeric: { 300: "#F4B400", 400: "#D4A017" },
+    turmeric: { 300: "#FFB74D", 400: "#FF8F00" },
     chili: { 300: "#D84315" },
     cinnamon: { 300: "#8D5A2B" },
     cardamom: { 300: "#7CB342" },
 
     // Alert / status
     status: {
-      success: "#28A745",
-      warning: "#F39C12",
-      danger: "#E74C3C",
-      critical: "#C62828",
-      info: "#3498DB",
+      success: "#22C55E",
+      warning: "#F59E0B",
+      danger: "#EF4444",
+      critical: "#B91C1C",
+      info: "#00897B",
       pending: "#8E44AD",
       scheduled: "#5C6BC0",
-      processing: "#FF9800",
+      processing: "#FF8F00",
     },
 
     // Typography
@@ -113,7 +132,7 @@ const theme = extendTheme({
       heading: "#1E293B",
       subHeading: "#475569",
       body: "#64748B",
-      link: "#2563EB",
+      link: "#00897B",
       muted: "#94A3B8",
     },
   },
@@ -127,10 +146,10 @@ const theme = extendTheme({
     global: {
       "html, body, #root": { height: "100%" },
       body: {
-        bg: "#EEF2F7",
+        bg: "#F5F7FA",
         color: "#1E293B",
         _dark: {
-          bg: "#070D1B",
+          bg: "#0F172A",
           color: "#D4E0F0",
         },
       },
@@ -149,7 +168,7 @@ const theme = extendTheme({
         background: "rgba(255,255,255,0.2)",
       },
       // Text selection — brand green tint
-      "::selection": { background: "rgba(76,175,26,0.22)" },
+      "::selection": { background: "rgba(46,125,50,0.22)" },
       "*": { scrollbarWidth: "thin", scrollbarColor: "rgba(0,0,0,0.14) transparent" },
     },
   },
@@ -158,22 +177,29 @@ const theme = extendTheme({
     Button: {
       defaultProps: { colorScheme: "spice" },
       variants: {
-        // Primary gradient button: #0E7A2F → #4CAF1A
+        // Primary gradient button: #1B5E20 → #2E7D32
         gradient: {
-          bgGradient: "linear(90deg, #0E7A2F, #4CAF1A)",
+          bgGradient: "linear(90deg, #1B5E20, #2E7D32)",
           color: "white",
           _hover: {
-            bgGradient: "linear(90deg, #085a20, #3d8d14)",
-            _disabled: { bgGradient: "linear(90deg, #0E7A2F, #4CAF1A)" },
+            bgGradient: "linear(90deg, #143F17, #27692A)",
+            _disabled: { bgGradient: "linear(90deg, #1B5E20, #2E7D32)" },
           },
-          _active: { bgGradient: "linear(90deg, #064018, #2d6b0e)" },
+          _active: { bgGradient: "linear(90deg, #0D2A0F, #1B5E20)" },
         },
-        // Royal blue solid
+        // Spice Orange solid (secondary actions)
         brand: {
-          bg: "#002B6B",
+          bg: "#FF8F00",
           color: "white",
-          _hover: { bg: "#003B8E" },
-          _active: { bg: "#001d4a" },
+          _hover: { bg: "#E67E00" },
+          _active: { bg: "#CC6F00" },
+        },
+        // Dark Slate solid (neutral/secondary actions)
+        dark: {
+          bg: "#1E293B",
+          color: "white",
+          _hover: { bg: "#334155" },
+          _active: { bg: "#0F172A" },
         },
       },
     },
@@ -219,8 +245,8 @@ const theme = extendTheme({
           field: {
             borderColor: "#CBD5E1",
             _focus: {
-              borderColor: "#4CAF1A",
-              boxShadow: "0 0 0 1px #4CAF1A",
+              borderColor: "#2E7D32",
+              boxShadow: "0 0 0 1px #2E7D32",
             },
           },
         },
@@ -233,8 +259,8 @@ const theme = extendTheme({
           field: {
             borderColor: "#CBD5E1",
             _focus: {
-              borderColor: "#4CAF1A",
-              boxShadow: "0 0 0 1px #4CAF1A",
+              borderColor: "#2E7D32",
+              boxShadow: "0 0 0 1px #2E7D32",
             },
           },
         },
@@ -246,8 +272,8 @@ const theme = extendTheme({
         outline: {
           borderColor: "#CBD5E1",
           _focus: {
-            borderColor: "#4CAF1A",
-            boxShadow: "0 0 0 1px #4CAF1A",
+            borderColor: "#2E7D32",
+            boxShadow: "0 0 0 1px #2E7D32",
           },
         },
       },
