@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   Box, Flex, HStack, VStack, Text, Icon, IconButton,
@@ -20,23 +20,24 @@ import { notificationsApi } from "../api/notifications";
 const SIDEBAR_W = "248px";
 const TOPBAR_H  = "62px";
 
-const PAGE_TITLES = {
-  "/dashboard":     "Dashboard",
-  "/raw-materials": "Raw Materials",
-  "/production":    "Production",
-  "/products":      "Products",
-  "/suppliers":     "Suppliers",
-  "/orders":        "Orders",
-  "/predictions":   "Demand Predictions",
-  "/reports":       "Reports",
-  "/supply":        "Supply Planning",
-  "/notifications": "Notifications",
-  "/settings":      "Settings",
-  "/analytics":     "Analytics",
-  "/barcodes":      "Barcodes",
-  "/sms":           "SMS Alerts",
-  "/backup":        "Backup & Recovery",
-};
+function getGreeting(hour) {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function formatClock(d) {
+  let h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")} ${ampm}`;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString("en-US", {
+    weekday: "long", year: "numeric", month: "long", day: "numeric",
+  });
+}
 
 const notifPulse = keyframes`
   0%   { box-shadow: 0 0 0 0 rgba(239,68,68,.7); }
@@ -304,7 +305,6 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate    = useNavigate();
-  const location    = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const isDesktop   = useBreakpointValue({ base: false, lg: true });
   const [unread, setUnread] = useState(0);
@@ -330,8 +330,13 @@ export default function DashboardLayout() {
   const notifHoverBg      = useColorModeValue("orange.50", "rgba(251,146,60,0.08)");
   const bellBorderColor   = useColorModeValue("white", "rgba(10,18,35,0.96)");
 
-  const navItems  = getNavForRole(user.role);
-  const pageTitle = PAGE_TITLES[location.pathname] || "Paradise Spices";
+  const navItems = getNavForRole(user.role);
+
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     async function fetchCount() {
@@ -412,24 +417,37 @@ export default function DashboardLayout() {
             />
           )}
 
-          {/* Page title */}
+          {/* Clock & greeting */}
           <Box flex="1" minW={0}>
+            <Flex align="baseline" gap={2} wrap="nowrap">
+              <Text
+                fontWeight="800"
+                fontSize={{ base: "15px", md: "18px" }}
+                color={titleColor}
+                letterSpacing="-0.5px"
+                fontVariantNumeric="tabular-nums"
+                lineHeight="1.2"
+              >
+                {formatClock(now)}
+              </Text>
+              <Text
+                fontSize="11px"
+                color={subtitleColor}
+                display={{ base: "none", sm: "block" }}
+                letterSpacing="-0.1px"
+                noOfLines={1}
+              >
+                {getGreeting(now.getHours())}, {user.name.split(" ")[0]}
+              </Text>
+            </Flex>
             <Text
-              fontWeight="700"
-              fontSize={{ base: "md", md: "17px" }}
-              color={titleColor}
-              noOfLines={1}
-              letterSpacing="-0.4px"
-            >
-              {pageTitle}
-            </Text>
-            <Text
-              fontSize="11px"
+              fontSize="10.5px"
               color={subtitleColor}
               display={{ base: "none", md: "block" }}
               letterSpacing="0.05px"
+              mt="1px"
             >
-              Paradise Spices &amp; Herbs · Integrated Operations System
+              {formatDate(now)}
             </Text>
           </Box>
 
