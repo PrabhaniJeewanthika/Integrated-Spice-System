@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Icon, IconButton,
+  Box, Flex, HStack, VStack, Text, Icon, IconButton, Image,
   Avatar, Drawer, DrawerOverlay, DrawerContent,
   useDisclosure, useBreakpointValue, Badge, Tooltip,
   Menu, MenuButton, MenuList, MenuItem,
@@ -146,6 +146,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
     <Flex
       direction="column"
       h="full"
+      position="relative"
       bg="linear-gradient(160deg, #070F1D 0%, #0C1830 55%, #091422 100%)"
       overflow="hidden"
       borderRight="1px solid rgba(255,255,255,0.04)"
@@ -158,6 +159,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         h={TOPBAR_H}
         borderBottom="1px solid rgba(255,255,255,0.04)"
         flexShrink={0}
+        position="relative"
+        zIndex={1}
       >
         <Flex
           w="34px" h="34px"
@@ -167,9 +170,16 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           align="center"
           justify="center"
           flexShrink={0}
+          overflow="hidden"
           boxShadow="0 0 22px rgba(76,175,26,0.12)"
         >
-          <Icon as={GiHotSpices} boxSize="17px" color="#6EDE30" />
+          <Image
+            src="/logo.png"
+            alt="Paradise Spices"
+            boxSize="26px"
+            objectFit="contain"
+            fallback={<Icon as={GiHotSpices} boxSize="17px" color="#6EDE30" />}
+          />
         </Flex>
         <Box minW={0}>
           <Text
@@ -179,7 +189,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             letterSpacing="-0.4px"
             color="white"
           >
-            Spice Paradise
+            Paradise Spices
           </Text>
           <Text
             fontSize="9px"
@@ -200,6 +210,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         py={3}
         flex="1"
         overflowY="auto"
+        position="relative"
+        zIndex={1}
         css={{ "&::-webkit-scrollbar": { display: "none" } }}
       >
         {groups.map((group, gi) => (
@@ -233,6 +245,25 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         ))}
       </VStack>
 
+      {/* ── Decorative spice background (fades into footer) ──── */}
+      <Box
+        position="absolute"
+        left={0}
+        right={0}
+        bottom={0}
+        h="200px"
+        bgImage="url(/spices-bg.png)"
+        bgSize="cover"
+        bgPosition="center"
+        opacity={0.16}
+        pointerEvents="none"
+        zIndex={0}
+        sx={{
+          maskImage: "linear-gradient(to bottom, transparent 0%, black 60%)",
+          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 60%)",
+        }}
+      />
+
       {/* ── User strip ──── */}
       <Box
         px={3}
@@ -240,6 +271,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         borderTop="1px solid rgba(255,255,255,0.05)"
         bg="rgba(0,0,0,0.18)"
         flexShrink={0}
+        position="relative"
+        zIndex={1}
       >
         <Flex align="center" gap={3} px={2}>
           <Box position="relative" flexShrink={0}>
