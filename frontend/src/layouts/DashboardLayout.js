@@ -245,23 +245,19 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         ))}
       </VStack>
 
-      {/* ── Decorative spice background (fades into footer) ──── */}
+      {/* ── Decorative spice background ──── */}
       <Box
         position="absolute"
         left={0}
         right={0}
         bottom={0}
-        h="200px"
+        h={{ base: "150px", md: "200px", lg: "240px", xl: "280px" }}
         bgImage="url(/spices-bg.png)"
         bgSize="cover"
         bgPosition="center"
-        opacity={0.16}
+        bgRepeat="no-repeat"
         pointerEvents="none"
         zIndex={0}
-        sx={{
-          maskImage: "linear-gradient(to bottom, transparent 0%, black 60%)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 60%)",
-        }}
       />
 
       {/* ── User strip ──── */}
