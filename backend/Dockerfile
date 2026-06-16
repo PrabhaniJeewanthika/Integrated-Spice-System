@@ -1,5 +1,7 @@
 FROM python:3.11-slim
 
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
 # System deps for Pillow, psycopg2, Prophet
@@ -15,5 +17,8 @@ COPY . .
 
 # Create media and static directories
 RUN mkdir -p media staticfiles ml_models
+
+# Collect static files at build time (uses default SECRET_KEY fallback)
+RUN python manage.py collectstatic --noinput
 
 EXPOSE 8000
