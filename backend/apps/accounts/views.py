@@ -1,9 +1,14 @@
+import logging
 import re
 from datetime import timedelta
 
 import pyotp
+from django.conf import settings as cfg
+
+logger = logging.getLogger(__name__)
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.core.mail import EmailMultiAlternatives
 from django.core.signing import BadSignature, SignatureExpired, dumps, loads
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
@@ -356,6 +361,108 @@ class RegisterView(APIView):
 
 # ── Password reset ────────────────────────────────────────────────────────────
 
+def _send_password_reset_email(user, reset_url):
+    subject   = "Reset your Paradise Spices password"
+    name      = user.first_name or user.username
+    text_body = (
+        f"Hi {name},\n\n"
+        f"We received a request to reset your password.\n\n"
+        f"Click the link below to set a new password (expires in 1 hour):\n{reset_url}\n\n"
+        f"If you did not request this, you can safely ignore this email.\n\n"
+        f"— Paradise Spices & Herbs"
+    )
+    html_body = f"""
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#F0F4F8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:40px 16px;">
+    <tr><td align="center">
+      <table width="100%" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08);">
+
+        <!-- Header -->
+        <tr>
+          <td style="background:linear-gradient(135deg,#0E7A2F,#4CAF1A);padding:32px 40px;text-align:center;">
+            <div style="display:inline-block;background:rgba(255,255,255,.15);border-radius:12px;padding:10px 14px;margin-bottom:14px;">
+              <span style="font-size:28px;">🌿</span>
+            </div>
+            <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:800;letter-spacing:-0.5px;">
+              Paradise Spices &amp; Herbs
+            </h1>
+            <p style="margin:6px 0 0;color:rgba(255,255,255,.75);font-size:13px;letter-spacing:1px;text-transform:uppercase;">
+              Integrated Operations System
+            </p>
+          </td>
+        </tr>
+
+        <!-- Body -->
+        <tr>
+          <td style="padding:36px 40px;">
+            <h2 style="margin:0 0 8px;color:#1E293B;font-size:20px;font-weight:700;">
+              Reset your password
+            </h2>
+            <p style="margin:0 0 24px;color:#64748B;font-size:15px;line-height:1.6;">
+              Hi <strong style="color:#1E293B;">{name}</strong>,<br><br>
+              We received a request to reset the password for your account
+              (<span style="color:#4CAF1A;">{user.email}</span>).
+              Click the button below to set a new password.
+            </p>
+
+            <!-- CTA button -->
+            <div style="text-align:center;margin:0 0 28px;">
+              <a href="{reset_url}"
+                 style="display:inline-block;background:linear-gradient(135deg,#0E7A2F,#4CAF1A);
+                        color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;
+                        padding:14px 36px;border-radius:10px;letter-spacing:0.2px;">
+                Reset My Password
+              </a>
+            </div>
+
+            <!-- Expiry notice -->
+            <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:14px 18px;margin-bottom:24px;">
+              <p style="margin:0;color:#92400E;font-size:13px;line-height:1.5;">
+                ⏰ This link expires in <strong>1 hour</strong>. If it expires, visit the
+                <a href="{cfg.FRONTEND_URL}/forgot-password" style="color:#D97706;">forgot password page</a>
+                to request a new one.
+              </p>
+            </div>
+
+            <!-- Fallback link -->
+            <p style="margin:0 0 6px;color:#94A3B8;font-size:12px;">
+              If the button doesn't work, copy and paste this link into your browser:
+            </p>
+            <p style="margin:0;font-size:11px;word-break:break-all;">
+              <a href="{reset_url}" style="color:#4CAF1A;">{reset_url}</a>
+            </p>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:20px 40px;text-align:center;">
+            <p style="margin:0;color:#94A3B8;font-size:12px;line-height:1.6;">
+              If you didn't request a password reset, no action is needed — your account is safe.<br>
+              &copy; 2025 Paradise Spices &amp; Herbs (Pvt) Ltd
+            </p>
+          </td>
+        </tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+"""
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=cfg.DEFAULT_FROM_EMAIL,
+        to=[user.email],
+    )
+    msg.attach_alternative(html_body, "text/html")
+    msg.send(fail_silently=False)
+
+
 class PasswordResetRequestView(APIView):
     permission_classes = [AllowAny]
     throttle_classes   = [AuthBurstThrottle]
@@ -366,15 +473,22 @@ class PasswordResetRequestView(APIView):
         if not email:
             return Response({"detail": "Email address is required."}, status=status.HTTP_400_BAD_REQUEST)
         try:
-            user  = User.objects.get(email__iexact=email, is_active=True)
-            uid   = urlsafe_base64_encode(force_bytes(user.pk))
-            token = _token_generator.make_token(user)
-            from django.conf import settings as cfg
-            reset_url = f"http://localhost:3000/reset-password?uid={uid}&token={token}"
+            user      = User.objects.get(email__iexact=email, is_active=True)
+            uid       = urlsafe_base64_encode(force_bytes(user.pk))
+            token     = _token_generator.make_token(user)
+            reset_url = f"{cfg.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
+
+            # Always expose dev_link before attempting send so it appears even if SMTP fails
             if cfg.DEBUG:
                 payload["dev_link"] = reset_url
-                payload["uid"]      = uid
-                payload["token"]    = token
+
+            try:
+                _send_password_reset_email(user, reset_url)
+            except Exception as email_err:
+                logger.error("Password reset email failed for %s: %s", user.email, email_err)
+                if cfg.DEBUG:
+                    payload["email_error"] = str(email_err)
+
             ActivityLog.log(ActivityLog.Action.PASSWORD_RESET, user=user,
                             detail="Reset link requested", request=request)
         except User.DoesNotExist:
