@@ -24,6 +24,7 @@ import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
 import BarcodesPage from "./features/barcodes/BarcodesPage";
 import AnalyticsPage from "./features/analytics/AnalyticsPage";
 import BackupPage from "./features/backup/BackupPage";
+import UserManagementPage from "./features/users/UserManagementPage";
 
 export default function App() {
   return (
@@ -109,6 +110,11 @@ export default function App() {
           <Route path="/backup"        element={
             <ProtectedRoute roles={["Admin"]}>
               <BackupPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/users"         element={
+            <ProtectedRoute roles={["Admin"]}>
+              <UserManagementPage />
             </ProtectedRoute>
           } />
           <Route path="/settings"      element={<SettingsPage />} />

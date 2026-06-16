@@ -12,6 +12,7 @@ import {
   FiMessageSquare,
   FiPieChart,
   FiHardDrive,
+  FiUsers,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -120,6 +121,13 @@ export const NAV_ITEMS = [
     icon: FiMessageSquare,
     group: "System",
     roles: ["Admin", "Production Staff"],
+  },
+  {
+    label: "Users",
+    path: "/users",
+    icon: FiUsers,
+    group: "System",
+    roles: ["Admin"],
   },
   {
     label: "Backup",
