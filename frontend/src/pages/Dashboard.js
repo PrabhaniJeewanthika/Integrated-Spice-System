@@ -167,7 +167,7 @@ function productRevenueData(orders) {
     .map((d) => ({ name: d.name, revenue: Math.round(d.revenue), orders: d.orders }));
 }
 
-const CHART_COLORS = ["#2E7D32", "#1E293B", "#FF8F00", "#EF4444", "#3F51B5", "#00BCD4", "#8E44AD", "#FB8C00"];
+const CHART_COLORS = ["#2E7D32", "#1E293B", "#F4A300", "#EF4444", "#3F51B5", "#00BCD4", "#8E44AD", "#FB8C00"];
 
 // ── Shared components ─────────────────────────────────────────────────────────
 
@@ -470,7 +470,7 @@ function AdminDashboard({ data, loading }) {
           value={formatLKR(monthlyRevenue)}
           hint={`${now.toLocaleDateString("en-US", { month: "long" })} orders`}
           icon={FiDollarSign}
-          color="#00897B"
+          color="#8B4513"
           loading={loading}
           onClick={() => navigate("/orders")}
         />
@@ -633,7 +633,7 @@ function AdminDashboard({ data, loading }) {
                   {supplierPerfData.map((entry, i) => (
                     <Cell
                       key={i}
-                      fill={entry.score >= 7 ? "#2E7D32" : entry.score >= 4 ? "#FF8F00" : "#EF4444"}
+                      fill={entry.score >= 7 ? "#2E7D32" : entry.score >= 4 ? "#F4A300" : "#EF4444"}
                     />
                   ))}
                 </Bar>
@@ -697,7 +697,7 @@ function AdminDashboard({ data, loading }) {
           subtitle="Raw material availability vs shortfall"
         >
           {loading ? (
-            <Flex justify="center" py={8}><Spinner color="#00897B" /></Flex>
+            <Flex justify="center" py={8}><Spinner color="#8B4513" /></Flex>
           ) : supplyData.length === 0 ? (
             <Flex direction="column" align="center" py={8} gap={2}>
               <Icon as={FiCheckCircle} boxSize={8} color="green.300" />
@@ -850,7 +850,7 @@ function AdminDashboard({ data, loading }) {
           <QuickActionBtn label="New Order"     icon={FiPlus}        path="/orders"        color="#FB8C00" description="Create customer order" />
           <QuickActionBtn label="Start Batch"   icon={GiFactory}     path="/production"    color="#3F51B5" description="Begin production run" />
           <QuickActionBtn label="AI Forecast"   icon={FiTrendingUp}  path="/predictions"   color="#6A1B9A" description="Demand prediction" />
-          <QuickActionBtn label="Reports"       icon={FiBarChart2}   path="/reports"       color="#00897B" description="Analytics & exports" />
+          <QuickActionBtn label="Reports"       icon={FiBarChart2}   path="/reports"       color="#8B4513" description="Analytics & exports" />
           <QuickActionBtn label="Suppliers"     icon={FiTruck}       path="/suppliers"     color="#8E44AD" description="Manage suppliers" />
           <QuickActionBtn label="Raw Materials" icon={GiHerbsBundle} path="/raw-materials" color="#00A86B" description="Inventory overview" />
         </SimpleGrid>
@@ -873,7 +873,7 @@ function ProductionDashboard({ data, loading }) {
   const tooltipBorder = useColorModeValue("#e2e8f0", "#334155");
 
   const STAGE_COLORS = {
-    MIXING: "#3F51B5", PACKAGING: "#2E7D32", QUALITY_CHECK: "#FF8F00",
+    MIXING: "#3F51B5", PACKAGING: "#2E7D32", QUALITY_CHECK: "#F4A300",
   };
   const activeBatches = data.batches.filter(
     (b) => !["COMPLETED", "CANCELLED"].includes(b.stage)
@@ -921,7 +921,7 @@ function ProductionDashboard({ data, loading }) {
           loading={loading} alert={lowMaterials.length > 0}
           onClick={() => navigate("/raw-materials")} />
         <StatCard label="Completed Today" value={completedToday}
-          hint="Batches finished today" icon={FiActivity} color="#FF8F00"
+          hint="Batches finished today" icon={FiActivity} color="#F4A300"
           loading={loading} onClick={() => navigate("/production")} />
       </SimpleGrid>
 
@@ -1198,7 +1198,7 @@ function OrderDashboard({ data, loading }) {
           loading={loading} alert={pending > 5} onClick={() => navigate("/orders")} />
         <StatCard label="Monthly Revenue" value={formatLKR(monthlyRevenue)}
           hint={`${now.toLocaleDateString("en-US", { month: "long" })} earnings`}
-          icon={FiDollarSign} color="#00897B"
+          icon={FiDollarSign} color="#8B4513"
           loading={loading} />
         <StatCard label="Total Revenue" value={formatLKR(totalRevenue)}
           hint={`${delivered} orders delivered`} icon={FiActivity} color="#2E7D32"
@@ -1225,8 +1225,8 @@ function OrderDashboard({ data, loading }) {
                 }}
                 formatter={(v) => [`LKR ${v.toLocaleString()}`, "Revenue"]}
               />
-              <Line type="monotone" dataKey="revenue" stroke="#00897B" strokeWidth={2.5}
-                dot={{ fill: "#00897B", r: 4 }} activeDot={{ r: 6 }} />
+              <Line type="monotone" dataKey="revenue" stroke="#8B4513" strokeWidth={2.5}
+                dot={{ fill: "#8B4513", r: 4 }} activeDot={{ r: 6 }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>

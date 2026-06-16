@@ -26,7 +26,7 @@ const RULES = [
 const STRENGTH_META = [
   { label: "Very Weak",   color: "#EF4444" },
   { label: "Weak",        color: "#FB8C00" },
-  { label: "Fair",        color: "#FF8F00" },
+  { label: "Fair",        color: "#F4A300" },
   { label: "Strong",      color: "#2E7D32" },
   { label: "Very Strong", color: "#1B5E20" },
 ];
@@ -567,7 +567,7 @@ export default function RegisterPage() {
                 <Text as="span" color="#1E293B" fontWeight="700">Purity</Text>,{" "}
                 <Text as="span" color="#2E7D32" fontWeight="700">Flavor</Text>{" "}
                 &amp;{" "}
-                <Text as="span" color="#FF8F00" fontWeight="700">Trust</Text>{" "}
+                <Text as="span" color="#F4A300" fontWeight="700">Trust</Text>{" "}
                 in Every Spice.
               </Text>
             </HStack>

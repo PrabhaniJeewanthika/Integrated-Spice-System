@@ -23,7 +23,7 @@ const RULES = [
 const STRENGTH_META = [
   { label: "Very Weak",   color: "#EF4444" },
   { label: "Weak",        color: "#FB8C00" },
-  { label: "Fair",        color: "#FF8F00" },
+  { label: "Fair",        color: "#F4A300" },
   { label: "Strong",      color: "#2E7D32" },
   { label: "Very Strong", color: "#1B5E20" },
 ];

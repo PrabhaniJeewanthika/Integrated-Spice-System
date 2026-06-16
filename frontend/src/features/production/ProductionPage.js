@@ -70,7 +70,7 @@ const EMPTY_FORM = { product: "", planned_qty: "", schedule_date: "", notes: "" 
 const EMPTY_QC   = { result: "PENDING", color_grade: "", aroma_grade: "", texture_grade: "",
                      moisture_pct: "", foreign_matter: false, notes: "" };
 
-const BAR_COLORS = ["#3F51B5","#7B1FA2","#E65100","#00796B","#C62828","#F57F17","#1565C0","#2E7D32"];
+const BAR_COLORS = ["#3F51B5","#7B1FA2","#E65100","#6E3710","#C62828","#F57F17","#1565C0","#2E7D32"];
 
 // ── Stage pipeline ────────────────────────────────────────────────────────────
 function StagePipeline({ stage }) {

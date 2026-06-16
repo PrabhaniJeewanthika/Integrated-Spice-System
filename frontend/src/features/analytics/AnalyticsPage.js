@@ -21,9 +21,9 @@ import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const PIE_COLORS  = ["#2E7D32","#1E293B","#FF8F00","#E53E3E","#805AD5","#DD6B20","#319795","#2B6CB0","#C05621","#2F855A"];
-const STAGE_MAP   = { MIXING:"#3F51B5", PACKAGING:"#2E7D32", QUALITY_CHECK:"#FF8F00", COMPLETED:"#38A169", CANCELLED:"#E53E3E" };
-const ORD_COL     = { FULFILLED:"#38A169", PENDING:"#FF8F00", CONFIRMED:"#3F51B5", PROCESSING:"#805AD5", CANCELLED:"#E53E3E" };
+const PIE_COLORS  = ["#2E7D32","#1E293B","#F4A300","#E53E3E","#805AD5","#DD6B20","#319795","#2B6CB0","#C05621","#2F855A"];
+const STAGE_MAP   = { MIXING:"#3F51B5", PACKAGING:"#2E7D32", QUALITY_CHECK:"#F4A300", COMPLETED:"#38A169", CANCELLED:"#E53E3E" };
+const ORD_COL     = { FULFILLED:"#38A169", PENDING:"#F4A300", CONFIRMED:"#3F51B5", PROCESSING:"#805AD5", CANCELLED:"#E53E3E" };
 const COMPANY     = "Paradise Spices & Herbs (Pvt) Ltd";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -91,7 +91,7 @@ function GaugeBar({ label, value, max = 100, color, note }) {
       </Flex>
       <Progress value={Math.min(value, 100)} colorScheme={
         color === "#38A169" ? "green" : color === "#E53E3E" ? "red" :
-        color === "#FF8F00" ? "yellow" : "blue"
+        color === "#F4A300" ? "yellow" : "blue"
       } borderRadius="full" size="sm" />
       {note && <Text fontSize="10px" color="gray.500" mt={0.5}>{note}</Text>}
     </Box>
@@ -233,7 +233,7 @@ function KPIDashboard({ theme }) {
         <KpiMetricCard label="YTD Revenue"    value={fmtLKR(d.revenue?.ytd)}        sub={`Profit: ${fmtLKR(d.revenue?.ytd_profit)}`}
           icon={FiTrendingUp} color="#805AD5" {...theme} />
         <KpiMetricCard label="YTD Orders"     value={fmtN(d.revenue?.ytd_orders)}   sub={`Fulfilled: ${fmtPct(d.orders?.fulfilled_pct)}`}
-          icon={FiTarget} color="#FF8F00" {...theme} />
+          icon={FiTarget} color="#F4A300" {...theme} />
       </SimpleGrid>
 
       {/* Inventory & Production */}
@@ -254,7 +254,7 @@ function KPIDashboard({ theme }) {
           <VStack spacing={3} align="stretch">
             <GaugeBar label="Fulfilled" value={d.orders?.fulfilled_pct || 0} color="#38A169"
               note={`${d.orders?.fulfilled} of ${d.orders?.total} orders fulfilled`} />
-            <GaugeBar label="Pending"   value={d.orders?.total > 0 ? d.orders?.pending / d.orders?.total * 100 : 0} color="#FF8F00"
+            <GaugeBar label="Pending"   value={d.orders?.total > 0 ? d.orders?.pending / d.orders?.total * 100 : 0} color="#F4A300"
               note={`${d.orders?.pending} orders pending`} />
             <GaugeBar label="Cancelled" value={d.orders?.total > 0 ? d.orders?.cancelled / d.orders?.total * 100 : 0} color="#E53E3E"
               note={`${d.orders?.cancelled} orders cancelled`} />
@@ -578,8 +578,8 @@ function PieCharts({ theme }) {
       {loading && !data ? <Center py={12}><Spinner /></Center> :
         <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
           <MiniPie title="Revenue by Category"    data={data?.revenue_by_category || []} colors={PIE_COLORS} {...theme} />
-          <DonutPie title="Orders by Status"       data={data?.orders_by_status    || []} colors={["#38A169","#FF8F00","#3F51B5","#805AD5","#E53E3E"]} {...theme} />
-          <DonutPie title="Materials by Stock Status" data={data?.materials_by_status  || []} colors={["#38A169","#FF8F00","#E53E3E"]} {...theme} />
+          <DonutPie title="Orders by Status"       data={data?.orders_by_status    || []} colors={["#38A169","#F4A300","#3F51B5","#805AD5","#E53E3E"]} {...theme} />
+          <DonutPie title="Materials by Stock Status" data={data?.materials_by_status  || []} colors={["#38A169","#F4A300","#E53E3E"]} {...theme} />
           <DonutPie title="Production by Stage"    data={(data?.production_by_stage || []).map(d => ({...d, color: STAGE_MAP[d.name]}))}
             colors={(data?.production_by_stage || []).map(d => STAGE_MAP[d.name] || "#888")} {...theme} />
         </SimpleGrid>
@@ -661,7 +661,7 @@ function BarCharts({ theme }) {
               <RTooltip formatter={v => [`${v}/10`, "Reliability"]} />
               <Bar dataKey="value" name="Reliability" radius={[0,3,3,0]} maxBarSize={16}>
                 {relData.map((d, i) => (
-                  <Cell key={i} fill={d.value >= 7 ? "#38A169" : d.value >= 4 ? "#FF8F00" : "#E53E3E"} />
+                  <Cell key={i} fill={d.value >= 7 ? "#38A169" : d.value >= 4 ? "#F4A300" : "#E53E3E"} />
                 ))}
               </Bar>
             </BarChart>

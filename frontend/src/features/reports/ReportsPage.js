@@ -26,8 +26,8 @@ import SectionCard from "../../components/SectionCard";
 // ── Constants ─────────────────────────────────────────────────────────────────
 const COMPANY = "Paradise Spices & Herbs (Pvt) Ltd";
 const TODAY   = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-const COLORS  = ["#2E7D32","#1E293B","#FF8F00","#E53E3E","#805AD5","#DD6B20","#319795","#2B6CB0","#C05621","#2F855A"];
-const STAGE_COLORS = { MIXING: "#3F51B5", PACKAGING: "#2E7D32", QUALITY_CHECK: "#FF8F00", COMPLETED: "#38A169", CANCELLED: "#E53E3E" };
+const COLORS  = ["#2E7D32","#1E293B","#F4A300","#E53E3E","#805AD5","#DD6B20","#319795","#2B6CB0","#C05621","#2F855A"];
+const STAGE_COLORS = { MIXING: "#3F51B5", PACKAGING: "#2E7D32", QUALITY_CHECK: "#F4A300", COMPLETED: "#38A169", CANCELLED: "#E53E3E" };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 const fmtN   = n => Number(n || 0).toLocaleString();
@@ -745,7 +745,7 @@ function SupplierRankingReport({ theme }) {
       </ReportHeader>
       <SimpleGrid columns={{ base: 2, md: 2 }} spacing={4} mb={5}>
         <KpiCard label="Total Suppliers"    value={data?.total || 0}             icon={FiTruck} color="#3F51B5" {...theme} />
-        <KpiCard label="Avg Reliability"    value={`${data?.avg_reliability || 0}/10`} icon={FiStar}  color="#FF8F00" {...theme} />
+        <KpiCard label="Avg Reliability"    value={`${data?.avg_reliability || 0}/10`} icon={FiStar}  color="#F4A300" {...theme} />
       </SimpleGrid>
       <SectionCard noPadding>
         <DataTable columns={cols} rows={rows} loading={loading} emptyMsg="No suppliers found"
@@ -1083,7 +1083,7 @@ function MonthlySalesReport({ theme }) {
         <KpiCard label="Total Revenue" value={fmtLKR(data?.total_revenue || 0)} icon={FiDollarSign}   color="#38A169" {...theme} />
         <KpiCard label="Net Profit"    value={fmtLKR(data?.total_profit  || 0)} icon={FiTrendingUp}   color="#3F51B5" {...theme} />
         <KpiCard label="Total Orders"  value={fmtN(data?.total_orders    || 0)} icon={FiShoppingCart} color="#DD6B20" {...theme} />
-        <KpiCard label="Best Month"    value={data?.best_month || "—"}           icon={FiStar}         color="#FF8F00" {...theme} />
+        <KpiCard label="Best Month"    value={data?.best_month || "—"}           icon={FiStar}         color="#F4A300" {...theme} />
       </SimpleGrid>
 
       {chartData.length > 0 && (

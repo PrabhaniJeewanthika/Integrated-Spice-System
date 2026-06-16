@@ -42,7 +42,7 @@ function drfError(err, fallback = "Something went wrong.") {
 const UNITS = ["kg", "g", "packets", "bottles", "jars", "units"];
 
 const CATEGORIES = [
-  { value: "curry_powder", label: "Curry Powders",   color: "#FF8F00", scheme: "yellow" },
+  { value: "curry_powder", label: "Curry Powders",   color: "#F4A300", scheme: "yellow" },
   { value: "whole_spice",  label: "Whole Spices",    color: "#E65100", scheme: "orange" },
   { value: "chilli",       label: "Chilli Products", color: "#C62828", scheme: "red"    },
   { value: "herb",         label: "Herbs",           color: "#2E7D32", scheme: "green"  },
@@ -66,10 +66,10 @@ const EMPTY_RECIPE = { material: "", quantity_per_unit: "" };
 
 const CARD_COLORS = {
   P001: "#E53E3E", P002: "#DD6B20", P003: "#D69E2E", P004: "#38A169",
-  P005: "#2F855A", P006: "#C05621", P007: "#FF8F00", P008: "#2D3748",
+  P005: "#2F855A", P006: "#C05621", P007: "#F4A300", P008: "#2D3748",
 };
 
-const BAR_COLORS = ["#2E7D32","#FF8F00","#E65100","#3F51B5","#7B1FA2","#C62828","#00796B","#F57F17"];
+const BAR_COLORS = ["#2E7D32","#F4A300","#E65100","#3F51B5","#7B1FA2","#C62828","#6E3710","#F57F17"];
 
 function getAvailStatus(p) {
   const stock = parseFloat(p.current_stock);

@@ -1,59 +1,59 @@
 import { extendTheme } from "@chakra-ui/react";
 
 /**
- * Paradise Spices & Herbs — Enterprise Design System
- * ---------------------------------------------------
- * Primary:    Emerald Green  #2E7D32  (maps to "spice" colorScheme)
- * Secondary:  Spice Orange   #FF8F00
- * Accent:     Teal           #00897B
- * Background: Light Gray     #F5F7FA
- * Sidebar:    Dark Slate     #1E293B
- * Cards:      White          #FFFFFF
+ * Integrated Spice Operations System (ISOS) — Design System
+ * ------------------------------------------------------------
+ * Primary:    Spice Green     #2E7D32  (maps to "spice" colorScheme)
+ * Secondary:  Turmeric Gold   #F4A300
+ * Accent:     Cinnamon Brown  #8B4513
+ * Background: #F8FAF5 (main) / #FFF8E7 (secondary)
+ * Sidebar:    Dark Slate      #1E293B
+ * Cards:      White           #FFFFFF
  */
 
 // ── Color scales ────────────────────────────────────────────────────────────
 
-// Emerald Green — primary brand/action color. Every colorScheme="spice"
+// Spice Green — primary brand/action color. Every colorScheme="spice"
 // component in the app automatically becomes this green.
-const emeraldGreen = {
+const spiceGreen = {
   50: "#E8F5E9",
   100: "#C8E6C9",
-  200: "#A5D6A7",
+  200: "#A5D6A7", // primary light
   300: "#81C784",
   400: "#66BB6A",
   500: "#2E7D32", // primary
   600: "#27692A",
-  700: "#1B5E20", // dark variant (gradients)
+  700: "#1B5E20", // primary hover
   800: "#143F17",
   900: "#0D2A0F",
 };
 
-// Spice Orange — secondary brand color.
-const spiceOrange = {
-  50: "#FFF3E0",
-  100: "#FFE0B2",
-  200: "#FFCC80",
-  300: "#FFB74D",
-  400: "#FFA726",
-  500: "#FF8F00", // secondary
-  600: "#E67E00",
-  700: "#CC6F00",
-  800: "#A85900",
-  900: "#7A4000",
+// Turmeric Gold — secondary brand color.
+const turmericGold = {
+  50: "#FFF8E1",
+  100: "#FFECB3",
+  200: "#FFE082",
+  300: "#FFD54F", // secondary light
+  400: "#FFCA28",
+  500: "#F4A300", // secondary
+  600: "#D68910", // secondary hover
+  700: "#B8730A",
+  800: "#8F5A08",
+  900: "#664006",
 };
 
-// Teal — accent color.
-const tealAccent = {
-  50: "#E0F2F1",
-  100: "#B2DFDB",
-  200: "#80CBC4",
-  300: "#4DB6AC",
-  400: "#26A69A",
-  500: "#00897B", // accent
-  600: "#00796B",
-  700: "#00695C",
-  800: "#004D40",
-  900: "#00332B",
+// Cinnamon Brown — accent color.
+const cinnamonBrown = {
+  50: "#F5EBE3",
+  100: "#E8D2C0",
+  200: "#D7B899", // accent light
+  300: "#C49A6E",
+  400: "#A66F3D",
+  500: "#8B4513", // accent
+  600: "#6E3710",
+  700: "#5D4037", // accent hover
+  800: "#4A2F18",
+  900: "#341F10",
 };
 
 // Dark Slate — sidebar / dark-surface scale (matches Tailwind's slate ramp,
@@ -80,21 +80,35 @@ const theme = extendTheme({
   },
 
   colors: {
-    // "spice" → Emerald Green (preserves all existing colorScheme="spice" usage)
-    spice: emeraldGreen,
-    // Additional brand palettes
-    ember: spiceOrange,
-    tealAccent: tealAccent,
+    // "spice" → Spice Green (preserves all existing colorScheme="spice" usage)
+    spice: spiceGreen,
+    turmeric: turmericGold,
+    cinnamon: cinnamonBrown,
     slate: darkSlate,
 
     // Semantic aliases
     brand: {
       primary: "#2E7D32",
-      secondary: "#FF8F00",
-      accent: "#00897B",
-      background: "#F5F7FA",
-      sidebar: "#1E293B",
+      primaryHover: "#1B5E20",
+      primaryLight: "#A5D6A7",
+      secondary: "#F4A300",
+      secondaryHover: "#D68910",
+      secondaryLight: "#FFD54F",
+      accent: "#8B4513",
+      accentHover: "#5D4037",
+      accentLight: "#D7B899",
+      background: "#F8FAF5",
+      backgroundSecondary: "#FFF8E7",
       cards: "#FFFFFF",
+      sidebar: "#1E293B",
+    },
+
+    // Text colors
+    text: {
+      primary: "#263238",
+      secondary: "#607D8B",
+      muted: "#94A3B8",
+      white: "#FFFFFF",
     },
 
     // KPI module colors (used on Dashboard stat cards)
@@ -102,37 +116,67 @@ const theme = extendTheme({
       products: "#2E7D32",
       rawMaterials: "#00A86B",
       production: "#5E35B1",
-      revenue: "#00897B",
-      orders: "#FF8F00",
+      revenue: "#8B4513",
+      orders: "#F4A300",
       suppliers: "#8E44AD",
-      inventory: "#26A69A",
+      inventory: "#2563EB",
       analytics: "#6A1B9A",
     },
 
     // Spice accent palette (decorative / badge use)
-    turmeric: { 300: "#FFB74D", 400: "#FF8F00" },
     chili: { 300: "#D84315" },
-    cinnamon: { 300: "#8D5A2B" },
     cardamom: { 300: "#7CB342" },
 
-    // Alert / status
+    // Dashboard status
     status: {
       success: "#22C55E",
       warning: "#F59E0B",
       danger: "#EF4444",
+      info: "#3B82F6",
       critical: "#B91C1C",
-      info: "#00897B",
       pending: "#8E44AD",
       scheduled: "#5C6BC0",
-      processing: "#FF8F00",
+      processing: "#F4A300",
     },
 
-    // Typography
+    // Inventory module
+    inventory: {
+      inStock: "#16A34A",
+      lowStock: "#F59E0B",
+      outOfStock: "#DC2626",
+      newMaterial: "#2563EB",
+    },
+
+    // Supplier module
+    supplier: {
+      best: "#16A34A",
+      medium: "#F59E0B",
+      poor: "#DC2626",
+      smsSent: "#3B82F6",
+    },
+
+    // Production module
+    productionStatus: {
+      planned: "#6366F1",
+      inProgress: "#F59E0B",
+      completed: "#22C55E",
+      delayed: "#EF4444",
+    },
+
+    // Prediction analytics chart colors
+    prediction: {
+      demand: "#2E7D32",
+      supply: "#F4A300",
+      actualSales: "#3B82F6",
+      forecastLine: "#8B4513",
+    },
+
+    // Typography (kept for any legacy references)
     typography: {
-      heading: "#1E293B",
-      subHeading: "#475569",
-      body: "#64748B",
-      link: "#00897B",
+      heading: "#263238",
+      subHeading: "#607D8B",
+      body: "#607D8B",
+      link: "#8B4513",
       muted: "#94A3B8",
     },
   },
@@ -146,8 +190,8 @@ const theme = extendTheme({
     global: {
       "html, body, #root": { height: "100%" },
       body: {
-        bg: "#F5F7FA",
-        color: "#1E293B",
+        bg: "#F8FAF5",
+        color: "#263238",
         _dark: {
           bg: "#0F172A",
           color: "#D4E0F0",
@@ -187,12 +231,19 @@ const theme = extendTheme({
           },
           _active: { bgGradient: "linear(90deg, #0D2A0F, #1B5E20)" },
         },
-        // Spice Orange solid (secondary actions)
+        // Turmeric Gold solid (secondary actions)
         brand: {
-          bg: "#FF8F00",
+          bg: "#F4A300",
           color: "white",
-          _hover: { bg: "#E67E00" },
-          _active: { bg: "#CC6F00" },
+          _hover: { bg: "#D68910" },
+          _active: { bg: "#B8730A" },
+        },
+        // Cinnamon Brown solid (accent actions)
+        accent: {
+          bg: "#8B4513",
+          color: "white",
+          _hover: { bg: "#5D4037" },
+          _active: { bg: "#4A2F18" },
         },
         // Dark Slate solid (neutral/secondary actions)
         dark: {
@@ -223,7 +274,7 @@ const theme = extendTheme({
           },
           td: {
             borderColor: "#EEF2F7",
-            color: "#1E293B",
+            color: "#263238",
             _dark: {
               borderColor: "rgba(255,255,255,0.05)",
               color: "#C0D0E0",
@@ -281,7 +332,7 @@ const theme = extendTheme({
 
     Heading: {
       baseStyle: {
-        color: "#1E293B",
+        color: "#263238",
         _dark: { color: "#F1F5F9" },
       },
     },

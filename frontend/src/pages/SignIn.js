@@ -479,7 +479,7 @@ export default function SignIn() {
                 <Text as="span" color="#1E293B" fontWeight="700">Purity</Text>,{" "}
                 <Text as="span" color="#2E7D32" fontWeight="700">Flavor</Text>{" "}
                 &amp;{" "}
-                <Text as="span" color="#FF8F00" fontWeight="700">Trust</Text>{" "}
+                <Text as="span" color="#F4A300" fontWeight="700">Trust</Text>{" "}
                 in Every Spice.
               </Text>
             </HStack>

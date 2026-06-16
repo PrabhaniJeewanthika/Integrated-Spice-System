@@ -168,7 +168,7 @@ function BarcodeLabel({ entity, height, showCategory, labelRef }) {
   if (!entity) return null;
 
   const CATEGORY_COLORS = {
-    curry_powder: "#FF8F00", whole_spice: "#E65100", chilli: "#C62828",
+    curry_powder: "#F4A300", whole_spice: "#E65100", chilli: "#C62828",
     herb: "#2E7D32", seed: "#5D4037", blend: "#7B1FA2", other: "#546E7A",
     ground_spice: "#795548", additive: "#0097A7", packaging: "#607D8B",
   };

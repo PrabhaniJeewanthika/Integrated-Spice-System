@@ -54,7 +54,7 @@ const PAYMENT_CONFIG = {
   REFUNDED: { label: "Refunded", scheme: "purple" },
 };
 
-const CHART_COLORS = ["#3F51B5","#2E7D32","#E65100","#7B1FA2","#C62828","#FF8F00","#00796B","#F57F17"];
+const CHART_COLORS = ["#3F51B5","#2E7D32","#E65100","#7B1FA2","#C62828","#F4A300","#6E3710","#F57F17"];
 const PAGE_SIZE = 50;
 
 const EMPTY_FORM = {

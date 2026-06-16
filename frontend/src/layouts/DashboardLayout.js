@@ -65,22 +65,21 @@ function NavItem({ item, onNavigate, unreadCount }) {
       sx={{
         "& .ni": {
           transition: "all 0.15s ease",
-          color: "#94A3B8",
+          color: "#FFFFFF",
           borderColor: "#1E293B",
           bg: "#1E293B",
         },
+        "& .ni-icon": { color: "#F4A300" },
         "&:hover .ni": {
-          color: "#F1F5F9",
           bg: "#334155",
           borderColor: "#475569",
         },
         "&.active .ni": {
           color: "white",
           fontWeight: "600",
-          bg: "#143F17",
-          borderColor: "#27692A",
+          bg: "#2E7D32",
+          borderColor: "#1B5E20",
         },
-        "&.active .ni-icon": { color: "#66BB6A" },
       }}
     >
       <Flex
@@ -136,10 +135,10 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   }
 
   const roleTag = {
-    "Admin":            { color: "#81C784", bg: "#143F17"  },
-    "Production Staff": { color: "#80CBC4", bg: "#0D3B36"  },
-    "Order Manager":    { color: "#FFB74D", bg: "#4A2E10"  },
-  }[user.role] || { color: "#81C784", bg: "#143F17" };
+    "Admin":            { color: "#A5D6A7", bg: "#1B5E20"  },
+    "Production Staff": { color: "#D7B899", bg: "#4A2F18"  },
+    "Order Manager":    { color: "#FFD54F", bg: "#664006"  },
+  }[user.role] || { color: "#A5D6A7", bg: "#1B5E20" };
 
   return (
     <Flex
@@ -164,8 +163,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         <Flex
           w="34px" h="34px"
           borderRadius="10px"
-          bg="#143F17"
-          border="1px solid #27692A"
+          bg="#2E7D32"
+          border="1px solid #1B5E20"
           align="center"
           justify="center"
           flexShrink={0}
@@ -176,7 +175,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             alt="Paradise Spices"
             boxSize="26px"
             objectFit="contain"
-            fallback={<Icon as={GiHotSpices} boxSize="17px" color="#66BB6A" />}
+            fallback={<Icon as={GiHotSpices} boxSize="17px" color="#F4A300" />}
           />
         </Flex>
         <Box minW={0}>
@@ -192,7 +191,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           <Text
             fontSize="9px"
             letterSpacing="1.8px"
-            color="#64748B"
+            color="#607D8B"
             textTransform="uppercase"
             mt="2px"
           >
@@ -222,7 +221,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
                 fontSize="9.5px"
                 fontWeight="700"
                 letterSpacing="1.5px"
-                color="#FFB74D"
+                color="#FFD54F"
                 textTransform="uppercase"
               >
                 {group.label}
@@ -315,7 +314,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         </Flex>
         <Text
           fontSize="9px"
-          color="#64748B"
+          color="#607D8B"
           textAlign="center"
           mt={2.5}
           letterSpacing="0.8px"
@@ -338,10 +337,10 @@ export default function DashboardLayout() {
   const { colorMode, toggleColorMode } = useColorMode();
 
   // Colours — all called at component top level
-  const mainBg            = useColorModeValue("#F5F7FA", "#0F172A");
+  const mainBg            = useColorModeValue("#F8FAF5", "#0F172A");
   const topbarBg          = useColorModeValue("#FFFFFF", "#1E293B");
   const topbarBorder      = useColorModeValue("#E2E8F0", "#334155");
-  const titleColor        = useColorModeValue("#0F172A", "#F0F6FF");
+  const titleColor        = useColorModeValue("#263238", "#F0F6FF");
   const subtitleColor     = useColorModeValue("#94A3B8", "#94A3B8");
   const iconColor         = useColorModeValue("#6B7280", "#94A3B8");
   const hoverBg           = useColorModeValue("#F1F5F9", "#334155");
@@ -351,10 +350,10 @@ export default function DashboardLayout() {
   const userBtnHoverBg    = useColorModeValue("#EEF2F7", "#334155");
   const menuBg            = useColorModeValue("white", "#1E293B");
   const menuBorder        = useColorModeValue("#E5E9F0", "#334155");
-  const menuItemColor     = useColorModeValue("#1E293B", "#D1E0F0");
+  const menuItemColor     = useColorModeValue("#263238", "#D1E0F0");
   const menuItemHover     = useColorModeValue("#F1F4F8", "#334155");
   const dividerColor      = useColorModeValue("#EAEDF2", "#334155");
-  const notifHoverBg      = useColorModeValue("orange.50", "#4A2E10");
+  const notifHoverBg      = useColorModeValue("orange.50", "#664006");
   const bellBorderColor   = useColorModeValue("white", "#1E293B");
   const logoutHoverBg     = useColorModeValue("#FDEAEA", "#3A1414");
 
