@@ -3,13 +3,12 @@ import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
   Box, Flex, VStack, HStack, Heading, Text, FormControl, FormLabel,
   FormErrorMessage, Input, InputGroup, InputRightElement, IconButton,
-  Button, Alert, AlertIcon, Icon, Link, SimpleGrid,
+  Button, Alert, AlertIcon, Icon, Link, SimpleGrid, Image,
 } from "@chakra-ui/react";
 import {
   FiEye, FiEyeOff, FiCheck, FiX, FiLock, FiAlertTriangle,
   FiCheckCircle, FiArrowLeft,
 } from "react-icons/fi";
-import { GiHotSpices } from "react-icons/gi";
 import { passwordResetConfirm } from "../api/auth";
 
 // ── Password strength (same as RegisterPage) ──────────────────────────────────
@@ -189,8 +188,13 @@ export default function ResetPasswordPage() {
       >
         {/* Logo */}
         <HStack spacing={3} mb={8}>
-          <Icon as={GiHotSpices} boxSize={8} color="#D4A53A" />
-          <Text fontWeight="bold" fontSize="lg" color="#002B6B">Spice Paradise</Text>
+          <Image src="/logo.png" alt="Paradise Spices" boxSize="40px"
+            objectFit="contain" borderRadius="full"
+            fallback={<Text fontSize="24px">🌿</Text>} />
+          <Box>
+            <Text fontWeight="800" fontSize="15px" color="#002B6B" lineHeight="1.1">PARADISE</Text>
+            <Text fontSize="10px" color="#4CAF1A" fontWeight="700" letterSpacing="1.5px">SPICE PRODUCTS</Text>
+          </Box>
         </HStack>
 
         <VStack align="flex-start" spacing={1} mb={7}>

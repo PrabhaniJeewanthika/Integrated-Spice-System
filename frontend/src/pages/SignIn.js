@@ -2,16 +2,142 @@ import { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link as RouterLink } from "react-router-dom";
 import {
   Box, Flex, Grid, Heading, Text, VStack, HStack,
-  FormControl, FormLabel, Input, InputGroup, InputRightElement,
-  IconButton, Button, Alert, AlertIcon, Icon, List, ListItem,
-  ListIcon, Code, Link, Checkbox, PinInput, PinInputField,
+  FormControl, Input, InputGroup, InputLeftElement, InputRightElement,
+  IconButton, Button, Alert, AlertIcon, Icon, Link, Checkbox,
+  PinInput, PinInputField, Image,
 } from "@chakra-ui/react";
-import { FiEye, FiEyeOff, FiShield } from "react-icons/fi";
-import { GiHotSpices } from "react-icons/gi";
-import { MdCheckCircle } from "react-icons/md";
+import {
+  FiEye, FiEyeOff, FiShield, FiUser, FiLock, FiArrowRight,
+} from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { mfaLoginVerify } from "../api/auth";
 
+// ── Brand left panel ──────────────────────────────────────────────────────────
+function BrandPanel() {
+  return (
+    <Flex
+      display={{ base: "none", lg: "flex" }}
+      direction="column"
+      bg="#002B6B"
+      position="relative"
+      overflow="hidden"
+      p={10}
+      minH="100vh"
+    >
+      {/* Decorative circles */}
+      <Box position="absolute" top="-60px" right="-60px" w="260px" h="260px"
+        bg="#4CAF1A" opacity={0.1} borderRadius="full" />
+      <Box position="absolute" bottom="120px" left="-80px" w="220px" h="220px"
+        bg="#4CAF1A" opacity={0.07} borderRadius="full" />
+
+      {/* Logo */}
+      <Flex align="center" gap={4} mb={10} zIndex={1}>
+        <Image
+          src="/logo.png"
+          alt="Paradise Spices Logo"
+          boxSize="80px"
+          objectFit="contain"
+          borderRadius="full"
+          border="3px solid rgba(76,175,26,0.5)"
+          fallback={
+            <Flex boxSize="80px" borderRadius="full" bg="whiteAlpha.100"
+              border="3px solid rgba(76,175,26,0.5)" align="center" justify="center">
+              <Text fontSize="32px">🌿</Text>
+            </Flex>
+          }
+        />
+        <Box>
+          <Text fontWeight="900" fontSize="22px" color="white" lineHeight="1.1"
+            letterSpacing="-0.3px">
+            PARADISE
+          </Text>
+          <Text fontSize="11px" color="#4CAF1A" fontWeight="700"
+            letterSpacing="2px" textTransform="uppercase">
+            Spice Products
+          </Text>
+        </Box>
+      </Flex>
+
+      {/* Title */}
+      <Box zIndex={1} mb={8}>
+        <Heading
+          fontSize="38px"
+          fontWeight="900"
+          color="white"
+          lineHeight="1.15"
+          letterSpacing="-0.8px"
+          mb={4}
+        >
+          Integrated Spice<br />
+          <Text as="span" color="#4CAF1A">Operations</Text> System
+        </Heading>
+        <Text color="whiteAlpha.700" fontSize="15px" lineHeight="1.7" maxW="340px">
+          A complete platform for inventory, production, supplier management,
+          and AI-powered demand forecasting.
+        </Text>
+      </Box>
+
+      {/* Role badges */}
+      <Box zIndex={1} mb={10}>
+        <Text color="whiteAlpha.600" fontSize="13px" mb={3}>
+          Role-based access for
+        </Text>
+        <HStack spacing={2} flexWrap="wrap">
+          {[
+            { label: "Admin",            color: "#4CAF1A" },
+            { label: "Production Staff", color: "#60A5FA" },
+            { label: "Order Manager",    color: "#FB923C" },
+          ].map(({ label, color }) => (
+            <Box
+              key={label}
+              px={3} py={1}
+              borderRadius="full"
+              border="1px solid"
+              borderColor={`${color}55`}
+              bg={`${color}18`}
+            >
+              <Text fontSize="12px" fontWeight="700" color={color}>{label}</Text>
+            </Box>
+          ))}
+        </HStack>
+      </Box>
+
+      {/* Spice image decorative area */}
+      <Box
+        position="absolute"
+        bottom={0}
+        left={0}
+        right={0}
+        h="220px"
+        bgGradient="linear(to-t, rgba(0,20,60,0.95), transparent)"
+        zIndex={1}
+      />
+      <Image
+        src="/spices-bg.png"
+        alt=""
+        position="absolute"
+        bottom={0}
+        left={0}
+        right={0}
+        w="full"
+        h="220px"
+        objectFit="cover"
+        objectPosition="top"
+        opacity={0.5}
+        fallback={<Box />}
+      />
+
+      {/* Footer */}
+      <Box position="absolute" bottom={5} left={10} zIndex={2}>
+        <Text fontSize="11px" color="whiteAlpha.400" letterSpacing="0.5px">
+          Group IIT 21 — University Project 2025/26
+        </Text>
+      </Box>
+    </Flex>
+  );
+}
+
+// ── Main sign-in page ─────────────────────────────────────────────────────────
 export default function SignIn() {
   const { login, isAuthenticated } = useAuth();
   const navigate  = useNavigate();
@@ -22,7 +148,6 @@ export default function SignIn() {
   const [error, setError]       = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // MFA second step
   const [mfaToken, setMfaToken] = useState(null);
   const [otp, setOtp]           = useState("");
   const [mfaLoading, setMfaLoading] = useState(false);
@@ -32,7 +157,6 @@ export default function SignIn() {
     if (isAuthenticated) navigate(redirectTo, { replace: true });
   }, [isAuthenticated, navigate, redirectTo]);
 
-  // ── Step 1: username + password ──────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
@@ -52,7 +176,6 @@ export default function SignIn() {
     }
   };
 
-  // ── Step 2: MFA OTP ──────────────────────────────────────────────────────
   const handleMFAVerify = async () => {
     if (otp.length < 6) return;
     setMfaLoading(true);
@@ -68,57 +191,17 @@ export default function SignIn() {
     }
   };
 
-  // ── Brand panel (shared) ─────────────────────────────────────────────────
-  const BrandPanel = (
-    <Flex display={{ base: "none", lg: "flex" }} direction="column" align="center"
-      justify="center" bg="#002B6B" position="relative" overflow="hidden" p={12}>
-      <Box position="absolute" top="-100px" right="-100px" w="380px" h="380px"
-        bg="#4CAF1A" opacity={0.15} borderRadius="full" />
-      <Box position="absolute" bottom="-80px" left="-80px" w="280px" h="280px"
-        bg="#4CAF1A" opacity={0.08} borderRadius="full" />
-      <VStack align="flex-start" spacing={8} maxW="420px" zIndex={1}>
-        <HStack spacing={3}>
-          <Flex align="center" justify="center" boxSize={14} borderRadius="xl" bg="whiteAlpha.100">
-            <Icon as={GiHotSpices} boxSize={8} color="#D4A53A" />
-          </Flex>
-          <Box>
-            <Text fontWeight="extrabold" fontSize="xl" color="white" lineHeight="1.1">Paradise Spices</Text>
-            <Text fontSize="sm" color="#4CAF1A" fontWeight="600">&amp; Herbs (Pvt) Ltd</Text>
-          </Box>
-        </HStack>
-        <Box>
-          <Heading fontSize="3xl" fontWeight="800" color="white" lineHeight="1.2" mb={3}>
-            Integrated Spice<Text as="span" color="#4CAF1A"> Operations</Text><br />System
-          </Heading>
-          <Text color="#EAF2FF" opacity={0.85} fontSize="md" lineHeight="1.6">
-            A complete platform for inventory, production, supplier management, and AI-powered demand forecasting.
-          </Text>
-        </Box>
-        <List spacing={4}>
-          {["Smart inventory & production tracking", "Demand & supply prediction (EWMA)",
-            "Supplier ranking & SMS coordination", "Role-based access for your team"].map((f) => (
-            <ListItem key={f} display="flex" alignItems="center" gap={3} color="#EAF2FF">
-              <ListIcon as={MdCheckCircle} color="#4CAF1A" boxSize={5} m={0} />
-              <Text fontSize="sm">{f}</Text>
-            </ListItem>
-          ))}
-        </List>
-        <Box h="3px" w="60px" borderRadius="full" bg="#D4A53A" />
-        <Text fontSize="xs" color="whiteAlpha.500">Group IIT 21 — University Project 2025/26</Text>
-      </VStack>
-    </Flex>
-  );
-
   // ── MFA step ─────────────────────────────────────────────────────────────
   if (mfaToken) {
     return (
       <Grid minH="100vh" templateColumns={{ base: "1fr", lg: "1fr 1fr" }}>
-        {BrandPanel}
+        <BrandPanel />
         <Flex align="center" justify="center" bg="#F5F7FA" p={{ base: 4, md: 10 }}>
           <Box w="full" maxW="420px" bg="white" borderWidth="1px" borderColor="#E2E8F0"
-            borderRadius="2xl" boxShadow="lg" p={{ base: 6, md: 10 }}>
+            borderRadius="2xl" boxShadow="xl" p={{ base: 6, md: 10 }}>
             <Flex justify="center" mb={5}>
-              <Flex w="64px" h="64px" borderRadius="20px" bg="blue.50" align="center" justify="center">
+              <Flex w="64px" h="64px" borderRadius="20px" bg="blue.50"
+                align="center" justify="center">
                 <Icon as={FiShield} boxSize={8} color="blue.500" />
               </Flex>
             </Flex>
@@ -142,11 +225,12 @@ export default function SignIn() {
                   ))}
                 </PinInput>
               </HStack>
-              <Button w="full" h="44px" borderRadius="lg"
-                bgGradient="linear(90deg, #0E7A2F, #4CAF1A)" color="white"
-                fontWeight="700" isLoading={mfaLoading} loadingText="Verifying…"
-                onClick={handleMFAVerify} isDisabled={otp.length < 6}
-                _hover={{ bgGradient: "linear(90deg, #085a20, #3d8d14)", transform: "translateY(-1px)" }}
+              <Button w="full" h="48px" borderRadius="xl"
+                bgGradient="linear(135deg, #0E7A2F, #4CAF1A)" color="white"
+                fontWeight="700" fontSize="15px" isLoading={mfaLoading}
+                loadingText="Verifying…" onClick={handleMFAVerify}
+                isDisabled={otp.length < 6}
+                _hover={{ bgGradient: "linear(135deg, #085a20, #3d8d14)", transform: "translateY(-1px)" }}
                 transition="all 0.2s">
                 Verify Code
               </Button>
@@ -161,101 +245,245 @@ export default function SignIn() {
     );
   }
 
-  // ── Login step ────────────────────────────────────────────────────────────
+  // ── Login form ────────────────────────────────────────────────────────────
   return (
     <Grid minH="100vh" templateColumns={{ base: "1fr", lg: "1fr 1fr" }}>
-      {BrandPanel}
-      <Flex align="center" justify="center" bg="#F5F7FA" p={{ base: 4, md: 10 }}>
-        <Box w="full" maxW="420px" bg="white" borderWidth="1px" borderColor="#E2E8F0"
-          borderRadius="2xl" boxShadow="lg" p={{ base: 6, md: 10 }}>
-          <Flex display={{ base: "flex", lg: "none" }} align="center" gap={3} mb={6}>
-            <Icon as={GiHotSpices} boxSize={8} color="#D4A53A" />
-            <Text fontWeight="bold" fontSize="lg" color="#002B6B">Spice Paradise</Text>
+      <BrandPanel />
+
+      <Flex
+        align="center"
+        justify="center"
+        bg="#F0F4F8"
+        p={{ base: 4, md: 10 }}
+        minH="100vh"
+        position="relative"
+      >
+        {/* Subtle background pattern */}
+        <Box
+          position="absolute" inset={0} opacity={0.03}
+          backgroundImage="radial-gradient(circle, #002B6B 1px, transparent 1px)"
+          backgroundSize="24px 24px"
+        />
+
+        <Box
+          w="full"
+          maxW="460px"
+          bg="white"
+          borderRadius="2xl"
+          boxShadow="0 8px 40px rgba(0,43,107,0.1), 0 2px 8px rgba(0,0,0,0.06)"
+          border="1px solid"
+          borderColor="#E8EFF6"
+          p={{ base: 7, md: 10 }}
+          position="relative"
+          zIndex={1}
+        >
+          {/* Mobile logo */}
+          <Flex display={{ base: "flex", lg: "none" }} align="center" gap={3} mb={7}>
+            <Image src="/logo.png" alt="Paradise Spices" boxSize="40px"
+              objectFit="contain" borderRadius="full"
+              fallback={<Text fontSize="24px">🌿</Text>} />
+            <Text fontWeight="800" fontSize="16px" color="#002B6B">Paradise Spices</Text>
           </Flex>
 
-          <VStack align="flex-start" spacing={1} mb={8}>
-            <Heading size="lg" color="#1E293B">Welcome back</Heading>
-            <Text color="#64748B" fontSize="sm">Sign in to your operations dashboard.</Text>
+          {/* Header */}
+          <VStack align="center" spacing={1} mb={8}>
+            <HStack spacing={2} mb={1}>
+              <Text fontSize="15px">🌿</Text>
+              <Text fontSize="14px" fontWeight="700" color="#4CAF1A">Welcome back!</Text>
+            </HStack>
+            <Heading fontSize="26px" fontWeight="800" color="#1E293B" letterSpacing="-0.5px">
+              Sign in to your account
+            </Heading>
+            <Text color="#64748B" fontSize="14px" textAlign="center" mt={1}>
+              Access your dashboard and manage operations seamlessly.
+            </Text>
           </VStack>
 
           {error && (
-            <Alert status="error" borderRadius="lg" mb={5} fontSize="sm">
+            <Alert status="error" borderRadius="xl" mb={5} fontSize="sm">
               <AlertIcon />{error}
             </Alert>
           )}
 
           <form onSubmit={handleSubmit} noValidate>
-            <VStack spacing={5}>
+            <VStack spacing={4}>
+              {/* Username */}
               <FormControl isRequired>
-                <FormLabel color="#475569" fontSize="sm" fontWeight="600">Username</FormLabel>
-                <Input name="username" type="text" placeholder="Enter your username"
-                  value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  autoComplete="username" focusBorderColor="#4CAF1A" borderColor="#CBD5E1"
-                  borderRadius="lg" _focus={{ boxShadow: "0 0 0 1px #4CAF1A" }} autoFocus />
+                <InputGroup size="lg">
+                  <InputLeftElement pointerEvents="none" pl={1}>
+                    <Icon as={FiUser} color="#4CAF1A" fontSize="18px" />
+                  </InputLeftElement>
+                  <Input
+                    name="username"
+                    type="text"
+                    placeholder="Enter your username"
+                    value={form.username}
+                    onChange={(e) => setForm({ ...form, username: e.target.value })}
+                    autoComplete="username"
+                    autoFocus
+                    pl="44px"
+                    borderRadius="xl"
+                    borderColor="#D1E0F0"
+                    borderWidth="1.5px"
+                    bg="#F8FAFC"
+                    fontSize="15px"
+                    h="52px"
+                    _placeholder={{ color: "#A0AEC0" }}
+                    _focus={{
+                      borderColor: "#4CAF1A",
+                      bg: "white",
+                      boxShadow: "0 0 0 3px rgba(76,175,26,0.12)",
+                    }}
+                    _hover={{ borderColor: "#4CAF1A" }}
+                  />
+                </InputGroup>
               </FormControl>
 
+              {/* Password */}
               <FormControl isRequired>
-                <FormLabel color="#475569" fontSize="sm" fontWeight="600">Password</FormLabel>
-                <InputGroup>
-                  <Input name="password" type={showPw ? "text" : "password"}
-                    placeholder="Enter your password" value={form.password}
+                <InputGroup size="lg">
+                  <InputLeftElement pointerEvents="none" pl={1}>
+                    <Icon as={FiLock} color="#4CAF1A" fontSize="18px" />
+                  </InputLeftElement>
+                  <Input
+                    name="password"
+                    type={showPw ? "text" : "password"}
+                    placeholder="Enter your password"
+                    value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    autoComplete="current-password" focusBorderColor="#4CAF1A"
-                    borderColor="#CBD5E1" borderRadius="lg" _focus={{ boxShadow: "0 0 0 1px #4CAF1A" }} />
-                  <InputRightElement>
-                    <IconButton variant="ghost" size="sm"
-                      aria-label={showPw ? "Hide" : "Show"} icon={showPw ? <FiEyeOff /> : <FiEye />}
-                      color="#94A3B8" onClick={() => setShowPw((s) => !s)} />
+                    autoComplete="current-password"
+                    pl="44px"
+                    borderRadius="xl"
+                    borderColor="#D1E0F0"
+                    borderWidth="1.5px"
+                    bg="#F8FAFC"
+                    fontSize="15px"
+                    h="52px"
+                    _placeholder={{ color: "#A0AEC0" }}
+                    _focus={{
+                      borderColor: "#4CAF1A",
+                      bg: "white",
+                      boxShadow: "0 0 0 3px rgba(76,175,26,0.12)",
+                    }}
+                    _hover={{ borderColor: "#4CAF1A" }}
+                  />
+                  <InputRightElement h="52px">
+                    <IconButton
+                      variant="ghost" size="sm"
+                      aria-label={showPw ? "Hide password" : "Show password"}
+                      icon={showPw ? <FiEyeOff /> : <FiEye />}
+                      color="#94A3B8"
+                      onClick={() => setShowPw((s) => !s)}
+                      _hover={{ color: "#4CAF1A", bg: "transparent" }}
+                    />
                   </InputRightElement>
                 </InputGroup>
               </FormControl>
 
-              {/* Remember Me + Forgot password */}
+              {/* Remember me + forgot */}
               <Flex w="full" justify="space-between" align="center">
                 <Checkbox
-                  colorScheme="spice"
+                  colorScheme="green"
                   isChecked={form.remember_me}
                   onChange={(e) => setForm({ ...form, remember_me: e.target.checked })}
-                  fontSize="sm" color="#475569"
+                  borderColor="#CBD5E1"
                 >
-                  <Text fontSize="sm" color="#475569">Remember me</Text>
+                  <Text fontSize="14px" color="#475569" fontWeight="500">Remember me</Text>
                 </Checkbox>
-                <Link as={RouterLink} to="/forgot-password" fontSize="sm"
-                  color="#4CAF1A" fontWeight="600" _hover={{ textDecoration: "underline" }}>
+                <Link as={RouterLink} to="/forgot-password" fontSize="14px"
+                  color="#002B6B" fontWeight="600"
+                  _hover={{ color: "#4CAF1A", textDecoration: "none" }}>
                   Forgot password?
                 </Link>
               </Flex>
 
-              <Button type="submit" w="full" h="44px" borderRadius="lg"
-                bgGradient="linear(90deg, #0E7A2F, #4CAF1A)" color="white"
-                fontWeight="700" fontSize="md" isLoading={submitting} loadingText="Signing in…"
-                _hover={{ bgGradient: "linear(90deg, #085a20, #3d8d14)", transform: "translateY(-1px)",
-                  boxShadow: "0 4px 15px rgba(76,175,26,0.35)" }}
-                _active={{ bgGradient: "linear(90deg, #064018, #2d6b0e)" }} transition="all 0.2s">
+              {/* Sign in button */}
+              <Button
+                type="submit"
+                w="full"
+                h="52px"
+                borderRadius="xl"
+                bg="#4CAF1A"
+                color="white"
+                fontWeight="700"
+                fontSize="16px"
+                rightIcon={<FiArrowRight />}
+                isLoading={submitting}
+                loadingText="Signing in…"
+                _hover={{
+                  bg: "#3d9a16",
+                  transform: "translateY(-1px)",
+                  boxShadow: "0 6px 20px rgba(76,175,26,0.4)",
+                }}
+                _active={{ bg: "#2d7a0f", transform: "translateY(0)" }}
+                transition="all 0.2s"
+                mt={1}
+              >
                 Sign In
               </Button>
 
-              <HStack w="full" justify="center" spacing={1}>
-                <Text fontSize="sm" color="#64748B">Don't have an account?</Text>
-                <Link as={RouterLink} to="/register" fontSize="sm"
-                  color="#4CAF1A" fontWeight="600" _hover={{ textDecoration: "underline" }}>
+              {/* Divider */}
+              <Flex align="center" w="full" gap={3}>
+                <Box flex={1} h="1px" bg="#E2E8F0" />
+                <Text fontSize="12px" color="#94A3B8">or</Text>
+                <Box flex={1} h="1px" bg="#E2E8F0" />
+              </Flex>
+
+              {/* Security banner */}
+              <Box
+                w="full"
+                bg="#F0FDF4"
+                border="1px solid"
+                borderColor="#BBF7D0"
+                borderRadius="xl"
+                p={4}
+              >
+                <HStack spacing={3}>
+                  <Flex
+                    w="36px" h="36px" flexShrink={0}
+                    borderRadius="lg"
+                    bg="#4CAF1A"
+                    align="center"
+                    justify="center"
+                  >
+                    <Icon as={FiShield} color="white" fontSize="16px" />
+                  </Flex>
+                  <Box>
+                    <Text fontSize="13px" fontWeight="700" color="#166534">
+                      Secure. Reliable. Efficient.
+                    </Text>
+                    <Text fontSize="12px" color="#15803D">
+                      Your data is protected with enterprise-grade security.
+                    </Text>
+                  </Box>
+                </HStack>
+              </Box>
+
+              {/* Register link */}
+              <Text fontSize="14px" color="#64748B" textAlign="center">
+                Don't have an account?{" "}
+                <Link as={RouterLink} to="/register" color="#002B6B" fontWeight="700"
+                  _hover={{ color: "#4CAF1A", textDecoration: "none" }}>
                   Register
                 </Link>
-              </HStack>
+              </Text>
             </VStack>
           </form>
 
-          <VStack align="flex-start" spacing={1} mt={7} pt={5}
-            borderTopWidth="1px" borderColor="#E2E8F0" borderStyle="dashed">
-            <Text fontSize="xs" color="#94A3B8" fontWeight="600" textTransform="uppercase" letterSpacing="wide">
-              Demo accounts
-            </Text>
-            <HStack spacing={2} flexWrap="wrap">
-              <Code fontSize="xs" colorScheme="green">admin / admin123</Code>
-              <Code fontSize="xs">staff / staff123</Code>
-              <Code fontSize="xs">order / order123</Code>
+          {/* Footer */}
+          <Box mt={8} pt={5} borderTopWidth="1px" borderColor="#F1F5F9" textAlign="center">
+            <HStack justify="center" spacing={1}>
+              <Text fontSize="12px">🌿</Text>
+              <Text fontSize="12px" color="#94A3B8">
+                Delivering{" "}
+                <Text as="span" color="#002B6B" fontWeight="700">Purity</Text>,{" "}
+                <Text as="span" color="#4CAF1A" fontWeight="700">Flavor</Text>{" "}
+                &amp;{" "}
+                <Text as="span" color="#D4A53A" fontWeight="700">Trust</Text>{" "}
+                in Every Spice.
+              </Text>
             </HStack>
-          </VStack>
+          </Box>
         </Box>
       </Flex>
     </Grid>
