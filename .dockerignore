@@ -1,0 +1,43 @@
+# Build context is the repo root (Railway Root Directory points at backend/Dockerfile
+# but the context sent to Docker is still the repo root) — keep it lean.
+
+# ===== Frontend (not needed for the backend image) =====
+frontend/
+
+# ===== Database SQL dumps (not needed for build) =====
+database/
+
+# ===== Git =====
+.git/
+.gitignore
+
+# ===== Python =====
+backend/.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ===== Django runtime data (never bake into the image) =====
+backend/db.sqlite3
+backend/staticfiles/
+backend/media/
+backend/backups/
+
+# ===== Secrets =====
+.env
+.env.*
+!.env.example
+
+# ===== Docs / misc =====
+*.md
+start-network.bat
+docker-compose.yml
+
+# ===== IDE / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
