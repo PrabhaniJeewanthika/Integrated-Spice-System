@@ -63,33 +63,41 @@ function NavItem({ item, onNavigate, unreadCount }) {
       my="1px"
       textDecoration="none !important"
       sx={{
+        /* ── default ── */
         "& .ni": {
-          transition: "all 0.15s ease",
-          color: "#FFFFFF",
-          borderColor: "#1E293B",
-          bg: "#1E293B",
+          transition: "background 0.16s ease, color 0.16s ease",
+          color: "#94A3B8",
+          bg: "transparent",
+          borderLeft: "3px solid transparent",
         },
-        "& .ni-icon": { color: "#F4A300" },
+        "& .ni-icon": {
+          color: "#F4A300",
+          transition: "color 0.16s ease",
+        },
+        /* ── hover ── */
         "&:hover .ni": {
-          bg: "#334155",
-          borderColor: "#475569",
+          bg: "rgba(255,255,255,0.07)",
+          color: "#E2E8F0",
         },
+        "&:hover .ni-icon": { color: "#FFD54F" },
+        /* ── active ── */
         "&.active .ni": {
-          color: "white",
-          fontWeight: "600",
-          bg: "#2E7D32",
-          borderColor: "#1B5E20",
+          bg: "rgba(46,125,50,0.30)",
+          color: "#FFFFFF",
+          fontWeight: "700",
+          borderLeftColor: "#4CAF50",
         },
+        "&.active .ni-icon": { color: "#A5D6A7" },
       }}
     >
       <Flex
         className="ni"
         align="center"
         gap="10px"
-        px={3}
-        py="9px"
+        pl="10px"
+        pr={3}
+        py="8px"
         borderRadius="10px"
-        border="1px solid"
         fontSize="13.5px"
         letterSpacing="-0.1px"
       >
@@ -98,7 +106,6 @@ function NavItem({ item, onNavigate, unreadCount }) {
           as={item.icon}
           boxSize="15px"
           flexShrink={0}
-          transition="color 0.15s"
         />
         <Text flex="1" noOfLines={1}>{item.label}</Text>
         {showBadge && (
@@ -135,36 +142,36 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   }
 
   const roleTag = {
-    "Admin":            { color: "#A5D6A7", bg: "#1B5E20"  },
-    "Production Staff": { color: "#D7B899", bg: "#4A2F18"  },
-    "Order Manager":    { color: "#FFD54F", bg: "#664006"  },
-  }[user.role] || { color: "#A5D6A7", bg: "#1B5E20" };
+    "Admin":            { color: "#A5D6A7", bg: "rgba(27,94,32,0.70)"  },
+    "Production Staff": { color: "#FDBA74", bg: "rgba(124,45,18,0.70)" },
+    "Order Manager":    { color: "#FDE68A", bg: "rgba(92,54,0,0.70)"   },
+  }[user.role] || { color: "#A5D6A7", bg: "rgba(27,94,32,0.70)" };
 
   return (
     <Flex
       direction="column"
       h="full"
       position="relative"
-      bg="#1E293B"
+      bg="linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)"
       overflow="hidden"
-      borderRight="1px solid #334155"
+      borderRight="1px solid #1E3050"
     >
-      {/* ── Logo ──── */}
+      {/* ── Logo ─────────────────────────────────────────────────── */}
       <Flex
         align="center"
         gap={3}
-        px={5}
+        px={4}
         h={TOPBAR_H}
-        borderBottom="1px solid #334155"
+        borderBottom="1px solid rgba(255,255,255,0.07)"
         flexShrink={0}
         position="relative"
         zIndex={1}
       >
         <Flex
-          w="34px" h="34px"
+          w="36px" h="36px"
           borderRadius="10px"
-          bg="#2E7D32"
-          border="1px solid #1B5E20"
+          bg="linear-gradient(135deg, #2E7D32, #1B5E20)"
+          boxShadow="0 2px 8px rgba(46,125,50,0.5)"
           align="center"
           justify="center"
           flexShrink={0}
@@ -175,57 +182,63 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             alt="Paradise Spices"
             boxSize="26px"
             objectFit="contain"
-            fallback={<Icon as={GiHotSpices} boxSize="17px" color="#F4A300" />}
+            fallback={<Icon as={GiHotSpices} boxSize="18px" color="#F4A300" />}
           />
         </Flex>
         <Box minW={0}>
           <Text
             fontWeight="800"
             fontSize="14px"
-            lineHeight="1.1"
-            letterSpacing="-0.4px"
+            lineHeight="1.15"
+            letterSpacing="-0.5px"
             color="white"
           >
             Paradise Spices
           </Text>
           <Text
             fontSize="9px"
-            letterSpacing="1.8px"
-            color="#607D8B"
+            letterSpacing="2px"
+            color="#4A6FA5"
             textTransform="uppercase"
             mt="2px"
+            fontWeight="600"
           >
-            Operations
+            Operations Hub
           </Text>
         </Box>
       </Flex>
 
-      {/* ── Nav ──── */}
+      {/* ── Nav ──────────────────────────────────────────────────── */}
       <VStack
         align="stretch"
         spacing={0}
-        py={3}
+        py={2}
         flex="1"
         overflowY="auto"
         position="relative"
         zIndex={1}
-        css={{ "&::-webkit-scrollbar": { display: "none" } }}
+        css={{
+          "&::-webkit-scrollbar": { display: "none" },
+          "scrollbar-width": "none",
+        }}
       >
         {groups.map((group, gi) => (
-          <Box key={gi} mb={2}>
+          <Box key={gi} mb={1}>
             {group.label && (
-              <Text
-                px={5}
-                pt={gi === 0 ? "2px" : "6px"}
-                pb="5px"
-                fontSize="9.5px"
-                fontWeight="700"
-                letterSpacing="1.5px"
-                color="#FFD54F"
-                textTransform="uppercase"
-              >
-                {group.label}
-              </Text>
+              <Flex align="center" gap={2} px={4} pt={gi === 0 ? 2 : 4} pb="4px">
+                <Box w="14px" h="1px" bg="#2D4A6A" flexShrink={0} />
+                <Text
+                  fontSize="9px"
+                  fontWeight="700"
+                  letterSpacing="1.6px"
+                  color="#4A6FA5"
+                  textTransform="uppercase"
+                  noOfLines={1}
+                >
+                  {group.label}
+                </Text>
+                <Box flex="1" h="1px" bg="#2D4A6A" />
+              </Flex>
             )}
             {group.items.map((item) => (
               <NavItem
@@ -235,39 +248,38 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
                 unreadCount={unreadCount}
               />
             ))}
-            {gi < groups.length - 1 && (
-              <Box h="1px" bg="#334155" mx={4} mt={3} />
-            )}
           </Box>
         ))}
       </VStack>
 
-      {/* ── Decorative spice background ──── */}
+      {/* ── Decorative spice image ────────────────────────────────── */}
       <Box
-  position="absolute"
-  left={0}
-  right={0}
-  bottom={0}
-  h={{ base: "60px", md: "80px", lg: "100px", xl: "120px" }}
-  bgImage="url(/spices-bg.png)"
-  bgSize="contain"
-  bgPosition="center bottom"
-  bgRepeat="no-repeat"
-  pointerEvents="none"
-  zIndex={0}
-/>
+        position="absolute"
+        left={0}
+        right={0}
+        bottom="64px"
+        h="90px"
+        bgImage="url(/spices-bg.png)"
+        bgSize="contain"
+        bgPosition="center bottom"
+        bgRepeat="no-repeat"
+        opacity={0.18}
+        pointerEvents="none"
+        zIndex={0}
+      />
 
-      {/* ── User strip ──── */}
+      {/* ── User strip ───────────────────────────────────────────── */}
       <Box
         px={3}
-        py={3}
-        borderTop="1px solid #334155"
-        bg="#0F172A"
+        pt={3}
+        pb={3}
+        borderTop="1px solid rgba(255,255,255,0.07)"
+        bg="rgba(0,0,0,0.25)"
         flexShrink={0}
         position="relative"
         zIndex={1}
       >
-        <Flex align="center" gap={3} px={2}>
+        <Flex align="center" gap={3} px={1}>
           <Box position="relative" flexShrink={0}>
             <Avatar
               name={user.name}
@@ -291,9 +303,9 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           <Box flex="1" minW={0}>
             <Text
               fontSize="13px"
-              fontWeight="600"
+              fontWeight="700"
               color="white"
-              letterSpacing="-0.2px"
+              letterSpacing="-0.3px"
               noOfLines={1}
             >
               {user.name}
@@ -301,12 +313,13 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             <Box
               display="inline-flex"
               alignItems="center"
-              px="7px" py="1.5px"
+              px="7px" py="2px"
               mt="3px"
-              borderRadius="5px"
+              borderRadius="4px"
               bg={roleTag.bg}
+              border="1px solid rgba(255,255,255,0.1)"
             >
-              <Text fontSize="9px" fontWeight="700" color={roleTag.color} letterSpacing="0.4px">
+              <Text fontSize="9px" fontWeight="700" color={roleTag.color} letterSpacing="0.5px" textTransform="uppercase">
                 {user.role}
               </Text>
             </Box>
@@ -314,13 +327,14 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         </Flex>
         <Text
           fontSize="9px"
-          color="#607D8B"
+          color="#2D4A6A"
           textAlign="center"
           mt={2.5}
-          letterSpacing="0.8px"
+          letterSpacing="1px"
           textTransform="uppercase"
+          fontWeight="600"
         >
-          v1.0 · Sprint 5
+          ISOS · Sprint 5
         </Text>
       </Box>
     </Flex>
@@ -398,7 +412,7 @@ export default function DashboardLayout() {
           top={0}
           h="100vh"
           zIndex={10}
-          boxShadow="4px 0 40px rgba(0,0,0,0.28)"
+          boxShadow="4px 0 32px rgba(0,0,0,0.40)"
         >
           <SidebarContent navItems={navItems} user={user} unreadCount={unread} />
         </Box>
