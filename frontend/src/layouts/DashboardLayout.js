@@ -17,7 +17,7 @@ import { useAuth } from "../context/AuthContext";
 import { getNavForRole, NAV_ITEMS } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
 
-const SIDEBAR_W = "240px";
+const SIDEBAR_W = "210px";
 const TOPBAR_H  = "62px";
 
 // Sidebar colours — original dark-slate palette
@@ -317,7 +317,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
       {/* ── Spice image decoration ───────────────────────────────── */}
       <Box
         flexShrink={0}
-        h="110px"
+        h="80px"
         bgImage="url(/spices-bg.png)"
         bgSize="cover"
         bgPosition="center top"
@@ -414,25 +414,6 @@ function Footer() {
             </Text>
           </Box>
         </Flex>
-
-        {/* Right — spice image pill */}
-        <Box
-          h="52px"
-          w="160px"
-          borderRadius="12px"
-          overflow="hidden"
-          flexShrink={0}
-          boxShadow="0 2px 12px rgba(0,0,0,0.12)"
-        >
-          <Image
-            src="/spices-bg.png"
-            alt="Paradise Spices"
-            h="full"
-            w="full"
-            objectFit="cover"
-            objectPosition="center center"
-          />
-        </Box>
 
       </Flex>
     </Box>
