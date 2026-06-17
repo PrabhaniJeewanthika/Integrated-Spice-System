@@ -1,16 +1,47 @@
-import { Outlet, NavLink, useNavigate, useLocation, Link as RouterLink } from "react-router-dom";
+import {
+  Outlet,
+  NavLink,
+  useNavigate,
+  useLocation,
+  Link as RouterLink,
+} from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Icon, IconButton, Image,
-  Avatar, Drawer, DrawerOverlay, DrawerContent,
-  useDisclosure, useBreakpointValue, Badge, Tooltip,
-  Menu, MenuButton, MenuList, MenuItem,
-  useColorMode, useColorModeValue,
+  Box,
+  Flex,
+  HStack,
+  VStack,
+  Text,
+  Icon,
+  IconButton,
+  Image,
+  Avatar,
+  Drawer,
+  DrawerOverlay,
+  DrawerContent,
+  useDisclosure,
+  useBreakpointValue,
+  Badge,
+  Tooltip,
+  Menu,
+  MenuButton,
+  MenuList,
+  MenuItem,
+  useColorMode,
+  useColorModeValue,
 } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import {
-  FiMenu, FiBell, FiChevronDown, FiChevronRight, FiLogOut, FiUser, FiSettings,
-  FiSun, FiMoon, FiHome,
+  FiMenu,
+  FiBell,
+  FiChevronDown,
+  FiChevronRight,
+  FiLogOut,
+  FiUser,
+  FiSettings,
+  FiSun,
+  FiMoon,
+  FiHome,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
 import { useAuth } from "../context/AuthContext";
@@ -18,24 +49,24 @@ import { getNavForRole, NAV_ITEMS } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
 
 const SIDEBAR_W = "210px";
-const TOPBAR_H  = "62px";
+const TOPBAR_H = "62px";
 
 // Sidebar colours — original dark-slate palette
-const SB_BG         = "linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)";
-const SB_TOP_COLOR  = "#1E293B";   // top colour of gradient (for pseudo-element fades)
-const SB_HOVER      = "rgba(255,255,255,0.07)";
-const SB_BORDER     = "rgba(255,255,255,0.07)";
+const SB_BG = "linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)";
+const SB_TOP_COLOR = "#1E293B"; // top colour of gradient (for pseudo-element fades)
+const SB_HOVER = "rgba(255,255,255,0.07)";
+const SB_BORDER = "rgba(255,255,255,0.07)";
 
 // ── Breadcrumb bar ───────────────────────────────────────────────────────────
 function BreadcrumbBar() {
   const location = useLocation();
-  const bg     = useColorModeValue("#F8FAFC", "#0F172A");
+  const bg = useColorModeValue("#F8FAFC", "#0F172A");
   const border = useColorModeValue("#E8EDF2", "#1E293B");
-  const muted  = useColorModeValue("#94A3B8", "#475569");
+  const muted = useColorModeValue("#94A3B8", "#475569");
   const active = useColorModeValue("#1E293B", "#CBD5E1");
-  const hover  = useColorModeValue("#2E7D32", "#4ADE80");
+  const hover = useColorModeValue("#2E7D32", "#4ADE80");
 
-  const current = NAV_ITEMS.find(item => item.path === location.pathname);
+  const current = NAV_ITEMS.find((item) => item.path === location.pathname);
 
   const crumbs = [
     { label: "Home", path: "/dashboard", icon: FiHome },
@@ -57,9 +88,7 @@ function BreadcrumbBar() {
       <Flex align="center" gap="6px">
         {crumbs.map((crumb, i) => (
           <Flex key={i} align="center" gap="6px">
-            {i > 0 && (
-              <Icon as={FiChevronRight} boxSize="11px" color={muted} />
-            )}
+            {i > 0 && <Icon as={FiChevronRight} boxSize="11px" color={muted} />}
             {crumb.path && i < crumbs.length - 1 ? (
               <Flex
                 as={RouterLink}
@@ -77,7 +106,13 @@ function BreadcrumbBar() {
               </Flex>
             ) : (
               <Flex align="center" gap="4px">
-                {crumb.icon && <Icon as={crumb.icon} boxSize="11px" color={i === crumbs.length - 1 ? "#2E7D32" : muted} />}
+                {crumb.icon && (
+                  <Icon
+                    as={crumb.icon}
+                    boxSize="11px"
+                    color={i === crumbs.length - 1 ? "#2E7D32" : muted}
+                  />
+                )}
                 <Text
                   fontSize="11.5px"
                   fontWeight={i === crumbs.length - 1 ? "700" : "500"}
@@ -101,7 +136,9 @@ function getGreeting(hour) {
 }
 
 function formatClock(d) {
-  let h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+  let h = d.getHours(),
+    m = d.getMinutes(),
+    s = d.getSeconds();
   const ampm = h >= 12 ? "PM" : "AM";
   h = h % 12 || 12;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")} ${ampm}`;
@@ -109,7 +146,10 @@ function formatClock(d) {
 
 function formatDate(d) {
   return d.toLocaleDateString("en-US", {
-    weekday: "long", year: "numeric", month: "long", day: "numeric",
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
   });
 }
 
@@ -138,7 +178,8 @@ function NavItem({ item, onNavigate, unreadCount }) {
       textDecoration="none !important"
       sx={{
         "& .ni": {
-          transition: "background 0.16s ease, color 0.16s ease, border-color 0.16s ease",
+          transition:
+            "background 0.16s ease, color 0.16s ease, border-color 0.16s ease",
           color: "#94A3B8",
           bg: "transparent",
           borderLeft: "3px solid transparent",
@@ -171,8 +212,15 @@ function NavItem({ item, onNavigate, unreadCount }) {
         fontSize="13.5px"
         letterSpacing="-0.1px"
       >
-        <Icon className="ni-icon" as={item.icon} boxSize="15px" flexShrink={0} />
-        <Text flex="1" noOfLines={1}>{item.label}</Text>
+        <Icon
+          className="ni-icon"
+          as={item.icon}
+          boxSize="15px"
+          flexShrink={0}
+        />
+        <Text flex="1" noOfLines={1}>
+          {item.label}
+        </Text>
         {showBadge && (
           <Box
             bg="#EF4444"
@@ -208,7 +256,6 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 
   return (
     <Flex direction="column" h="full" bg={SB_BG} overflow="hidden">
-
       {/* ── Logo header ─────────────────────────────────────────── */}
       <Flex
         align="center"
@@ -220,7 +267,8 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
       >
         {/* Circular logo */}
         <Box
-          w="46px" h="46px"
+          w="46px"
+          h="46px"
           borderRadius="full"
           bg="linear-gradient(135deg, #2E7D32, #1B5E20)"
           border="2px solid rgba(255,255,255,0.20)"
@@ -287,7 +335,13 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         {groups.map((group, gi) => (
           <Box key={gi} mb={1}>
             {group.label && (
-              <Flex align="center" gap={2} px={4} pt={gi === 0 ? 2 : 4} pb="4px">
+              <Flex
+                align="center"
+                gap={2}
+                px={4}
+                pt={gi === 0 ? 2 : 4}
+                pb="4px"
+              >
                 <Box w="14px" h="1px" bg="#2D4A6A" flexShrink={0} />
                 <Text
                   fontSize="9px"
@@ -327,7 +381,9 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         _after={{
           content: '""',
           position: "absolute",
-          top: 0, left: 0, right: 0,
+          top: 0,
+          left: 0,
+          right: 0,
           h: "40px",
           background: `linear-gradient(to bottom, ${SB_TOP_COLOR}, transparent)`,
         }}
@@ -353,8 +409,10 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             />
             <Box
               position="absolute"
-              bottom="0" right="0"
-              w="9px" h="9px"
+              bottom="0"
+              right="0"
+              w="9px"
+              h="9px"
               borderRadius="full"
               bg="#22C55E"
               border="1.5px solid #0F172A"
@@ -362,10 +420,21 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             />
           </Box>
           <Box flex="1" minW={0}>
-            <Text fontSize="13px" fontWeight="700" color="white" letterSpacing="-0.2px" noOfLines={1}>
+            <Text
+              fontSize="13px"
+              fontWeight="700"
+              color="white"
+              letterSpacing="-0.2px"
+              noOfLines={1}
+            >
               {user.name}
             </Text>
-            <Text fontSize="10px" color="rgba(255,255,255,0.50)" noOfLines={1} mt="1px">
+            <Text
+              fontSize="10px"
+              color="rgba(255,255,255,0.50)"
+              noOfLines={1}
+              mt="1px"
+            >
               {user.role}
             </Text>
           </Box>
@@ -377,9 +446,9 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 
 // ── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
-  const bg    = useColorModeValue("white", "#0F172A");
+  const bg = useColorModeValue("white", "#0F172A");
   const muted = useColorModeValue("#6B7280", "#94A3B8");
-  const copy  = useColorModeValue("#B0BEC5", "#475569");
+  const copy = useColorModeValue("#B0BEC5", "#475569");
 
   return (
     <Box
@@ -391,22 +460,30 @@ function Footer() {
       /* 3-colour spice gradient top border */
       borderTop="3px solid transparent"
       sx={{
-        borderImage: "linear-gradient(to right, #22C55E 0%, #F59E0B 50%, #EF4444 100%) 1",
+        borderImage:
+          "linear-gradient(to right, #22C55E 0%, #F59E0B 50%, #EF4444 100%) 1",
       }}
     >
       <Flex align="center" px={6} py={3} gap={4}>
-
         {/* Left — tagline */}
         <Flex align="center" gap={2} flex="1" minW={0}>
-          <Text fontSize="18px" lineHeight="1" flexShrink={0}>🌿</Text>
+          <Text fontSize="18px" lineHeight="1" flexShrink={0}>
+            🌿
+          </Text>
           <Box minW={0}>
             <Text fontSize="12.5px" color={muted} noOfLines={1}>
               Delivering{" "}
-              <Text as="span" fontWeight="700" color="#2E7D32">Purity</Text>
+              <Text as="span" fontWeight="700" color="#2E7D32">
+                Purity
+              </Text>
               {", "}
-              <Text as="span" fontWeight="700" color="#F59E0B">Flavor</Text>
+              <Text as="span" fontWeight="700" color="#F59E0B">
+                Flavor
+              </Text>
               {" & "}
-              <Text as="span" fontWeight="700" color="#EF4444">Trust</Text>
+              <Text as="span" fontWeight="700" color="#EF4444">
+                Trust
+              </Text>
               {" in Every Spice."}
             </Text>
             <Text fontSize="10px" color={copy} mt="2px" noOfLines={1}>
@@ -414,7 +491,6 @@ function Footer() {
             </Text>
           </Box>
         </Flex>
-
       </Flex>
     </Box>
   );
@@ -423,31 +499,31 @@ function Footer() {
 // ── Main layout ──────────────────────────────────────────────────────────────
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
-  const navigate    = useNavigate();
+  const navigate = useNavigate();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const isDesktop   = useBreakpointValue({ base: false, lg: true });
+  const isDesktop = useBreakpointValue({ base: false, lg: true });
   const [unread, setUnread] = useState(0);
   const { colorMode, toggleColorMode } = useColorMode();
 
-  const mainBg            = useColorModeValue("#F4F6F9", "#0F172A");
-  const topbarBg          = useColorModeValue("#FFFFFF", "#1E293B");
-  const topbarBorder      = useColorModeValue("#E2E8F0", "#334155");
-  const titleColor        = useColorModeValue("#1B3A78", "#F0F6FF");
-  const subtitleColor     = useColorModeValue("#94A3B8", "#94A3B8");
-  const iconColor         = useColorModeValue("#6B7280", "#94A3B8");
-  const hoverBg           = useColorModeValue("#F1F5F9", "#334155");
-  const userBtnBg         = useColorModeValue("#F8FAFC", "#1E293B");
-  const userBtnBorder     = useColorModeValue("#E2E8F0", "#334155");
-  const userBtnHoverBorder= useColorModeValue("#CBD5E1", "#475569");
-  const userBtnHoverBg    = useColorModeValue("#EEF2F7", "#334155");
-  const menuBg            = useColorModeValue("white", "#1E293B");
-  const menuBorder        = useColorModeValue("#E5E9F0", "#334155");
-  const menuItemColor     = useColorModeValue("#263238", "#D1E0F0");
-  const menuItemHover     = useColorModeValue("#F1F4F8", "#334155");
-  const dividerColor      = useColorModeValue("#EAEDF2", "#334155");
-  const notifHoverBg      = useColorModeValue("orange.50", "#664006");
-  const bellBorderColor   = useColorModeValue("white", "#1E293B");
-  const logoutHoverBg     = useColorModeValue("#FDEAEA", "#3A1414");
+  const mainBg = useColorModeValue("#F4F6F9", "#0F172A");
+  const topbarBg = useColorModeValue("#FFFFFF", "#1E293B");
+  const topbarBorder = useColorModeValue("#E2E8F0", "#334155");
+  const titleColor = useColorModeValue("#1B3A78", "#F0F6FF");
+  const subtitleColor = useColorModeValue("#94A3B8", "#94A3B8");
+  const iconColor = useColorModeValue("#6B7280", "#94A3B8");
+  const hoverBg = useColorModeValue("#F1F5F9", "#334155");
+  const userBtnBg = useColorModeValue("#F8FAFC", "#1E293B");
+  const userBtnBorder = useColorModeValue("#E2E8F0", "#334155");
+  const userBtnHoverBorder = useColorModeValue("#CBD5E1", "#475569");
+  const userBtnHoverBg = useColorModeValue("#EEF2F7", "#334155");
+  const menuBg = useColorModeValue("white", "#1E293B");
+  const menuBorder = useColorModeValue("#E5E9F0", "#334155");
+  const menuItemColor = useColorModeValue("#263238", "#D1E0F0");
+  const menuItemHover = useColorModeValue("#F1F4F8", "#334155");
+  const dividerColor = useColorModeValue("#EAEDF2", "#334155");
+  const notifHoverBg = useColorModeValue("orange.50", "#664006");
+  const bellBorderColor = useColorModeValue("white", "#1E293B");
+  const logoutHoverBg = useColorModeValue("#FDEAEA", "#3A1414");
 
   const navItems = getNavForRole(user.role);
 
@@ -469,17 +545,19 @@ export default function DashboardLayout() {
     return () => clearInterval(id);
   }, []);
 
-  const handleLogout = () => { logout(); navigate("/signin", { replace: true }); };
+  const handleLogout = () => {
+    logout();
+    navigate("/signin", { replace: true });
+  };
 
   const roleInfo = {
-    "Admin":            { scheme: "green",  label: "Admin"   },
-    "Production Staff": { scheme: "blue",   label: "Staff"   },
-    "Order Manager":    { scheme: "orange", label: "Manager" },
+    Admin: { scheme: "green", label: "Admin" },
+    "Production Staff": { scheme: "blue", label: "Staff" },
+    "Order Manager": { scheme: "orange", label: "Manager" },
   }[user.role] || { scheme: "green", label: user.role };
 
   return (
     <Flex minH="100vh" bg={mainBg}>
-
       {/* ── Desktop Sidebar ──────────────────────────────────────────── */}
       {isDesktop && (
         <Box
@@ -492,7 +570,11 @@ export default function DashboardLayout() {
           zIndex={10}
           boxShadow="4px 0 24px rgba(0,0,0,0.25)"
         >
-          <SidebarContent navItems={navItems} user={user} unreadCount={unread} />
+          <SidebarContent
+            navItems={navItems}
+            user={user}
+            unreadCount={unread}
+          />
         </Box>
       )}
 
@@ -500,13 +582,17 @@ export default function DashboardLayout() {
       <Drawer isOpen={isOpen} placement="left" onClose={onClose}>
         <DrawerOverlay backdropFilter="blur(8px)" bg="blackAlpha.600" />
         <DrawerContent maxW={SIDEBAR_W} p={0} shadow="none">
-          <SidebarContent navItems={navItems} user={user} onNavigate={onClose} unreadCount={unread} />
+          <SidebarContent
+            navItems={navItems}
+            user={user}
+            onNavigate={onClose}
+            unreadCount={unread}
+          />
         </DrawerContent>
       </Drawer>
 
       {/* ── Main Area ────────────────────────────────────────────────── */}
       <Flex direction="column" flex="1" minW={0}>
-
         {/* ── Topbar ─────────────────────────────────────────────────── */}
         <Flex
           as="header"
@@ -571,7 +657,11 @@ export default function DashboardLayout() {
 
           <HStack spacing={1}>
             {/* Theme toggle */}
-            <Tooltip label={colorMode === "light" ? "Dark mode" : "Light mode"} hasArrow placement="bottom">
+            <Tooltip
+              label={colorMode === "light" ? "Dark mode" : "Light mode"}
+              hasArrow
+              placement="bottom"
+            >
               <IconButton
                 variant="ghost"
                 aria-label="Toggle theme"
@@ -587,8 +677,13 @@ export default function DashboardLayout() {
 
             {/* Bell */}
             <Tooltip
-              label={unread > 0 ? `${unread} unread notification${unread !== 1 ? "s" : ""}` : "All clear"}
-              hasArrow placement="bottom"
+              label={
+                unread > 0
+                  ? `${unread} unread notification${unread !== 1 ? "s" : ""}`
+                  : "All clear"
+              }
+              hasArrow
+              placement="bottom"
             >
               <Box position="relative">
                 <IconButton
@@ -605,8 +700,10 @@ export default function DashboardLayout() {
                 {unread > 0 && (
                   <Box
                     position="absolute"
-                    top="10px" right="10px"
-                    w="7px" h="7px"
+                    top="10px"
+                    right="10px"
+                    w="7px"
+                    h="7px"
                     borderRadius="full"
                     bg="red.500"
                     border="1.5px solid"
@@ -631,7 +728,10 @@ export default function DashboardLayout() {
                   border="1px solid"
                   borderColor={userBtnBorder}
                   bg={userBtnBg}
-                  _hover={{ bg: userBtnHoverBg, borderColor: userBtnHoverBorder }}
+                  _hover={{
+                    bg: userBtnHoverBg,
+                    borderColor: userBtnHoverBorder,
+                  }}
                   transition="all 0.15s"
                 >
                   <Avatar
@@ -640,17 +740,30 @@ export default function DashboardLayout() {
                     color="white"
                     fontSize="10px"
                     fontWeight="800"
-                    sx={{ background: "linear-gradient(135deg, #1B3A78, #22C55E)" }}
+                    sx={{
+                      background: "linear-gradient(135deg, #1B3A78, #22C55E)",
+                    }}
                   />
                   <Box display={{ base: "none", sm: "block" }} textAlign="left">
-                    <Text fontSize="12.5px" fontWeight="600" lineHeight="1.2" color={titleColor} letterSpacing="-0.2px">
+                    <Text
+                      fontSize="12.5px"
+                      fontWeight="600"
+                      lineHeight="1.2"
+                      color={titleColor}
+                      letterSpacing="-0.2px"
+                    >
                       {user.name}
                     </Text>
                     <Text fontSize="10px" color={subtitleColor} lineHeight="1">
                       {user.role}
                     </Text>
                   </Box>
-                  <Icon as={FiChevronDown} color={iconColor} fontSize="11px" display={{ base: "none", sm: "block" }} />
+                  <Icon
+                    as={FiChevronDown}
+                    color={iconColor}
+                    fontSize="11px"
+                    display={{ base: "none", sm: "block" }}
+                  />
                 </HStack>
               </MenuButton>
 
@@ -663,7 +776,13 @@ export default function DashboardLayout() {
                 py={1.5}
                 minW="220px"
               >
-                <Box px={4} py={3} borderBottom="1px solid" borderColor={dividerColor} mb={1}>
+                <Box
+                  px={4}
+                  py={3}
+                  borderBottom="1px solid"
+                  borderColor={dividerColor}
+                  mb={1}
+                >
                   <Flex align="center" gap={3}>
                     <Avatar
                       name={user.name}
@@ -671,10 +790,17 @@ export default function DashboardLayout() {
                       color="white"
                       fontSize="12px"
                       fontWeight="700"
-                      sx={{ background: "linear-gradient(135deg, #1B3A78, #22C55E)" }}
+                      sx={{
+                        background: "linear-gradient(135deg, #1B3A78, #22C55E)",
+                      }}
                     />
                     <Box minW={0}>
-                      <Text fontWeight="700" fontSize="13.5px" color={menuItemColor} noOfLines={1}>
+                      <Text
+                        fontWeight="700"
+                        fontSize="13.5px"
+                        color={menuItemColor}
+                        noOfLines={1}
+                      >
                         {user.name}
                       </Text>
                       <Text fontSize="11px" color={subtitleColor} noOfLines={1}>
@@ -704,7 +830,9 @@ export default function DashboardLayout() {
                   onClick={() => navigate("/settings")}
                   _hover={{ bg: menuItemHover }}
                   bg="transparent"
-                  px={4} py={2.5} mx={1.5}
+                  px={4}
+                  py={2.5}
+                  mx={1.5}
                   borderRadius="8px"
                 >
                   My Profile
@@ -717,7 +845,9 @@ export default function DashboardLayout() {
                   onClick={() => navigate("/settings")}
                   _hover={{ bg: menuItemHover }}
                   bg="transparent"
-                  px={4} py={2.5} mx={1.5}
+                  px={4}
+                  py={2.5}
+                  mx={1.5}
                   borderRadius="8px"
                 >
                   Settings
@@ -731,7 +861,9 @@ export default function DashboardLayout() {
                   onClick={handleLogout}
                   _hover={{ bg: logoutHoverBg }}
                   bg="transparent"
-                  px={4} py={2.5} mx={1.5}
+                  px={4}
+                  py={2.5}
+                  mx={1.5}
                   borderRadius="8px"
                 >
                   Sign Out
