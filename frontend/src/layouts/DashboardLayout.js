@@ -17,8 +17,15 @@ import { useAuth } from "../context/AuthContext";
 import { getNavForRole } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
 
-const SIDEBAR_W = "248px";
+const SIDEBAR_W = "240px";
 const TOPBAR_H  = "62px";
+const FOOTER_H  = "52px";
+
+// Sidebar brand colours
+const SB_BG     = "#1B3A78";   // deep navy blue
+const SB_ACTIVE = "#22C55E";   // bright green
+const SB_HOVER  = "rgba(255,255,255,0.09)";
+const SB_BORDER = "rgba(255,255,255,0.10)";
 
 function getGreeting(hour) {
   if (hour < 12) return "Good morning";
@@ -63,50 +70,39 @@ function NavItem({ item, onNavigate, unreadCount }) {
       my="1px"
       textDecoration="none !important"
       sx={{
-        /* ── default ── */
         "& .ni": {
-          transition: "background 0.16s ease, color 0.16s ease",
-          color: "#94A3B8",
+          transition: "background 0.15s ease, color 0.15s ease",
+          color: "rgba(255,255,255,0.65)",
           bg: "transparent",
-          borderLeft: "3px solid transparent",
         },
         "& .ni-icon": {
-          color: "#F4A300",
-          transition: "color 0.16s ease",
+          color: "rgba(255,255,255,0.55)",
+          transition: "color 0.15s ease",
         },
-        /* ── hover ── */
         "&:hover .ni": {
-          bg: "rgba(255,255,255,0.07)",
-          color: "#E2E8F0",
+          bg: SB_HOVER,
+          color: "white",
         },
-        "&:hover .ni-icon": { color: "#FFD54F" },
-        /* ── active ── */
+        "&:hover .ni-icon": { color: "white" },
         "&.active .ni": {
-          bg: "rgba(46,125,50,0.30)",
-          color: "#FFFFFF",
+          bg: SB_ACTIVE,
+          color: "white",
           fontWeight: "700",
-          borderLeftColor: "#4CAF50",
         },
-        "&.active .ni-icon": { color: "#A5D6A7" },
+        "&.active .ni-icon": { color: "white" },
       }}
     >
       <Flex
         className="ni"
         align="center"
         gap="10px"
-        pl="10px"
-        pr={3}
+        px={3}
         py="8px"
-        borderRadius="10px"
+        borderRadius="8px"
         fontSize="13.5px"
         letterSpacing="-0.1px"
       >
-        <Icon
-          className="ni-icon"
-          as={item.icon}
-          boxSize="15px"
-          flexShrink={0}
-        />
+        <Icon className="ni-icon" as={item.icon} boxSize="15px" flexShrink={0} />
         <Text flex="1" noOfLines={1}>{item.label}</Text>
         {showBadge && (
           <Box
@@ -141,82 +137,88 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
     groups[groups.length - 1].items.push(item);
   }
 
-  const roleTag = {
-    "Admin":            { color: "#A5D6A7", bg: "rgba(27,94,32,0.70)"  },
-    "Production Staff": { color: "#FDBA74", bg: "rgba(124,45,18,0.70)" },
-    "Order Manager":    { color: "#FDE68A", bg: "rgba(92,54,0,0.70)"   },
-  }[user.role] || { color: "#A5D6A7", bg: "rgba(27,94,32,0.70)" };
-
   return (
-    <Flex
-      direction="column"
-      h="full"
-      position="relative"
-      bg="linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)"
-      overflow="hidden"
-      borderRight="1px solid #1E3050"
-    >
-      {/* ── Logo ─────────────────────────────────────────────────── */}
+    <Flex direction="column" h="full" bg={SB_BG} overflow="hidden">
+
+      {/* ── Logo header ─────────────────────────────────────────── */}
       <Flex
+        direction="column"
         align="center"
-        gap={3}
+        justify="center"
+        pt={5}
+        pb={4}
         px={4}
-        h={TOPBAR_H}
-        borderBottom="1px solid rgba(255,255,255,0.07)"
+        borderBottom={`1px solid ${SB_BORDER}`}
         flexShrink={0}
-        position="relative"
-        zIndex={1}
+        gap={1}
       >
-        <Flex
-          w="36px" h="36px"
-          borderRadius="10px"
-          bg="linear-gradient(135deg, #2E7D32, #1B5E20)"
-          boxShadow="0 2px 8px rgba(46,125,50,0.5)"
-          align="center"
-          justify="center"
-          flexShrink={0}
+        {/* Circular logo */}
+        <Box
+          w="72px" h="72px"
+          borderRadius="full"
+          bg="white"
+          border="3px solid rgba(255,255,255,0.25)"
+          boxShadow="0 4px 20px rgba(0,0,0,0.30)"
           overflow="hidden"
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          mb={2}
         >
           <Image
             src="/logo.png"
             alt="Paradise Spices"
-            boxSize="26px"
+            boxSize="64px"
             objectFit="contain"
-            fallback={<Icon as={GiHotSpices} boxSize="18px" color="#F4A300" />}
+            fallback={<Icon as={GiHotSpices} boxSize="36px" color={SB_BG} />}
           />
-        </Flex>
-        <Box minW={0}>
-          <Text
-            fontWeight="800"
-            fontSize="14px"
-            lineHeight="1.15"
-            letterSpacing="-0.5px"
-            color="white"
-          >
-            Paradise Spices
-          </Text>
-          <Text
-            fontSize="9px"
-            letterSpacing="2px"
-            color="#4A6FA5"
-            textTransform="uppercase"
-            mt="2px"
-            fontWeight="600"
-          >
-            Operations Hub
-          </Text>
         </Box>
+
+        <Text
+          fontWeight="900"
+          fontSize="13px"
+          letterSpacing="1.5px"
+          color="white"
+          textTransform="uppercase"
+          textAlign="center"
+          lineHeight="1.2"
+        >
+          PARADISE
+        </Text>
+        <Text
+          fontWeight="700"
+          fontSize="10px"
+          letterSpacing="2px"
+          color="rgba(255,255,255,0.75)"
+          textTransform="uppercase"
+          textAlign="center"
+        >
+          SPICE PRODUCTS
+        </Text>
+        <Text
+          fontSize="9px"
+          color="rgba(255,255,255,0.45)"
+          textAlign="center"
+          mt={1}
+          letterSpacing="0.3px"
+        >
+          Integrated Spice Operations System
+        </Text>
+        {/* Decorative leaf divider */}
+        <Flex align="center" gap={1} mt={2}>
+          <Box flex="1" h="1px" bg={SB_BORDER} />
+          <Text fontSize="12px">🌿</Text>
+          <Box flex="1" h="1px" bg={SB_BORDER} />
+        </Flex>
       </Flex>
 
-      {/* ── Nav ──────────────────────────────────────────────────── */}
+      {/* ── Navigation ──────────────────────────────────────────── */}
       <VStack
         align="stretch"
         spacing={0}
         py={2}
         flex="1"
         overflowY="auto"
-        position="relative"
-        zIndex={1}
         css={{
           "&::-webkit-scrollbar": { display: "none" },
           "scrollbar-width": "none",
@@ -225,20 +227,18 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         {groups.map((group, gi) => (
           <Box key={gi} mb={1}>
             {group.label && (
-              <Flex align="center" gap={2} px={4} pt={gi === 0 ? 2 : 4} pb="4px">
-                <Box w="14px" h="1px" bg="#2D4A6A" flexShrink={0} />
-                <Text
-                  fontSize="9px"
-                  fontWeight="700"
-                  letterSpacing="1.6px"
-                  color="#4A6FA5"
-                  textTransform="uppercase"
-                  noOfLines={1}
-                >
-                  {group.label}
-                </Text>
-                <Box flex="1" h="1px" bg="#2D4A6A" />
-              </Flex>
+              <Text
+                px={4}
+                pt={gi === 0 ? 1 : 3}
+                pb="3px"
+                fontSize="9px"
+                fontWeight="700"
+                letterSpacing="1.8px"
+                color="rgba(255,255,255,0.30)"
+                textTransform="uppercase"
+              >
+                {group.label}
+              </Text>
             )}
             {group.items.map((item) => (
               <NavItem
@@ -252,28 +252,32 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         ))}
       </VStack>
 
-      {/* ── Subtle bottom fade ───────────────────────────────────── */}
+      {/* ── Spice image decoration ───────────────────────────────── */}
       <Box
-        position="absolute"
-        left={0}
-        right={0}
-        bottom="64px"
-        h="80px"
-        background="linear-gradient(to top, rgba(0,0,0,0.28) 0%, transparent 100%)"
-        pointerEvents="none"
-        zIndex={0}
+        flexShrink={0}
+        h="110px"
+        bgImage="url(/spices-bg.png)"
+        bgSize="cover"
+        bgPosition="center top"
+        bgRepeat="no-repeat"
+        opacity={0.85}
+        position="relative"
+        _after={{
+          content: '""',
+          position: "absolute",
+          top: 0, left: 0, right: 0,
+          h: "40px",
+          background: `linear-gradient(to bottom, ${SB_BG}, transparent)`,
+        }}
       />
 
       {/* ── User strip ───────────────────────────────────────────── */}
       <Box
         px={3}
-        pt={3}
-        pb={3}
-        borderTop="1px solid rgba(255,255,255,0.07)"
-        bg="rgba(0,0,0,0.25)"
+        py={3}
+        borderTop={`1px solid ${SB_BORDER}`}
+        bg="rgba(0,0,0,0.20)"
         flexShrink={0}
-        position="relative"
-        zIndex={1}
       >
         <Flex align="center" gap={3} px={1}>
           <Box position="relative" flexShrink={0}>
@@ -283,57 +287,85 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               color="white"
               fontSize="12px"
               fontWeight="700"
-              sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
+              sx={{ background: "linear-gradient(135deg, #166534, #22C55E)" }}
             />
             <Box
               position="absolute"
-              bottom="0"
-              right="0"
+              bottom="0" right="0"
               w="9px" h="9px"
               borderRadius="full"
               bg="#22C55E"
-              border="1.5px solid #0F172A"
+              border={`1.5px solid ${SB_BG}`}
               animation={`${onlinePulse} 3s ease-in-out infinite`}
             />
           </Box>
           <Box flex="1" minW={0}>
-            <Text
-              fontSize="13px"
-              fontWeight="700"
-              color="white"
-              letterSpacing="-0.3px"
-              noOfLines={1}
-            >
+            <Text fontSize="13px" fontWeight="700" color="white" letterSpacing="-0.2px" noOfLines={1}>
               {user.name}
             </Text>
-            <Box
-              display="inline-flex"
-              alignItems="center"
-              px="7px" py="2px"
-              mt="3px"
-              borderRadius="4px"
-              bg={roleTag.bg}
-              border="1px solid rgba(255,255,255,0.1)"
-            >
-              <Text fontSize="9px" fontWeight="700" color={roleTag.color} letterSpacing="0.5px" textTransform="uppercase">
-                {user.role}
-              </Text>
-            </Box>
+            <Text fontSize="10px" color="rgba(255,255,255,0.50)" noOfLines={1} mt="1px">
+              {user.role}
+            </Text>
           </Box>
         </Flex>
-        <Text
-          fontSize="9px"
-          color="#2D4A6A"
-          textAlign="center"
-          mt={2.5}
-          letterSpacing="1px"
-          textTransform="uppercase"
-          fontWeight="600"
-        >
-          ISOS · Sprint 5
-        </Text>
       </Box>
     </Flex>
+  );
+}
+
+// ── Footer ───────────────────────────────────────────────────────────────────
+function Footer() {
+  const bg     = useColorModeValue("white", "#0F172A");
+  const border = useColorModeValue("#E5EDF0", "#1E293B");
+  const muted  = useColorModeValue("#6B7280", "#94A3B8");
+
+  return (
+    <Box
+      as="footer"
+      h={FOOTER_H}
+      bg={bg}
+      borderTop="1px solid"
+      borderColor={border}
+      px={6}
+      flexShrink={0}
+      position="relative"
+      overflow="hidden"
+    >
+      <Flex align="center" h="full" pr="180px">
+        <Flex align="center" gap={2}>
+          <Text fontSize="15px" lineHeight="1">🌿</Text>
+          <Text fontSize="12px" color={muted}>
+            Delivering{" "}
+            <Text as="span" fontWeight="700" color="#1B3A78">Purity</Text>
+            {", "}
+            <Text as="span" fontWeight="700" color="#22C55E">Flavor</Text>
+            {" & "}
+            <Text as="span" fontWeight="700" color="#DC2626">Trust</Text>
+            {" in Every Spice."}
+          </Text>
+        </Flex>
+      </Flex>
+
+      {/* Spice bowl image — bottom-right corner */}
+      <Box
+        position="absolute"
+        right={0}
+        bottom={0}
+        h="130px"
+        w="220px"
+        bgImage="url(/spices-bg.png)"
+        bgSize="cover"
+        bgPosition="center"
+        bgRepeat="no-repeat"
+        _before={{
+          content: '""',
+          position: "absolute",
+          top: 0, left: 0, right: 0, bottom: 0,
+          background: `linear-gradient(to right, ${bg} 0%, transparent 40%)`,
+          zIndex: 1,
+        }}
+      />
+    </Box>
   );
 }
 
@@ -346,11 +378,10 @@ export default function DashboardLayout() {
   const [unread, setUnread] = useState(0);
   const { colorMode, toggleColorMode } = useColorMode();
 
-  // Colours — all called at component top level
-  const mainBg            = useColorModeValue("#F8FAF5", "#0F172A");
+  const mainBg            = useColorModeValue("#F4F6F9", "#0F172A");
   const topbarBg          = useColorModeValue("#FFFFFF", "#1E293B");
   const topbarBorder      = useColorModeValue("#E2E8F0", "#334155");
-  const titleColor        = useColorModeValue("#263238", "#F0F6FF");
+  const titleColor        = useColorModeValue("#1B3A78", "#F0F6FF");
   const subtitleColor     = useColorModeValue("#94A3B8", "#94A3B8");
   const iconColor         = useColorModeValue("#6B7280", "#94A3B8");
   const hoverBg           = useColorModeValue("#F1F5F9", "#334155");
@@ -408,7 +439,7 @@ export default function DashboardLayout() {
           top={0}
           h="100vh"
           zIndex={10}
-          boxShadow="4px 0 32px rgba(0,0,0,0.40)"
+          boxShadow="4px 0 24px rgba(0,0,0,0.25)"
         >
           <SidebarContent navItems={navItems} user={user} unreadCount={unread} />
         </Box>
@@ -425,7 +456,7 @@ export default function DashboardLayout() {
       {/* ── Main Area ────────────────────────────────────────────────── */}
       <Flex direction="column" flex="1" minW={0}>
 
-        {/* Topbar */}
+        {/* ── Topbar ─────────────────────────────────────────────────── */}
         <Flex
           as="header"
           h={TOPBAR_H}
@@ -438,7 +469,7 @@ export default function DashboardLayout() {
           position="sticky"
           top={0}
           zIndex={20}
-          boxShadow="0 2px 24px rgba(0,0,0,0.05)"
+          boxShadow="0 2px 12px rgba(0,0,0,0.06)"
         >
           {!isDesktop && (
             <IconButton
@@ -558,28 +589,17 @@ export default function DashboardLayout() {
                     color="white"
                     fontSize="10px"
                     fontWeight="800"
-                    sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
+                    sx={{ background: "linear-gradient(135deg, #1B3A78, #22C55E)" }}
                   />
                   <Box display={{ base: "none", sm: "block" }} textAlign="left">
-                    <Text
-                      fontSize="12.5px"
-                      fontWeight="600"
-                      lineHeight="1.2"
-                      color={titleColor}
-                      letterSpacing="-0.2px"
-                    >
+                    <Text fontSize="12.5px" fontWeight="600" lineHeight="1.2" color={titleColor} letterSpacing="-0.2px">
                       {user.name}
                     </Text>
                     <Text fontSize="10px" color={subtitleColor} lineHeight="1">
                       {user.role}
                     </Text>
                   </Box>
-                  <Icon
-                    as={FiChevronDown}
-                    color={iconColor}
-                    fontSize="11px"
-                    display={{ base: "none", sm: "block" }}
-                  />
+                  <Icon as={FiChevronDown} color={iconColor} fontSize="11px" display={{ base: "none", sm: "block" }} />
                 </HStack>
               </MenuButton>
 
@@ -600,7 +620,7 @@ export default function DashboardLayout() {
                       color="white"
                       fontSize="12px"
                       fontWeight="700"
-                      sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
+                      sx={{ background: "linear-gradient(135deg, #1B3A78, #22C55E)" }}
                     />
                     <Box minW={0}>
                       <Text fontWeight="700" fontSize="13.5px" color={menuItemColor} noOfLines={1}>
@@ -633,9 +653,7 @@ export default function DashboardLayout() {
                   onClick={() => navigate("/settings")}
                   _hover={{ bg: menuItemHover }}
                   bg="transparent"
-                  px={4}
-                  py={2.5}
-                  mx={1.5}
+                  px={4} py={2.5} mx={1.5}
                   borderRadius="8px"
                 >
                   My Profile
@@ -648,9 +666,7 @@ export default function DashboardLayout() {
                   onClick={() => navigate("/settings")}
                   _hover={{ bg: menuItemHover }}
                   bg="transparent"
-                  px={4}
-                  py={2.5}
-                  mx={1.5}
+                  px={4} py={2.5} mx={1.5}
                   borderRadius="8px"
                 >
                   Settings
@@ -664,9 +680,7 @@ export default function DashboardLayout() {
                   onClick={handleLogout}
                   _hover={{ bg: logoutHoverBg }}
                   bg="transparent"
-                  px={4}
-                  py={2.5}
-                  mx={1.5}
+                  px={4} py={2.5} mx={1.5}
                   borderRadius="8px"
                 >
                   Sign Out
@@ -676,10 +690,13 @@ export default function DashboardLayout() {
           </HStack>
         </Flex>
 
-        {/* Page content */}
+        {/* ── Page content ───────────────────────────────────────────── */}
         <Box as="main" flex="1" p={{ base: 4, md: 6 }} overflowX="hidden">
           <Outlet />
         </Box>
+
+        {/* ── Footer ─────────────────────────────────────────────────── */}
+        <Footer />
       </Flex>
     </Flex>
   );
