@@ -309,70 +309,64 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 
 // ── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
-  const bg     = useColorModeValue("white", "#0F172A");
-  const border = useColorModeValue("#E5EDF0", "#1E293B");
-  const muted  = useColorModeValue("#6B7280", "#94A3B8");
-  const fadeFrom = useColorModeValue(
-    "linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 60%)",
-    "linear-gradient(to right, rgba(15,23,42,1) 0%, rgba(15,23,42,0) 60%)"
-  );
+  const bg    = useColorModeValue("white", "#0F172A");
+  const muted = useColorModeValue("#6B7280", "#94A3B8");
+  const copy  = useColorModeValue("#B0BEC5", "#475569");
 
   return (
     <Box
       as="footer"
-      h="64px"
       bg={bg}
-      borderTop="1px solid"
-      borderColor={border}
-      px={6}
       flexShrink={0}
       position="relative"
+      overflow="hidden"
+      /* 3-colour spice gradient top border */
+      borderTop="3px solid transparent"
+      sx={{
+        borderImage: "linear-gradient(to right, #22C55E 0%, #F59E0B 50%, #EF4444 100%) 1",
+      }}
     >
-      <Flex align="center" h="full" pr="240px">
-        <Flex align="center" gap={2}>
-          <Text fontSize="15px" lineHeight="1">🌿</Text>
-          <Text fontSize="12px" color={muted}>
-            Delivering{" "}
-            <Text as="span" fontWeight="700" color="#1B3A78">Purity</Text>
-            {", "}
-            <Text as="span" fontWeight="700" color="#22C55E">Flavor</Text>
-            {" & "}
-            <Text as="span" fontWeight="700" color="#DC2626">Trust</Text>
-            {" in Every Spice."}
-          </Text>
-        </Flex>
-      </Flex>
+      <Flex align="center" px={6} py={3} gap={4}>
 
-      {/* Spice bowl image — bottom-right, overflows upward */}
-      <Box
-        position="absolute"
-        right={0}
-        bottom={0}
-        h="110px"
-        w="240px"
-        overflow="hidden"
-        pointerEvents="none"
-      >
-        <Image
-          src="/spices-bg.png"
-          alt=""
-          position="absolute"
-          bottom={0}
-          right={0}
-          h="110px"
-          w="240px"
-          objectFit="cover"
-          objectPosition="center top"
-        />
-        {/* Gradient fade on left edge so image blends */}
+        {/* Left — tagline */}
+        <Flex align="center" gap={2} flex="1" minW={0}>
+          <Text fontSize="18px" lineHeight="1" flexShrink={0}>🌿</Text>
+          <Box minW={0}>
+            <Text fontSize="12.5px" color={muted} noOfLines={1}>
+              Delivering{" "}
+              <Text as="span" fontWeight="700" color="#2E7D32">Purity</Text>
+              {", "}
+              <Text as="span" fontWeight="700" color="#F59E0B">Flavor</Text>
+              {" & "}
+              <Text as="span" fontWeight="700" color="#EF4444">Trust</Text>
+              {" in Every Spice."}
+            </Text>
+            <Text fontSize="10px" color={copy} mt="2px" noOfLines={1}>
+              Paradise Spices &amp; Herbs (Pvt) Ltd · ISOS Sprint 5 · © 2026
+            </Text>
+          </Box>
+        </Flex>
+
+        {/* Right — spice image pill */}
         <Box
-          position="absolute"
-          top={0} left={0} bottom={0}
-          w="80px"
-          background={fadeFrom}
-          zIndex={1}
-        />
-      </Box>
+          h="52px"
+          w="160px"
+          borderRadius="12px"
+          overflow="hidden"
+          flexShrink={0}
+          boxShadow="0 2px 12px rgba(0,0,0,0.12)"
+        >
+          <Image
+            src="/spices-bg.png"
+            alt="Paradise Spices"
+            h="full"
+            w="full"
+            objectFit="cover"
+            objectPosition="center center"
+          />
+        </Box>
+
+      </Flex>
     </Box>
   );
 }
