@@ -149,7 +149,8 @@ function SparkLine({ history = [], predicted, w = 260, h = 60 }) {
 
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function PredictionsPage() {
-  const [products,  setProducts]  = useState([]);
+  const [products,        setProducts]        = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
   const [modelInfo, setModelInfo] = useState(null);
 
   // Forecast tab
@@ -219,7 +220,10 @@ export default function PredictionsPage() {
 
   // ── Load ──────────────────────────────────────────────────────────────────
   useEffect(() => {
-    productsApi.list().then(({ data }) => setProducts(data)).catch(() => {});
+    productsApi.list()
+      .then(({ data }) => setProducts(data))
+      .catch(() => {})
+      .finally(() => setLoadingProducts(false));
     predictionsApi.modelStatus().then(({ data }) => setModelInfo(data)).catch(() => {});
   }, []);
 
@@ -347,9 +351,19 @@ export default function PredictionsPage() {
 
   const uniqueCategories = [...new Set(rankData.map(r => r.category))];
 
-  if (!products.length) return (
+  if (loadingProducts) return (
     <Flex justify="center" align="center" minH="300px">
       <Spinner size="xl" color="blue.500" thickness="3px" />
+    </Flex>
+  );
+
+  if (!products.length) return (
+    <Flex justify="center" align="center" minH="400px" direction="column" gap={3}>
+      <Box as={FiTarget} size="48px" color="gray.300" />
+      <Text fontWeight="700" fontSize="lg" color="gray.500">No Products Found</Text>
+      <Text fontSize="sm" color="gray.400" textAlign="center">
+        Add products in the Products module first, then return here to run demand predictions.
+      </Text>
     </Flex>
   );
 
