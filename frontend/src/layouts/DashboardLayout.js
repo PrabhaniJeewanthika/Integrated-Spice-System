@@ -252,18 +252,14 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         ))}
       </VStack>
 
-      {/* ── Decorative spice image ────────────────────────────────── */}
+      {/* ── Subtle bottom fade ───────────────────────────────────── */}
       <Box
         position="absolute"
         left={0}
         right={0}
         bottom="64px"
-        h="90px"
-        bgImage="url(/spices-bg.png)"
-        bgSize="contain"
-        bgPosition="center bottom"
-        bgRepeat="no-repeat"
-        opacity={0.18}
+        h="80px"
+        background="linear-gradient(to top, rgba(0,0,0,0.28) 0%, transparent 100%)"
         pointerEvents="none"
         zIndex={0}
       />
