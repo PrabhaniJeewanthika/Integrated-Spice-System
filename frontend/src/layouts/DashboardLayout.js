@@ -21,11 +21,11 @@ const SIDEBAR_W = "240px";
 const TOPBAR_H  = "62px";
 const FOOTER_H  = "52px";
 
-// Sidebar brand colours
-const SB_BG     = "#1B3A78";   // deep navy blue
-const SB_ACTIVE = "#22C55E";   // bright green
-const SB_HOVER  = "rgba(255,255,255,0.09)";
-const SB_BORDER = "rgba(255,255,255,0.10)";
+// Sidebar colours — original dark-slate palette
+const SB_BG         = "linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)";
+const SB_TOP_COLOR  = "#1E293B";   // top colour of gradient (for pseudo-element fades)
+const SB_HOVER      = "rgba(255,255,255,0.07)";
+const SB_BORDER     = "rgba(255,255,255,0.07)";
 
 function getGreeting(hour) {
   if (hour < 12) return "Good morning";
@@ -71,25 +71,27 @@ function NavItem({ item, onNavigate, unreadCount }) {
       textDecoration="none !important"
       sx={{
         "& .ni": {
-          transition: "background 0.15s ease, color 0.15s ease",
-          color: "rgba(255,255,255,0.65)",
+          transition: "background 0.16s ease, color 0.16s ease, border-color 0.16s ease",
+          color: "#94A3B8",
           bg: "transparent",
+          borderLeft: "3px solid transparent",
         },
         "& .ni-icon": {
-          color: "rgba(255,255,255,0.55)",
-          transition: "color 0.15s ease",
+          color: "#F4A300",
+          transition: "color 0.16s ease",
         },
         "&:hover .ni": {
           bg: SB_HOVER,
-          color: "white",
+          color: "#E2E8F0",
         },
-        "&:hover .ni-icon": { color: "white" },
+        "&:hover .ni-icon": { color: "#FFD54F" },
         "&.active .ni": {
-          bg: SB_ACTIVE,
-          color: "white",
+          bg: "rgba(46,125,50,0.30)",
+          color: "#FFFFFF",
           fontWeight: "700",
+          borderLeftColor: "#4CAF50",
         },
-        "&.active .ni-icon": { color: "white" },
+        "&.active .ni-icon": { color: "#A5D6A7" },
       }}
     >
       <Flex
@@ -156,9 +158,9 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         <Box
           w="72px" h="72px"
           borderRadius="full"
-          bg="white"
-          border="3px solid rgba(255,255,255,0.25)"
-          boxShadow="0 4px 20px rgba(0,0,0,0.30)"
+          bg="linear-gradient(135deg, #2E7D32, #1B5E20)"
+          border="3px solid rgba(255,255,255,0.20)"
+          boxShadow="0 4px 20px rgba(46,125,50,0.45)"
           overflow="hidden"
           display="flex"
           alignItems="center"
@@ -170,7 +172,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             alt="Paradise Spices"
             boxSize="64px"
             objectFit="contain"
-            fallback={<Icon as={GiHotSpices} boxSize="36px" color={SB_BG} />}
+            fallback={<Icon as={GiHotSpices} boxSize="36px" color="#F4A300" />}
           />
         </Box>
 
@@ -227,18 +229,20 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         {groups.map((group, gi) => (
           <Box key={gi} mb={1}>
             {group.label && (
-              <Text
-                px={4}
-                pt={gi === 0 ? 1 : 3}
-                pb="3px"
-                fontSize="9px"
-                fontWeight="700"
-                letterSpacing="1.8px"
-                color="rgba(255,255,255,0.30)"
-                textTransform="uppercase"
-              >
-                {group.label}
-              </Text>
+              <Flex align="center" gap={2} px={4} pt={gi === 0 ? 2 : 4} pb="4px">
+                <Box w="14px" h="1px" bg="#2D4A6A" flexShrink={0} />
+                <Text
+                  fontSize="9px"
+                  fontWeight="700"
+                  letterSpacing="1.6px"
+                  color="#4A6FA5"
+                  textTransform="uppercase"
+                  noOfLines={1}
+                >
+                  {group.label}
+                </Text>
+                <Box flex="1" h="1px" bg="#2D4A6A" />
+              </Flex>
             )}
             {group.items.map((item) => (
               <NavItem
@@ -267,7 +271,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           position: "absolute",
           top: 0, left: 0, right: 0,
           h: "40px",
-          background: `linear-gradient(to bottom, ${SB_BG}, transparent)`,
+          background: `linear-gradient(to bottom, ${SB_TOP_COLOR}, transparent)`,
         }}
       />
 
@@ -287,7 +291,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               color="white"
               fontSize="12px"
               fontWeight="700"
-              sx={{ background: "linear-gradient(135deg, #166534, #22C55E)" }}
+              sx={{ background: "linear-gradient(135deg, #1B5E20, #2E7D32)" }}
             />
             <Box
               position="absolute"
@@ -295,7 +299,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
               w="9px" h="9px"
               borderRadius="full"
               bg="#22C55E"
-              border={`1.5px solid ${SB_BG}`}
+              border="1.5px solid #0F172A"
               animation={`${onlinePulse} 3s ease-in-out infinite`}
             />
           </Box>
