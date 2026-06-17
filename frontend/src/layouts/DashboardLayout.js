@@ -1,4 +1,4 @@
-import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, useNavigate, useLocation, Link as RouterLink } from "react-router-dom";
 import { useEffect, useState } from "react";
 import {
   Box, Flex, HStack, VStack, Text, Icon, IconButton, Image,
@@ -9,12 +9,12 @@ import {
 } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
 import {
-  FiMenu, FiBell, FiChevronDown, FiLogOut, FiUser, FiSettings,
-  FiSun, FiMoon,
+  FiMenu, FiBell, FiChevronDown, FiChevronRight, FiLogOut, FiUser, FiSettings,
+  FiSun, FiMoon, FiHome,
 } from "react-icons/fi";
 import { GiHotSpices } from "react-icons/gi";
 import { useAuth } from "../context/AuthContext";
-import { getNavForRole } from "../config/navigation";
+import { getNavForRole, NAV_ITEMS } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
 
 const SIDEBAR_W = "240px";
@@ -25,6 +25,74 @@ const SB_BG         = "linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)";
 const SB_TOP_COLOR  = "#1E293B";   // top colour of gradient (for pseudo-element fades)
 const SB_HOVER      = "rgba(255,255,255,0.07)";
 const SB_BORDER     = "rgba(255,255,255,0.07)";
+
+// ── Breadcrumb bar ───────────────────────────────────────────────────────────
+function BreadcrumbBar() {
+  const location = useLocation();
+  const bg     = useColorModeValue("#F8FAFC", "#0F172A");
+  const border = useColorModeValue("#E8EDF2", "#1E293B");
+  const muted  = useColorModeValue("#94A3B8", "#475569");
+  const active = useColorModeValue("#1E293B", "#CBD5E1");
+  const hover  = useColorModeValue("#2E7D32", "#4ADE80");
+
+  const current = NAV_ITEMS.find(item => item.path === location.pathname);
+
+  const crumbs = [
+    { label: "Home", path: "/dashboard", icon: FiHome },
+    ...(current && current.group ? [{ label: current.group, path: null }] : []),
+    ...(current ? [{ label: current.label, path: current.path }] : []),
+  ];
+
+  if (!current) return null;
+
+  return (
+    <Box
+      bg={bg}
+      borderBottom="1px solid"
+      borderColor={border}
+      px={{ base: 4, md: 6 }}
+      py="7px"
+      flexShrink={0}
+    >
+      <Flex align="center" gap="6px">
+        {crumbs.map((crumb, i) => (
+          <Flex key={i} align="center" gap="6px">
+            {i > 0 && (
+              <Icon as={FiChevronRight} boxSize="11px" color={muted} />
+            )}
+            {crumb.path && i < crumbs.length - 1 ? (
+              <Flex
+                as={RouterLink}
+                to={crumb.path}
+                align="center"
+                gap="4px"
+                fontSize="11.5px"
+                fontWeight="500"
+                color={muted}
+                _hover={{ color: hover, textDecoration: "none" }}
+                transition="color 0.15s"
+              >
+                {crumb.icon && <Icon as={crumb.icon} boxSize="11px" />}
+                <Text>{crumb.label}</Text>
+              </Flex>
+            ) : (
+              <Flex align="center" gap="4px">
+                {crumb.icon && <Icon as={crumb.icon} boxSize="11px" color={i === crumbs.length - 1 ? "#2E7D32" : muted} />}
+                <Text
+                  fontSize="11.5px"
+                  fontWeight={i === crumbs.length - 1 ? "700" : "500"}
+                  color={i === crumbs.length - 1 ? active : muted}
+                >
+                  {crumb.label}
+                </Text>
+              </Flex>
+            )}
+          </Flex>
+        ))}
+      </Flex>
+    </Box>
+  );
+}
 
 function getGreeting(hour) {
   if (hour < 12) return "Good morning";
@@ -691,6 +759,9 @@ export default function DashboardLayout() {
             </Menu>
           </HStack>
         </Flex>
+
+        {/* ── Breadcrumb ─────────────────────────────────────────────── */}
+        <BreadcrumbBar />
 
         {/* ── Page content ───────────────────────────────────────────── */}
         <Box as="main" flex="1" p={{ base: 4, md: 6 }} overflowX="hidden">
