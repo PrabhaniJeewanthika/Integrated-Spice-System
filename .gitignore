@@ -30,7 +30,8 @@ media/
 npm-debug.log*
 
 # ===== IDE / OS =====
-.vscode/
+# .vscode/ is intentionally tracked — it holds shared launch, task, and
+# extension configs that help all team members run the project in VS Code.
 .idea/
 .DS_Store
 Thumbs.db

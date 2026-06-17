@@ -21,99 +21,302 @@ A full-stack enterprise operations platform covering raw material inventory, pro
 | `staff` | `staff123` | Production Staff |
 | `order` | `order123` | Order Manager |
 
-> The free tier sleeps after 15 min of inactivity. First request after sleep takes ~30 seconds — wait and refresh.
+> The free tier sleeps after 15 min of inactivity. If the page loads but data doesn't appear, wait 30 seconds and refresh.
 
 ---
 
-## Tech Stack
+## Local Setup — Run on Your Computer (Windows + VS Code)
 
-### Frontend
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| React | 18.3.1 | UI framework |
-| Chakra UI | v2.8.2 | Component library |
-| React Router | v6 | SPA routing + role guards |
-| Recharts | v3 | Charts and data visualisations |
-| Axios | v1 | HTTP client with JWT interceptors |
-| JsBarcode | v3 | Barcode generation (Code128/EAN-13) |
-| html5-qrcode | v2 | Live camera barcode scanner |
-| qrcode.react | v4 | QR code rendering |
-| jsPDF + autotable | v4 | PDF report exports |
-| XLSX | v0.18 | Excel report exports |
+Follow every step in order. This works on a fresh Windows machine.
 
-### Backend
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| Django | 5.0.6 | Web framework |
-| Django REST Framework | 3.15 | REST API |
-| SimpleJWT | 5.3 | JWT auth + token blacklist |
-| PostgreSQL | 18 | Primary database |
-| Gunicorn | 22 | Production WSGI server |
-| WhiteNoise | 6.7 | Static file serving |
-| pyotp | 2.9 | TOTP multi-factor authentication |
-| bcrypt | 5.0 | Password hashing |
-| Celery + Redis | 5.4 | Background tasks |
-| Pillow | 10+ | Image uploads |
-| Twilio | 9+ | SMS notifications |
+### Step 1 — Install the required software
 
-### ML / AI
-| Technology | Purpose |
-|-----------|---------|
-| LightGBM ≥ 4.3 | Primary demand prediction model |
-| XGBoost ≥ 2.0 | Secondary ML model |
-| Prophet ≥ 1.1 | Time-series forecasting |
-| scikit-learn ≥ 1.4 | Model evaluation |
-| EWMA + Seasonal | Statistical fallback (Sri Lankan festival calendar) |
-| Google Gemini 1.5 Flash | AI-enhanced forecast fine-tuning (free tier) |
+Install all four tools below before continuing.
 
-### Infrastructure
-| Technology | Purpose |
-|-----------|---------|
-| Render | Production hosting (PaaS) |
-| Docker (multi-stage) | Backend + frontend containers |
-| Nginx Alpine | Frontend static file server |
-| AWS S3 (optional) | Cloud backup storage |
+| Tool | Version | Download |
+|------|---------|----------|
+| **Git** | Latest | https://git-scm.com/download/win |
+| **Python** | 3.11 or 3.12 | https://www.python.org/downloads/ |
+| **Node.js** | 20 LTS | https://nodejs.org/en/download |
+| **PostgreSQL** | 14 or newer | https://www.enterprisedb.com/downloads/postgres-postgresql-downloads |
+| **VS Code** | Latest | https://code.visualstudio.com/ |
+
+**Python install tip:** on the first screen tick **"Add Python to PATH"** before clicking Install.
+
+**PostgreSQL install tip:** during setup you will be asked to set a password for the `postgres` user — write it down, you will need it in Step 5.
 
 ---
 
-## Modules
+### Step 2 — Clone the repository
 
-| # | Module | Roles | Key Features |
-|---|--------|-------|-------------|
-| 1 | **Dashboard** | All | KPI cards, revenue chart, order status, production overview, low-stock alerts |
-| 2 | **Raw Materials** | Admin, Staff | CRUD, image upload, barcode, stock levels, expiry dates, movement ledger, manual adjustment |
-| 3 | **Suppliers** | Admin, Staff | CRUD, material price matrix, availability, reliability score, supplier ranking, SMS |
-| 4 | **Products** | Admin, Staff | CRUD, image upload, barcode, Bill of Materials (recipe editor), performance metrics |
-| 5 | **Production** | Admin, Staff | Batch scheduling, stage tracking (Mixing→QC→Done), quality check grading |
-| 6 | **Orders** | Admin, Order Mgr | CRUD, customer details, workflow, payment tracking, Kanban view, analytics |
-| 7 | **Purchases** | Admin | Purchase orders, line items, received qty tracking, supplier linking |
-| 8 | **Predictions** | Admin, Staff | 3-layer ML pipeline (LightGBM + EWMA + Gemini), confidence score, accuracy tracking |
-| 9 | **Supply Plan** | Admin, Staff | Material requirements from BOM × forecast, shortfall alerts, supplier recommendations |
-| 10 | **Notifications** | Admin, Staff | Unified notification center, mark read, SMS/email delivery status |
-| 11 | **SMS** | Admin, Staff | Twilio SMS — purchase request, delivery reminder, low stock alert, order update |
-| 12 | **Reports** | Admin | 17 report types, PDF + Excel export — inventory, production, supplier, sales, predictions |
-| 13 | **Analytics** | Admin | KPI dashboard, revenue trends, demand heatmap, distribution charts |
-| 14 | **Barcodes** | Admin, Staff | Live camera scanner, barcode generator, scan-to-stock, scan audit log |
-| 15 | **Backup** | Admin | Manual + scheduled backup (ZIP + JSON fixture), optional S3 cloud upload, restore |
-| 16 | **Users** | Admin | User directory, role management, activity log, account lock status |
-| 17 | **Settings** | All | Company profile, MFA setup, password policy, SMS/email config, session policy |
+Open **Git Bash** or **Command Prompt** and run:
+
+```bash
+git clone https://github.com/PrabhaniJeewanthika/Integrated-Spice-System.git
+cd Integrated-Spice-System
+```
 
 ---
 
-## Repository Layout
+### Step 3 — Open the project in VS Code
+
+```bash
+code .
+```
+
+VS Code opens the project folder. When it asks **"Do you want to install the recommended extensions?"** click **Install All**. This installs Python, ESLint, Django, and other helpers automatically.
+
+If the prompt doesn't appear, press `Ctrl+Shift+P` → type **"Extensions: Show Recommended Extensions"** → install them from the list.
+
+---
+
+### Step 4 — Create the database in PostgreSQL
+
+Open **pgAdmin** (installed with PostgreSQL) or open **SQL Shell (psql)** from the Start menu.
+
+In pgAdmin:
+1. Right-click **Databases** → **Create** → **Database**
+2. Set the name to `spice_db`
+3. Click **Save**
+
+In SQL Shell (psql):
+```sql
+CREATE DATABASE spice_db;
+```
+Then press Enter.
+
+---
+
+### Step 5 — Set up the backend
+
+Open a **new terminal** in VS Code with `` Ctrl+` `` (backtick).
+
+#### 5a — Go to the backend folder
+```bash
+cd backend
+```
+
+#### 5b — Create a Python virtual environment
+```bash
+python -m venv venv
+```
+
+#### 5c — Activate the virtual environment
+
+```bash
+# Windows (Command Prompt or VS Code terminal)
+venv\Scripts\activate
+```
+
+You will see `(venv)` at the start of the terminal line. **Every time you open a new terminal for the backend, you must run this activate command first.**
+
+#### 5d — Install Python packages
+```bash
+pip install -r requirements.txt
+```
+
+This takes 2–3 minutes on first run (downloads Django, ML libraries, etc.).
+
+#### 5e — Create the `.env` file
+
+```bash
+# Windows
+copy .env.example .env
+```
+
+Open the new `.env` file and update the `DB_PASSWORD` line to the PostgreSQL password you set during installation:
+
+```
+DB_PASSWORD=your_actual_postgres_password
+```
+
+Leave everything else as-is for local development.
+
+#### 5f — Run database migrations
+```bash
+python manage.py migrate
+```
+
+This creates all 17 tables in `spice_db`. You should see a list of green `OK` lines.
+
+#### 5g — Load demo data
+```bash
+python manage.py seed_demo
+```
+
+This takes about 1–2 minutes and loads:
+- 17 products (real Paradise Spices catalog)
+- 17 raw materials with stock levels
+- 5 Sri Lankan suppliers with pricing
+- ~10,000 orders across 24 months of history
+- Production batches, purchase orders, quality checks
+- 3 demo user accounts
+
+At the end you will see:
+```
+  Login accounts:
+    admin / admin123    (Admin — full access)
+    staff / staff123    (Production Staff)
+    order / order123    (Order Manager)
+```
+
+#### 5h — Start the backend server
+```bash
+python manage.py runserver
+```
+
+You should see:
+```
+Starting development server at http://127.0.0.1:8000/
+```
+
+Leave this terminal open. **Do not close it.**
+
+---
+
+### Step 6 — Set up the frontend
+
+Open a **second terminal** in VS Code by clicking the **+** icon in the terminal panel (keep the backend terminal running).
+
+#### 6a — Go to the frontend folder
+```bash
+cd frontend
+```
+
+#### 6b — Install Node packages
+```bash
+npm install
+```
+
+This takes 1–2 minutes.
+
+#### 6c — Create the frontend `.env` file
+
+Create a file called `.env` inside the `frontend/` folder with this content:
+
+```
+REACT_APP_API_URL=http://localhost:8000/api
+GENERATE_SOURCEMAP=false
+```
+
+**How to create it in VS Code:**
+1. In the Explorer panel on the left, click on the `frontend` folder
+2. Click the **New File** icon
+3. Name it `.env`
+4. Paste the two lines above and save (`Ctrl+S`)
+
+#### 6d — Start the frontend
+```bash
+npm start
+```
+
+Your browser opens automatically at **http://localhost:3000**
+
+---
+
+### Step 7 — Log in and test
+
+Go to **http://localhost:3000** in your browser.
+
+Use any of these accounts:
+
+| Username | Password | What you can see |
+|----------|----------|-----------------|
+| `admin` | `admin123` | Everything |
+| `staff` | `staff123` | Raw Materials, Production, Products, Barcodes, Suppliers, Predictions, Supply Plan, Notifications, SMS, Settings |
+| `order` | `order123` | Dashboard, Products, Orders, Settings |
+
+---
+
+### Step 8 — Run both servers every time (daily workflow)
+
+Every time you come back to work on the project:
+
+**Terminal 1 — Backend:**
+```bash
+cd backend
+venv\Scripts\activate
+python manage.py runserver
+```
+
+**Terminal 2 — Frontend:**
+```bash
+cd frontend
+npm start
+```
+
+Or use VS Code's built-in launcher: press `F5` → select **"Full Stack (Backend + Frontend)"** to start both with one click.
+
+---
+
+### Troubleshooting
+
+**`python` is not recognised**
+- Reinstall Python and tick **"Add Python to PATH"**
+- Or use `py` instead of `python` (e.g. `py -m venv venv`)
+
+**`pip install` fails on `psycopg2-binary`**
+- Make sure PostgreSQL is installed (psycopg2 needs the Postgres libraries)
+- Try: `pip install psycopg2-binary --no-cache-dir`
+
+**`migrate` says `FATAL: password authentication failed`**
+- Open `backend/.env` and correct the `DB_PASSWORD` value
+- Make sure the `spice_db` database exists (Step 4)
+
+**`npm start` fails with `ENOENT package.json`**
+- Make sure you are inside the `frontend/` folder before running `npm start`
+
+**Port already in use**
+- Something else is using port 8000 or 3000
+- Stop the other process or run on a different port:
+  ```bash
+  python manage.py runserver 8001
+  # then update frontend/.env: REACT_APP_API_URL=http://localhost:8001/api
+  ```
+
+**Page loads but shows no data / API errors**
+- Make sure the backend terminal is still running (check Terminal 1)
+- Check that `REACT_APP_API_URL` in `frontend/.env` matches the backend port
+
+**`seed_demo` says "Database already contains data"**
+- This is normal — it means the seed ran before and is being skipped
+- To re-seed from scratch: `python manage.py seed_all` then `python manage.py seed_users`
+
+---
+
+## VS Code Tips for This Project
+
+| Action | Shortcut |
+|--------|---------|
+| Open terminal | `` Ctrl+` `` |
+| Open new terminal | `` Ctrl+Shift+` `` |
+| Run debugger | `F5` |
+| Search all files | `Ctrl+Shift+F` |
+| Open file by name | `Ctrl+P` |
+| Command palette | `Ctrl+Shift+P` |
+| Format file | `Shift+Alt+F` |
+| Toggle sidebar | `Ctrl+B` |
+
+**Recommended VS Code layout:**
+- Open the `backend/` and `frontend/` folders in the same window (they are both in the root)
+- Use the **Split Terminal** button to see both backend and frontend logs side by side
+
+---
+
+## Project Structure
 
 ```
 integrated-spice-system/
 ├── frontend/
 │   ├── src/
 │   │   ├── api/                   # Axios API clients (one per module)
-│   │   ├── components/            # Shared: ConfirmDialog, PageHeader, SectionCard, BarcodeScanner
-│   │   ├── context/               # AuthContext (JWT state)
-│   │   ├── features/              # Page components (one folder per module)
+│   │   ├── components/            # Shared: ConfirmDialog, PageHeader, SectionCard
+│   │   ├── context/               # AuthContext (JWT state management)
+│   │   ├── features/              # Page components — one folder per module
 │   │   │   ├── analytics/
 │   │   │   ├── backup/
 │   │   │   ├── barcodes/
-│   │   │   ├── notifications/     # NotificationsPage + SMSPage
+│   │   │   ├── notifications/
 │   │   │   ├── orders/
 │   │   │   ├── predictions/
 │   │   │   ├── production/
@@ -125,240 +328,126 @@ integrated-spice-system/
 │   │   │   ├── supply/
 │   │   │   └── users/
 │   │   ├── layouts/               # DashboardLayout (sidebar + topbar)
-│   │   ├── pages/                 # Dashboard, SignIn, Register, ForgotPassword, ResetPassword
-│   │   ├── routes/                # ProtectedRoute (role guard)
-│   │   └── theme/                 # ISOS Chakra theme (Spice Green / Turmeric Gold / Cinnamon Brown)
+│   │   ├── pages/                 # Dashboard, SignIn, Register, etc.
+│   │   ├── routes/                # ProtectedRoute (role-based guard)
+│   │   └── theme/                 # Chakra UI colour theme
+│   ├── .env                       # ← you create this (Step 6c)
 │   └── package.json
 │
 ├── backend/
 │   ├── apps/
-│   │   ├── accounts/              # User, ActivityLog, SystemConfig — JWT auth, MFA, RBAC
-│   │   ├── raw_materials/         # RawMaterial, RawMaterialMovement
-│   │   ├── suppliers/             # Supplier, SupplierMaterialPrice, SMSLog
-│   │   ├── products/              # Product, Recipe (BOM)
-│   │   ├── production/            # ProductionBatch, QualityCheck
-│   │   ├── orders/                # Order
-│   │   ├── purchases/             # PurchaseOrder, PurchaseOrderItem
-│   │   ├── predictions/           # DemandPrediction, SupplyPrediction — ML pipeline + Gemini AI
-│   │   ├── reports/               # Query-only views — 17 report + 4 analytics endpoints
-│   │   ├── notifications/         # Notification center + Twilio SMS service
-│   │   ├── barcodes/              # BarcodeLog — scan audit trail
-│   │   └── backup/                # BackupSchedule, BackupRecord — ZIP backup service
-│   ├── config/                    # settings.py, urls.py, celery.py
-│   ├── ml/                        # ML predictor (loads best_model.pkl)
-│   ├── ml_models/                 # Trained model artifacts
-│   ├── seed_full.py               # Full demo data seeder (POs, batches, movements)
-│   ├── requirements.txt
+│   │   ├── accounts/              # Users, activity log, MFA, JWT auth
+│   │   ├── raw_materials/         # Raw material inventory + movements
+│   │   ├── suppliers/             # Suppliers + pricing matrix + SMS log
+│   │   ├── products/              # Products + Bill of Materials (recipe)
+│   │   ├── production/            # Batches + quality checks
+│   │   ├── orders/                # Customer orders
+│   │   ├── purchases/             # Purchase orders
+│   │   ├── predictions/           # ML demand + supply forecasting
+│   │   ├── reports/               # Report and analytics endpoints
+│   │   ├── notifications/         # Notification center + Twilio SMS
+│   │   ├── barcodes/              # Barcode scan audit trail
+│   │   └── backup/                # ZIP backup + restore service
+│   ├── config/                    # settings.py, urls.py
+│   ├── ml/                        # ML predictor module
+│   ├── ml_models/                 # Trained model files (.pkl)
+│   ├── .env                       # ← you create this (Step 5e)
+│   ├── .env.example               # Template — copy to .env
+│   ├── requirements.txt           # Python dependencies
 │   └── manage.py
 │
-├── database/
-│   ├── schema/postgresql.sql      # Raw DDL
-│   └── seed/sample_data.sql       # Sample data SQL
+├── .vscode/                       # VS Code workspace settings (auto-loaded)
+│   ├── extensions.json            # Recommended extensions
+│   ├── launch.json                # F5 debug configs for Django + React
+│   ├── tasks.json                 # Run tasks from terminal menu
+│   └── settings.json             # Editor and Python interpreter settings
 │
-├── render.yaml                    # Render deployment blueprint
-└── CLAUDE.md                      # Engineering standards for this project
+├── render.yaml                    # Render cloud deployment blueprint
+└── CLAUDE.md                      # Engineering standards
 ```
 
 ---
 
-## Getting Started (Local Development)
+## Modules
 
-### Prerequisites
-- Python 3.11+
-- Node.js 20+
-- PostgreSQL 14+ (or use SQLite fallback)
-
-### 1 — Backend
-
-```bash
-cd backend
-
-# Create virtual environment
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS/Linux
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-copy .env.example .env         # then edit .env with your DB credentials
-```
-
-Minimum `.env` for local dev:
-```
-DEBUG=True
-SECRET_KEY=any-local-secret-key
-DB_NAME=spice_db
-DB_USER=postgres
-DB_PASSWORD=your_postgres_password
-DB_HOST=localhost
-DB_PORT=5432
-REACT_APP_API_URL=http://localhost:8000/api
-```
-
-```bash
-# Apply migrations
-python manage.py migrate
-
-# Seed demo data (creates accounts + full 24-month dataset)
-python manage.py seed_demo
-
-# Start server
-python manage.py runserver
-```
-
-API available at: http://localhost:8000/api
-
-### 2 — Frontend
-
-```bash
-cd frontend
-
-# Install dependencies
-npm install
-
-# Configure API URL
-# Create frontend/.env:
-echo REACT_APP_API_URL=http://localhost:8000/api > .env
-echo GENERATE_SOURCEMAP=false >> .env
-
-# Start dev server
-npm start
-```
-
-App runs at: http://localhost:3000
-
-### Demo credentials (after seed_demo)
-
-| Username | Password | Role |
-|----------|----------|------|
-| `admin` | `admin123` | Admin |
-| `staff` | `staff123` | Production Staff |
-| `order` | `order123` | Order Manager |
+| # | Module | Roles | Key Features |
+|---|--------|-------|-------------|
+| 1 | Dashboard | All | KPI cards, revenue chart, order status, low-stock alerts |
+| 2 | Raw Materials | Admin, Staff | CRUD, stock levels, movement ledger, expiry dates, barcode |
+| 3 | Suppliers | Admin, Staff | CRUD, material price matrix, reliability score, SMS |
+| 4 | Products | Admin, Staff | CRUD, Bill of Materials editor, performance metrics |
+| 5 | Production | Admin, Staff | Batch scheduling, stage tracking, quality check grading |
+| 6 | Orders | Admin, Order Mgr | CRUD, payment tracking, Kanban view, analytics |
+| 7 | Purchases | Admin | Purchase orders, line items, received quantity tracking |
+| 8 | Predictions | Admin, Staff | 3-layer ML (LightGBM + EWMA + Gemini AI), confidence score |
+| 9 | Supply Plan | Admin, Staff | Material requirements, shortfall alerts, supplier recommendations |
+| 10 | Notifications | Admin, Staff | Unified feed, mark read, SMS/email delivery status |
+| 11 | SMS | Admin, Staff | Twilio SMS — purchase request, delivery reminder, order update |
+| 12 | Reports | Admin | 17 report types, PDF + Excel export |
+| 13 | Analytics | Admin | KPI dashboard, revenue trends, demand heatmap |
+| 14 | Barcodes | Admin, Staff | Live camera scanner, barcode generator, scan-to-stock |
+| 15 | Backup | Admin | Manual + scheduled backup, ZIP + JSON fixture, S3 cloud upload |
+| 16 | Users | Admin | User directory, role management, activity log |
+| 17 | Settings | All | Company profile, MFA setup, password policy, email/SMS config |
 
 ---
 
-## Deploy to Render
+## Tech Stack
 
-The repo includes `render.yaml` — a Render Blueprint that creates all services automatically.
-
-1. Push code to GitHub
-2. Log in to **render.com**
-3. Click **New → Blueprint** → connect your repo
-4. Render detects `render.yaml` and creates:
-   - `isos-backend` — Python web service (Django)
-   - `isos-frontend` — React static site
-   - `isos-db` — PostgreSQL (free tier, 90-day trial)
-5. First deploy takes ~8 minutes. Demo data is seeded automatically on first boot.
-
-See the full deployment guide in the project wiki or ask in the team channel.
-
----
-
-## API Endpoints
-
-| Prefix | Purpose |
-|--------|---------|
-| `/api/auth/` | Login, logout, register, MFA, password reset, user management |
-| `/api/raw-materials/` | CRUD + stock adjustment + movement history |
-| `/api/products/` | CRUD + recipe (BOM) management |
-| `/api/production/` | Production batches + quality checks |
-| `/api/suppliers/` | CRUD + material pricing + SMS |
-| `/api/orders/` | CRUD + analytics |
-| `/api/purchases/` | Purchase orders + line items |
-| `/api/predictions/` | Demand forecasting + supply planning |
-| `/api/reports/` | 17 report endpoints + 4 analytics endpoints |
-| `/api/notifications/` | Notification center CRUD + mark-read |
-| `/api/barcodes/` | Scan + generate + audit log |
-| `/api/backup/` | Create + restore + schedule + history |
-
-All endpoints require `Authorization: Bearer <access_token>` except `/api/auth/login/`, `/api/auth/register/`, and `/api/auth/health/`.
-
----
-
-## Security
-
-- JWT authentication — access token 60 min, refresh token 7 days (30 days with Remember Me)
-- Token blacklist on every refresh rotation
-- BCrypt password hashing (PBKDF2 auto-upgrade on next login)
-- Account lockout after 5 failed attempts (15-minute cooldown)
-- TOTP multi-factor authentication (pyotp)
-- Role-based access control — Admin / Production Staff / Order Manager
-- HTTPS enforced in production (HSTS 1 year, SSL redirect, secure cookies)
-- API throttling — 60 req/min (anon), 300 req/min (authenticated), 5 req/min (auth burst)
-- All secrets in `.env` (gitignored) — never in code or logs
-
----
-
-## Database
-
-**17 tables across 12 Django apps**
-
-```
-accounts_user                  suppliers_supplier
-accounts_activitylog           suppliers_suppliermaterialprice
-accounts_systemconfig          suppliers_smslog
-raw_materials_rawmaterial      orders_order
-raw_materials_rawmaterialmovement
-products_product               purchases_purchaseorder
-products_recipe                purchases_purchaseorderitem
-production_productionbatch     predictions_demandprediction
-production_qualitycheck        predictions_supplyprediction
-                               notifications_notification
-                               barcodes_barcodelog
-                               backup_backupschedule
-                               backup_backuprecord
-```
-
-Local: `DB_NAME=spice_db`, `DB_USER=postgres`
-
----
-
-## ML Prediction Pipeline
-
-Demand forecasting uses a 3-layer pipeline:
-
-```
-Layer 1 (Primary)   : Trained ML model (LightGBM / XGBoost / Prophet)
-                      Loaded from ml_models/best_model.pkl
-                      Train: python manage.py train_models
-
-Layer 2 (Secondary) : EWMA + Seasonal blend (always runs)
-                      α=0.30, Sri Lankan festival boosts
-                      (April +35%, December +30%, November +18%)
-
-Layer 3 (Optional)  : Google Gemini 1.5 Flash AI fine-tuning
-                      Set GEMINI_API_KEY in .env to enable
-
-Final blend : 70% ML + 30% EWMA  (when model trained)
-              80% EWMA + 20% AI  (Gemini layer)
-Accuracy    : 33.1% MAPE (disclosed to users)
-```
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18 · Chakra UI v2 · Recharts · Axios |
+| Backend | Django 5 · Django REST Framework · SimpleJWT |
+| Database | PostgreSQL (prod / local) · SQLite (fallback) |
+| ML | LightGBM + EWMA + Seasonal + Google Gemini 1.5 Flash |
+| SMS | Twilio |
+| Tasks | Celery + Redis |
+| Hosting | Render (backend + frontend + PostgreSQL) |
 
 ---
 
 ## Key Commands
 
 ```bash
-# Backend
-python manage.py migrate
-python manage.py seed_demo            # seed all demo data (runs once)
-python manage.py seed_all             # re-seed everything (wipes data tables)
-python manage.py seed_users           # create admin/staff/order accounts
-python manage.py train_models         # train LightGBM/XGBoost/Prophet on order history
-python manage.py createsuperuser
-python manage.py runserver
+# ── Backend (run from backend/ with venv active) ──────────────────────────
+python manage.py runserver          # start API server at localhost:8000
+python manage.py migrate            # apply database migrations
+python manage.py seed_demo          # load all demo data (runs once on empty DB)
+python manage.py seed_all           # re-seed everything (wipes data tables)
+python manage.py seed_users         # create admin/staff/order accounts only
+python manage.py train_models       # train ML models on order history
+python manage.py createsuperuser    # create a new Django admin user
+python manage.py check              # verify Django config (should show 0 issues)
 
-# Frontend
-npm start                             # dev server at localhost:3000
-npm run build                         # production build
-
-# Code quality (should show 0 warnings)
-npx eslint src
-python manage.py check
-python manage.py check --deploy
+# ── Frontend (run from frontend/) ─────────────────────────────────────────
+npm start                           # dev server at localhost:3000
+npm run build                       # production build
+npx eslint src                      # lint check (should show 0 warnings)
 ```
+
+---
+
+## Deploy to Render (Cloud Trial)
+
+The repo includes `render.yaml` — a Render Blueprint that creates all services in one click.
+
+1. Push your code to GitHub: `git push origin main`
+2. Go to **render.com** → sign up with GitHub
+3. Click **New → Blueprint** → connect your repository
+4. Render detects `render.yaml` and creates:
+   - `isos-backend` — Django API (Python web service)
+   - `isos-frontend` — React app (static site)
+   - `isos-db` — PostgreSQL database (free 90-day trial)
+5. First deploy takes ~8 minutes. Demo data loads automatically on first boot.
+
+---
+
+## Security Notes
+
+- All secrets go in `backend/.env` — this file is **gitignored** and must never be committed
+- JWT tokens expire after 60 minutes (access) and 7 days (refresh)
+- Accounts lock for 15 minutes after 5 failed login attempts
+- Role-based access is enforced on both the frontend routes and backend API
 
 ---
 
@@ -366,11 +455,11 @@ python manage.py check --deploy
 
 | Sprint | Deliverables |
 |--------|-------------|
-| Sprint 1 | React setup, Chakra UI, role-based navigation, dashboard shell, auth pages |
-| Sprint 2 | Django + PostgreSQL, custom User model, JWT auth, MFA, RBAC, password reset |
+| Sprint 1 | React setup, Chakra UI, navigation, dashboard shell, auth pages |
+| Sprint 2 | Django + PostgreSQL, JWT auth, MFA, RBAC, password reset email |
 | Sprint 3 | Raw Materials, Products (BOM), Production (batches + QC), Suppliers |
-| Sprint 4 | Orders, Predictions (EWMA + ML), Supply Plan, Notifications, SMS (Twilio) |
-| Sprint 5 | Barcodes, Reports (17 types), Analytics, Backup, User Management, Settings, Render deployment, 0-warning build |
+| Sprint 4 | Orders, Predictions (EWMA + ML), Supply Plan, Notifications, SMS |
+| Sprint 5 | Barcodes, Reports, Analytics, Backup, User Management, Settings, Render deploy, 0-warning build |
 
 ---
 
