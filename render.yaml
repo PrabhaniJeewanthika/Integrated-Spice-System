@@ -22,15 +22,17 @@ services:
     rootDir: backend
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # seed_demo runs only on first boot (skipped when data already exists).
+    # gunicorn starts AFTER seed so the port opens once data is ready.
+    # Workers=1 on free tier (512 MB RAM limit).
     startCommand: >-
       python manage.py migrate --noinput &&
       python manage.py seed_demo &&
       gunicorn config.wsgi:application
       --bind 0.0.0.0:$PORT
-      --workers 2
+      --workers 1
       --timeout 120
       --log-level info
-    healthCheckPath: /api/auth/health/
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings

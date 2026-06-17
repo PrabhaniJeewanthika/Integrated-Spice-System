@@ -1,12 +1,18 @@
 """
 Management command: seed_demo
 
-Safe one-shot seeder for trial/demo deployments.
+Safe one-shot seeder for trial/demo deployments on Render free tier.
 Runs only when the database is empty (no products exist).
+
+Uses 6 months of order history instead of 24 so the startup seed
+completes well within Render's 3-minute health-check window.
+
 Call order:
-  1. seed_all --skip-predictions  (inventory + suppliers + 24-month orders)
-  2. seed_users                   (admin / staff / order accounts)
-  3. seed_full.py                 (purchase orders + batches + movements + price fix)
+  1. seed_inventory   (raw materials + products + BOM)
+  2. seed_suppliers   (5 suppliers + pricing matrix)
+  3. seed_orders      (6-month order history — ~2,500 records, fast)
+  4. seed_users       (admin / staff / order accounts)
+  5. seed_full.py     (purchase orders + batches + movements + price fix)
 
 Usage:
     python manage.py seed_demo
@@ -22,7 +28,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Seed demo data for trial deployment (skipped if database is already populated)."
+    help = "Seed demo data for trial deployment (skipped if database already populated)."
 
     def handle(self, *args, **options):
         from apps.products.models import Product
@@ -37,16 +43,24 @@ class Command(BaseCommand):
             "\n============================================================"
         ))
 
-        # 1. Full data seed: inventory + suppliers + 24-month orders
-        self.stdout.write(self.style.MIGRATE_HEADING("\n[1/3] Seeding inventory, suppliers and orders..."))
-        call_command("seed_all", skip_predictions=True, verbosity=1)
+        # 1. Raw materials + products + Bill of Materials
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[1/5] Seeding inventory (raw materials + products)..."))
+        call_command("seed_inventory", verbosity=1)
 
-        # 2. Demo user accounts
-        self.stdout.write(self.style.MIGRATE_HEADING("\n[2/3] Creating demo user accounts..."))
+        # 2. Suppliers + material pricing matrix
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[2/5] Seeding suppliers..."))
+        call_command("seed_suppliers", verbosity=1)
+
+        # 3. Order history — 6 months only (fast; 24 months times out on free tier)
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[3/5] Seeding 6 months of order history..."))
+        call_command("seed_orders", months=6, verbosity=1)
+
+        # 4. Demo user accounts
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[4/5] Creating demo user accounts..."))
         call_command("seed_users", verbosity=1)
 
-        # 3. Purchase orders, production batches, stock movements and price fix
-        self.stdout.write(self.style.MIGRATE_HEADING("\n[3/3] Seeding purchase orders and production batches..."))
+        # 5. Purchase orders, production batches, stock movements and price fix
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[5/5] Seeding purchase orders and production batches..."))
         seed_script = os.path.join(settings.BASE_DIR, "seed_full.py")
         result = subprocess.run(
             [sys.executable, seed_script],
