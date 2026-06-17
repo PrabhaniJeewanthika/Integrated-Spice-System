@@ -1,30 +1,26 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Heading, Button, Input,
+  Box, Flex, HStack, VStack, Text, Button, Input,
   Icon, IconButton, Badge, Spinner, Select,
-  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
-  ModalFooter, ModalCloseButton,
   FormControl, FormLabel, NumberInput, NumberInputField, Textarea,
   Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   SimpleGrid, Tooltip, useDisclosure, useToast, useColorModeValue,
-  Divider, Center, Tag, TagLabel,
+  Divider, Center,
   Tabs, TabList, Tab, TabPanels, TabPanel,
-  Checkbox, CheckboxGroup, Stack,
+  Checkbox,
   Alert, AlertIcon,
   AlertDialog, AlertDialogBody, AlertDialogFooter,
   AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
 } from "@chakra-ui/react";
 import {
   FiCamera, FiZap, FiList, FiBarChart2, FiCheckCircle,
-  FiAlertCircle, FiAlertTriangle, FiPackage, FiRefreshCw,
-  FiPrinter, FiSearch, FiX, FiDatabase, FiClock,
-  FiTrendingUp, FiTrendingDown, FiChevronUp, FiChevronDown, FiTrash2,
+  FiAlertCircle, FiPackage, FiRefreshCw,
+  FiPrinter, FiSearch, FiX, FiDatabase,
+  FiTrendingUp, FiTrendingDown, FiTrash2,
 } from "react-icons/fi";
 import { Html5QrcodeScanner, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import JsBarcode from "jsbarcode";
 import { barcodesApi } from "../../api/barcodes";
-import { productsApi } from "../../api/products";
-import { rawMaterialsApi } from "../../api/rawMaterials";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -260,7 +256,6 @@ function BarcodeScannerWidget({ onDetected, isActive }) {
 
 // ── Log table row (module-level) ──────────────────────────────────────────────
 function LogRow({ log, hoverBg, textMuted, onDelete }) {
-  const isSuccess = log.status === "SUCCESS";
   const isProduct = log.scan_type === "PRODUCT";
 
   const actionColor = {
@@ -335,7 +330,6 @@ export default function BarcodesPage() {
   const [qrSize,        setQrSize]        = useState(60);   // barcode height in px
   const [showCategory,  setShowCategory]  = useState(true);
   const [batchSelected, setBatchSelected] = useState([]);
-  const [printItems,    setPrintItems]    = useState(null);
   const qrRef = useRef(null);
 
   // ── Scanner state ────────────────────────────────────────────────────────────

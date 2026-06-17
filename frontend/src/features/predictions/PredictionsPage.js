@@ -1,11 +1,11 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   VStack, HStack, Text, Badge, Spinner, Flex, Divider, Progress,
   Select, FormControl, FormLabel, NumberInput, NumberInputField,
   Alert, AlertIcon, AlertDescription, AlertTitle, useToast, IconButton,
   Input, SimpleGrid, Tooltip, useColorModeValue, Center, Tabs, TabList,
-  Tab, TabPanels, TabPanel, Tag, TagLabel, Modal, ModalOverlay,
+  Tab, TabPanels, TabPanel, Modal, ModalOverlay,
   ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
   AlertDialog, AlertDialogBody, AlertDialogFooter,
   AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
@@ -13,14 +13,14 @@ import {
 } from "@chakra-ui/react";
 import {
   FiPlay, FiSend, FiTrendingUp, FiTrendingDown, FiMinus,
-  FiAlertCircle, FiAlertTriangle, FiCheckCircle, FiPackage,
+  FiAlertCircle, FiAlertTriangle, FiCheckCircle,
   FiBarChart2, FiCalendar, FiAward, FiCpu, FiActivity,
-  FiTarget, FiEdit2, FiRefreshCw, FiDownload, FiInfo,
-  FiThermometer, FiSunrise, FiTrash2,
+  FiTarget, FiEdit2, FiRefreshCw, FiDownload,
+  FiTrash2,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
-  CartesianGrid, Cell, LineChart, Line, Area, AreaChart, ReferenceLine,
+  CartesianGrid, Cell, Area, AreaChart, ReferenceLine,
   Legend, LabelList,
 } from "recharts";
 import { predictionsApi } from "../../api/predictions";

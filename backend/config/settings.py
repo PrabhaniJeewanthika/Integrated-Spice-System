@@ -196,6 +196,15 @@ SECURE_CONTENT_TYPE_NOSNIFF  = True
 X_FRAME_OPTIONS              = "DENY"
 SECURE_REFERRER_POLICY       = "strict-origin-when-cross-origin"
 
+if DEBUG:
+    SILENCED_SYSTEM_CHECKS = [
+        "security.W004",   # HSTS (prod-only — set above in if not DEBUG)
+        "security.W008",   # SSL redirect (prod-only)
+        "security.W012",   # SESSION_COOKIE_SECURE (prod-only)
+        "security.W016",   # CSRF_COOKIE_SECURE (prod-only)
+        "security.W018",   # DEBUG=True (intentional in dev)
+    ]
+
 # ---------------------------------------------------------------------------
 # CORS
 # In DEBUG (dev) we allow all origins so phones/tablets on the LAN work.

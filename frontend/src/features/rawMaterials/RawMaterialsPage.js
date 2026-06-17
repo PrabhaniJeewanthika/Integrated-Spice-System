@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   Badge, IconButton, HStack, VStack, Text, Alert, AlertIcon, AlertDescription,
@@ -12,13 +12,12 @@ import {
 } from "@chakra-ui/react";
 import {
   FiPlus, FiEdit2, FiArrowUp, FiArrowDown, FiList, FiCamera,
-  FiSearch, FiPackage, FiAlertTriangle, FiCheckCircle, FiXCircle, FiImage,
-  FiTrash2, FiSliders, FiRepeat, FiFilter, FiCalendar, FiClock, FiShield,
+  FiSearch, FiPackage, FiAlertTriangle, FiCheckCircle, FiImage,
+  FiTrash2, FiSliders, FiRepeat, FiFilter, FiShield,
 } from "react-icons/fi";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import { productsApi } from "../../api/products";
 import BarcodeScanner from "../../components/BarcodeScanner";
-import { GiHerbsBundle } from "react-icons/gi";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -226,7 +225,6 @@ export default function RawMaterialsPage() {
   const thColor    = useColorModeValue("gray.500", "gray.400");
   const nameColor  = useColorModeValue("#1A2535", "rgba(200,215,235,0.9)");
   const descColor  = useColorModeValue("gray.400", "gray.500");
-  const cardBg     = useColorModeValue("white", "#1E293B");
   const subBg      = useColorModeValue("#F8FAFC", "#0F172A");
 
   // ── Data loading ──────────────────────────────────────────────────────────
@@ -280,7 +278,6 @@ export default function RawMaterialsPage() {
   const outStockCount    = materials.filter(m => Number(m.current_stock) <= 0).length;
   const healthyCount     = materials.filter(m => !m.is_low_stock && Number(m.current_stock) > 0).length;
   const safetyBreaches   = materials.filter(m => m.is_safety_stock_breach && Number(m.current_stock) > 0);
-  const today            = new Date();
   const expiringMats     = materials.filter(m => {
     const d = daysUntilExpiry(m.expiry_date);
     return d !== null && d <= 30;
@@ -451,8 +448,6 @@ export default function RawMaterialsPage() {
       const db = new Date(b.date + " " + b.created_at);
       return da - db;
     });
-    let balance = currentStock;
-    // Walk backwards to reconstruct balances
     const withBal = sorted.map((mv) => ({ ...mv, _balance: 0 }));
     // Set the final balance and walk backwards
     let running = currentStock;

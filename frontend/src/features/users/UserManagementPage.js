@@ -9,7 +9,7 @@ import {
   AlertDialog, AlertDialogOverlay, AlertDialogContent,
   AlertDialogHeader, AlertDialogBody, AlertDialogFooter,
   InputGroup, InputRightElement, SimpleGrid, Stat,
-  StatLabel, StatNumber, StatHelpText,
+  StatLabel, StatNumber,
 } from "@chakra-ui/react";
 import {
   FiUsers, FiPlus, FiEdit3, FiTrash2, FiCheckCircle,

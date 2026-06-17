@@ -1,15 +1,15 @@
-﻿import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import {
-  Box, Flex, VStack, HStack, Text, Heading, Button, Select, Badge, Icon,
-  Spinner, Center, SimpleGrid, Progress, Divider,
+  Box, Flex, VStack, HStack, Text, Button, Select, Icon,
+  Spinner, Center, SimpleGrid, Progress,
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Stat, StatLabel, StatNumber, StatHelpText, StatArrow,
   Tooltip, useToast, useColorModeValue,
 } from "@chakra-ui/react";
 import {
-  FiTrendingUp, FiTrendingDown, FiDollarSign, FiShoppingCart, FiPackage,
+  FiTrendingUp, FiDollarSign, FiShoppingCart, FiPackage,
   FiActivity, FiTruck, FiTarget, FiBarChart2, FiRefreshCw,
-  FiAlertTriangle, FiCheckCircle, FiPieChart, FiGrid, FiZap,
+  FiCheckCircle, FiPieChart, FiGrid, FiZap,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar,
@@ -24,7 +24,6 @@ import SectionCard from "../../components/SectionCard";
 const PIE_COLORS  = ["#2E7D32","#1E293B","#F4A300","#E53E3E","#805AD5","#DD6B20","#319795","#2B6CB0","#C05621","#2F855A"];
 const STAGE_MAP   = { MIXING:"#3F51B5", PACKAGING:"#2E7D32", QUALITY_CHECK:"#F4A300", COMPLETED:"#38A169", CANCELLED:"#E53E3E" };
 const ORD_COL     = { FULFILLED:"#38A169", PENDING:"#F4A300", CONFIRMED:"#3F51B5", PROCESSING:"#805AD5", CANCELLED:"#E53E3E" };
-const COMPANY     = "Paradise Spices & Herbs (Pvt) Ltd";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmtLKR = n => {

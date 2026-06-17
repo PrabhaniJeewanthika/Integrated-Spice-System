@@ -1,21 +1,20 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
-  VStack, HStack, Text, Badge, Spinner, Flex, Divider, Progress,
+  VStack, HStack, Text, Badge, Spinner, Flex, Progress,
   Select, FormControl, FormLabel,
-  Alert, AlertIcon, AlertDescription, AlertTitle, useToast, IconButton,
+  Alert, AlertIcon, AlertTitle, useToast, IconButton,
   SimpleGrid, Tooltip, useColorModeValue, Center, Tabs, TabList,
   Tab, TabPanels, TabPanel, Tag, TagLabel,
-  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
-  ModalFooter, ModalCloseButton, useDisclosure, Input,
+  Input,
   Accordion, AccordionItem, AccordionButton, AccordionPanel,
-  AccordionIcon, Stat, StatLabel, StatNumber, StatHelpText,
+  AccordionIcon,
 } from "@chakra-ui/react";
 import {
   FiAlertTriangle, FiAlertCircle, FiCheckCircle, FiPackage,
   FiRefreshCw, FiDownload, FiPlay, FiTruck,
-  FiBarChart2, FiClock, FiThermometer, FiArrowDown, FiArrowUp,
-  FiTarget, FiFilter, FiInfo, FiZap,
+  FiBarChart2, FiClock, FiArrowDown, FiArrowUp,
+  FiTarget, FiInfo, FiZap,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
@@ -43,11 +42,6 @@ function coverageColor(pct) {
   if (pct >= 100) return "green";
   if (pct >= 60)  return "orange";
   return "red";
-}
-function coverageLabel(pct) {
-  if (pct >= 100) return "Sufficient";
-  if (pct >= 60)  return "Low";
-  return "Critical";
 }
 function feasibilityColor(val, min) {
   if (val === null || val === undefined) return "gray";

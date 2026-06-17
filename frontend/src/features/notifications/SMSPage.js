@@ -1,26 +1,24 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
-  Box, Flex, VStack, HStack, Text, Heading, Button, Input,
+  Box, Flex, VStack, HStack, Text, Button, Input,
   Textarea, Select, Icon, IconButton, Badge, Spinner,
-  SimpleGrid, Divider, Center, Tooltip,
+  SimpleGrid, Divider, Center,
   FormControl, FormLabel,
   Table, Thead, Tbody, Tr, Th, Td, TableContainer,
-  Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
-  ModalFooter, ModalCloseButton, useDisclosure,
   Alert, AlertIcon,
   Tabs, TabList, Tab, TabPanels, TabPanel,
-  useToast, useColorModeValue,
+  useToast, useColorModeValue, useDisclosure,
   NumberInput, NumberInputField,
 } from "@chakra-ui/react";
 import {
   FiSend, FiRefreshCw, FiMessageSquare, FiCheckCircle,
-  FiXCircle, FiClock, FiTruck, FiAlertTriangle,
+  FiXCircle, FiTruck, FiAlertTriangle,
   FiShoppingCart, FiPackage, FiBell, FiBarChart2,
-  FiPlus, FiTrash2, FiSearch,
+  FiPlus, FiTrash2,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
-  CartesianGrid, Tooltip as ReTooltip, Cell,
+  CartesianGrid, Tooltip as ReTooltip,
 } from "recharts";
 import { notificationsApi } from "../../api/notifications";
 import { suppliersApi }     from "../../api/suppliers";
@@ -188,7 +186,6 @@ export default function SMSPage() {
   const [recipientName,   setRecipientName]   = useState("");
   const [alertType,       setAlertType]       = useState("");
   const [alertDetails,    setAlertDetails]    = useState("");
-  const [customerId,      setCustomerId]      = useState("");
   const [customerName,    setCustomerName]    = useState("");
   const [orderId,         setOrderId]         = useState("");
   const [internalMsg,     setInternalMsg]     = useState("");

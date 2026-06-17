@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Box, Flex, VStack, HStack, Heading, Text, FormControl, FormLabel,
-  FormErrorMessage, Input, InputGroup, InputLeftElement, Button,
-  Alert, AlertIcon, Icon, Link, Code, Image,
+  FormErrorMessage, Input, Button,
+  Icon, Link, Code, Image,
 } from "@chakra-ui/react";
-import { FiMail, FiCheckCircle, FiArrowLeft, FiExternalLink, FiArrowRight } from "react-icons/fi";
+import { FiMail, FiCheckCircle, FiArrowLeft, FiExternalLink } from "react-icons/fi";
 import { passwordResetRequest } from "../api/auth";
 
 export default function ForgotPasswordPage() {

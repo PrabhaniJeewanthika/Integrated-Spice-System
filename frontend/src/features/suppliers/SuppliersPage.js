@@ -1,4 +1,4 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   IconButton, HStack, VStack, Text, Badge, Modal, ModalOverlay, ModalContent,
@@ -17,7 +17,7 @@ import {
   FiPlus, FiEdit2, FiDollarSign, FiMessageSquare, FiTrash2,
   FiSearch, FiSend, FiUsers, FiAward, FiCheckCircle, FiPhone,
   FiBarChart2, FiAlertCircle, FiToggleLeft, FiToggleRight, FiEye,
-  FiTrendingUp, FiPackage, FiClock, FiCalendar, FiFilter, FiDownload, FiTruck,
+  FiTrendingUp, FiPackage, FiClock, FiCalendar, FiDownload,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
@@ -36,8 +36,6 @@ const AVAIL_OPTIONS = [
   { value: "OUT_OF_STOCK", label: "Out of Stock" },
 ];
 const AVAIL_COLORS  = { IN_STOCK: "green", LIMITED: "orange", OUT_OF_STOCK: "red" };
-const CHART_COLORS = ["#3B82F6", "#22C55E", "#F97316", "#8B5CF6", "#EF4444", "#06B6D4", "#F59E0B"];
-
 const AVATAR_PALETTE = [
   "#EF4444","#3498DB","#2ECC71","#F39C12","#9B59B6","#1ABC9C","#E67E22","#2980B9",
 ];

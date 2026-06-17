@@ -1,7 +1,7 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
-  Box, Flex, VStack, HStack, Text, Heading, Button, Select, Input,
-  Textarea, Switch, FormLabel, FormControl, Badge, Icon, Spinner,
+  Box, Flex, VStack, HStack, Text, Button, Select, Input,
+  Switch, FormLabel, FormControl, Badge, Icon, Spinner,
   Center, SimpleGrid, Progress, Divider, Tag,
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody, ModalFooter,
@@ -11,7 +11,7 @@ import {
 } from "@chakra-ui/react";
 import {
   FiHardDrive, FiCloud, FiDownload, FiRefreshCw, FiTrash2,
-  FiCheckCircle, FiXCircle, FiAlertTriangle, FiClock, FiUpload,
+  FiClock, FiUpload,
   FiDatabase, FiSettings, FiPlay, FiRotateCcw, FiShield, FiServer,
 } from "react-icons/fi";
 import { backupApi } from "../../api/backup";

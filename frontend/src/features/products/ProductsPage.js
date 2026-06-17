@@ -1,6 +1,6 @@
-﻿import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Heading, Button, Image, Input,
+  Box, Flex, HStack, VStack, Text, Button, Image, Input,
   Icon, IconButton, Badge, Spinner,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
   ModalFooter, ModalCloseButton,
@@ -15,7 +15,7 @@ import {
 import {
   FiPlus, FiEdit2, FiTrash2, FiBookOpen, FiCamera, FiX,
   FiPackage, FiAlertTriangle, FiCheckCircle, FiAlertCircle,
-  FiTrendingUp, FiTrendingDown, FiBarChart2, FiList,
+  FiTrendingUp, FiBarChart2, FiList,
   FiChevronUp, FiChevronDown, FiMinus,
 } from "react-icons/fi";
 import {

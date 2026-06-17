@@ -1,6 +1,6 @@
-﻿import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Heading, Button, Input,
+  Box, Flex, HStack, VStack, Text, Button, Input,
   Icon, IconButton, Badge, Spinner, Checkbox,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
   ModalFooter, ModalCloseButton,
@@ -379,7 +379,7 @@ export default function ProductionPage() {
   const [stats,         setStats]        = useState(null);
   const [consumption,   setConsumption]  = useState(null);
   const [scheduleData,  setScheduleData] = useState(null);
-  const today = new Date();
+  const today = useMemo(() => new Date(), []);
   const [calDate, setCalDate] = useState({ year: today.getFullYear(), month: today.getMonth() + 1 });
   const [loading,      setLoading]      = useState(true);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -785,7 +785,7 @@ export default function ProductionPage() {
                       const dateKey = day
                         ? `${calDate.year}-${String(calDate.month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
                         : null;
-                      const batchesForDay = dateKey && scheduleData?.schedule?.[dateKey] || [];
+                      const batchesForDay = (dateKey && scheduleData?.schedule?.[dateKey]) || [];
                       const isToday = day === today.getDate()
                         && calDate.month === today.getMonth() + 1
                         && calDate.year  === today.getFullYear();

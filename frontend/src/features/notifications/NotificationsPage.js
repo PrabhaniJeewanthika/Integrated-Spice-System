@@ -1,6 +1,6 @@
-﻿import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
-  Box, Heading, Text, VStack, HStack, Flex, Spinner, Button,
+  Box, Text, VStack, HStack, Flex, Spinner, Button,
   Badge, Icon, IconButton, Divider, useToast, Tooltip,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
   ModalFooter, ModalCloseButton, useDisclosure, Select,
@@ -92,7 +92,7 @@ function NotifCard({ notif, onMarkRead, onDelete, onSendSms }) {
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState([]);
-  const [materials, setMaterials]         = useState([]);
+  const [, setMaterials]                  = useState([]);
   const [loading, setLoading]             = useState(true);
   const [scanning, setScanning]           = useState(false);
   const [filter, setFilter]               = useState("");

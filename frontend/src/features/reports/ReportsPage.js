@@ -1,10 +1,10 @@
-﻿import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
-  Box, Flex, VStack, HStack, Text, Heading, Button, Select, Badge,
-  Icon, Spinner, Center, SimpleGrid, Progress, Divider,
+  Box, Flex, VStack, HStack, Text, Button, Select, Badge,
+  Icon, Spinner, Center, SimpleGrid, Progress,
   Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   Tabs, TabList, Tab, TabPanels, TabPanel,
-  Menu, MenuButton, MenuList, MenuItem, MenuDivider,
+  Menu, MenuButton, MenuList, MenuItem,
   Stat, StatLabel, StatNumber, StatHelpText, StatArrow,
   useToast, useColorModeValue,
 } from "@chakra-ui/react";
@@ -15,8 +15,8 @@ import {
   FiCheckCircle, FiXCircle, FiZap, FiLayers, FiStar,
 } from "react-icons/fi";
 import {
-  ResponsiveContainer, BarChart, Bar, LineChart, Line, AreaChart, Area,
-  PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid,
+  ResponsiveContainer, BarChart, Bar, AreaChart, Area,
+  Cell, XAxis, YAxis, CartesianGrid,
   Tooltip as RTooltip, Legend,
 } from "recharts";
 import { reportsApi } from "../../api/reports";
@@ -1129,8 +1129,6 @@ export default function ReportsPage() {
   const hoverBg     = useColorModeValue("gray.50", "gray.750");
   const subColor    = useColorModeValue("gray.500", "gray.400");
   const tabBorder   = useColorModeValue("rgba(0,0,0,0.08)", "rgba(255,255,255,0.06)");
-  const textColor   = useColorModeValue("#1E293B", "white");
-
   const theme = { cardBg, borderColor, subduedBg, hoverBg, subColor };
 
   return (

@@ -56,22 +56,6 @@ function revenueByMonth(orders) {
   return result;
 }
 
-function ordersByStatus(orders) {
-  const LABELS = {
-    PENDING: "Pending", CONFIRMED: "Confirmed", PROCESSING: "Processing",
-    SHIPPED: "Shipped", DELIVERED: "Delivered", CANCELLED: "Cancelled",
-  };
-  const counts = {};
-  orders.forEach((o) => {
-    const label = LABELS[o.status] || o.status;
-    counts[label] = (counts[label] || 0) + 1;
-  });
-  return Object.entries(counts)
-    .filter(([, v]) => v > 0)
-    .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value);
-}
-
 function batchesByMonth(batches) {
   const now = new Date();
   const result = [];
@@ -1155,7 +1139,6 @@ function ProductionDashboard({ data, loading }) {
 // ── Order Manager Dashboard ───────────────────────────────────────────────────
 function OrderDashboard({ data, loading }) {
   const navigate  = useNavigate();
-  const cardBg    = useColorModeValue("white", "#0D1A2D");
   const borderCol = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const textColor = useColorModeValue("#0F172A", "#EEF4FF");
   const subColor  = useColorModeValue("#64748B", "#3D4F6B");
