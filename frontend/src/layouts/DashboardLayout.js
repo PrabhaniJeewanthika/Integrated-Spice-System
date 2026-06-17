@@ -19,7 +19,6 @@ import { notificationsApi } from "../api/notifications";
 
 const SIDEBAR_W = "240px";
 const TOPBAR_H  = "62px";
-const FOOTER_H  = "52px";
 
 // Sidebar colours — original dark-slate palette
 const SB_BG         = "linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)";
@@ -144,74 +143,65 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
 
       {/* ── Logo header ─────────────────────────────────────────── */}
       <Flex
-        direction="column"
         align="center"
-        justify="center"
-        pt={5}
-        pb={4}
+        gap={3}
         px={4}
+        py={3}
         borderBottom={`1px solid ${SB_BORDER}`}
         flexShrink={0}
-        gap={1}
       >
         {/* Circular logo */}
         <Box
-          w="72px" h="72px"
+          w="46px" h="46px"
           borderRadius="full"
           bg="linear-gradient(135deg, #2E7D32, #1B5E20)"
-          border="3px solid rgba(255,255,255,0.20)"
-          boxShadow="0 4px 20px rgba(46,125,50,0.45)"
+          border="2px solid rgba(255,255,255,0.20)"
+          boxShadow="0 2px 12px rgba(46,125,50,0.50)"
           overflow="hidden"
           display="flex"
           alignItems="center"
           justifyContent="center"
-          mb={2}
+          flexShrink={0}
         >
           <Image
             src="/logo.png"
             alt="Paradise Spices"
-            boxSize="64px"
+            boxSize="40px"
             objectFit="contain"
-            fallback={<Icon as={GiHotSpices} boxSize="36px" color="#F4A300" />}
+            fallback={<Icon as={GiHotSpices} boxSize="22px" color="#F4A300" />}
           />
         </Box>
 
-        <Text
-          fontWeight="900"
-          fontSize="13px"
-          letterSpacing="1.5px"
-          color="white"
-          textTransform="uppercase"
-          textAlign="center"
-          lineHeight="1.2"
-        >
-          PARADISE
-        </Text>
-        <Text
-          fontWeight="700"
-          fontSize="10px"
-          letterSpacing="2px"
-          color="rgba(255,255,255,0.75)"
-          textTransform="uppercase"
-          textAlign="center"
-        >
-          SPICE PRODUCTS
-        </Text>
-        <Text
-          fontSize="9px"
-          color="rgba(255,255,255,0.45)"
-          textAlign="center"
-          mt={1}
-          letterSpacing="0.3px"
-        >
-          Integrated Spice Operations System
-        </Text>
-        {/* Decorative leaf divider */}
-        <Flex align="center" gap={1} mt={2}>
-          <Box flex="1" h="1px" bg={SB_BORDER} />
-          <Text fontSize="12px">🌿</Text>
-          <Box flex="1" h="1px" bg={SB_BORDER} />
-        </Flex>
+        <Box minW={0}>
+          <Text
+            fontWeight="900"
+            fontSize="12px"
+            letterSpacing="1.2px"
+            color="white"
+            textTransform="uppercase"
+            lineHeight="1.2"
+          >
+            PARADISE
+          </Text>
+          <Text
+            fontWeight="700"
+            fontSize="9px"
+            letterSpacing="1.8px"
+            color="rgba(255,255,255,0.65)"
+            textTransform="uppercase"
+          >
+            SPICE PRODUCTS
+          </Text>
+          <Text
+            fontSize="8.5px"
+            color="#4A6FA5"
+            mt="2px"
+            letterSpacing="0.2px"
+            noOfLines={1}
+          >
+            Integrated Spice Operations System
+          </Text>
+        </Box>
       </Flex>
 
       {/* ── Navigation ──────────────────────────────────────────── */}
@@ -322,20 +312,23 @@ function Footer() {
   const bg     = useColorModeValue("white", "#0F172A");
   const border = useColorModeValue("#E5EDF0", "#1E293B");
   const muted  = useColorModeValue("#6B7280", "#94A3B8");
+  const fadeFrom = useColorModeValue(
+    "linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 60%)",
+    "linear-gradient(to right, rgba(15,23,42,1) 0%, rgba(15,23,42,0) 60%)"
+  );
 
   return (
     <Box
       as="footer"
-      h={FOOTER_H}
+      h="64px"
       bg={bg}
       borderTop="1px solid"
       borderColor={border}
       px={6}
       flexShrink={0}
       position="relative"
-      overflow="hidden"
     >
-      <Flex align="center" h="full" pr="180px">
+      <Flex align="center" h="full" pr="240px">
         <Flex align="center" gap={2}>
           <Text fontSize="15px" lineHeight="1">🌿</Text>
           <Text fontSize="12px" color={muted}>
@@ -350,25 +343,36 @@ function Footer() {
         </Flex>
       </Flex>
 
-      {/* Spice bowl image — bottom-right corner */}
+      {/* Spice bowl image — bottom-right, overflows upward */}
       <Box
         position="absolute"
         right={0}
         bottom={0}
-        h="130px"
-        w="220px"
-        bgImage="url(/spices-bg.png)"
-        bgSize="cover"
-        bgPosition="center"
-        bgRepeat="no-repeat"
-        _before={{
-          content: '""',
-          position: "absolute",
-          top: 0, left: 0, right: 0, bottom: 0,
-          background: `linear-gradient(to right, ${bg} 0%, transparent 40%)`,
-          zIndex: 1,
-        }}
-      />
+        h="110px"
+        w="240px"
+        overflow="hidden"
+        pointerEvents="none"
+      >
+        <Image
+          src="/spices-bg.png"
+          alt=""
+          position="absolute"
+          bottom={0}
+          right={0}
+          h="110px"
+          w="240px"
+          objectFit="cover"
+          objectPosition="center top"
+        />
+        {/* Gradient fade on left edge so image blends */}
+        <Box
+          position="absolute"
+          top={0} left={0} bottom={0}
+          w="80px"
+          background={fadeFrom}
+          zIndex={1}
+        />
+      </Box>
     </Box>
   );
 }
