@@ -1,0 +1,311 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1820" viewBox="0 0 1920 1820" font-family="Segoe UI, Arial, sans-serif">
+  <rect x="0" y="0" width="1920" height="1820" fill="#f7f9fc"/>
+  <text x="960" y="46" text-anchor="middle" font-size="28" font-weight="700" fill="#16263d">Integrated Spice Operations System - ER Diagram</text>
+  <text x="960" y="74" text-anchor="middle" font-size="15" fill="#5b6b80">Paradise Spices and Herbs - generated from the PostgreSQL database schema (17 tables)</text>
+
+  <!-- ===== relationship lines (drawn first, hidden behind opaque entity boxes) ===== -->
+  <g stroke="#aebfd2" stroke-width="1.3" fill="none">
+    <line x1="220" y1="535" x2="700" y2="195"/>
+    <line x1="220" y1="535" x2="220" y2="195"/>
+    <line x1="700" y1="535" x2="1180" y2="195"/>
+    <line x1="700" y1="535" x2="700" y2="195"/>
+    <line x1="1180" y1="535" x2="1180" y2="195"/>
+    <line x1="1180" y1="535" x2="220" y2="195"/>
+    <line x1="1660" y1="535" x2="1660" y2="195"/>
+    <line x1="1660" y1="535" x2="700" y2="195"/>
+    <line x1="220" y1="875" x2="1180" y2="195"/>
+    <line x1="220" y1="875" x2="700" y2="195"/>
+    <line x1="220" y1="875" x2="220" y2="195"/>
+    <line x1="700" y1="875" x2="700" y2="1215"/>
+    <line x1="700" y1="875" x2="700" y2="195"/>
+    <line x1="1180" y1="875" x2="1180" y2="535"/>
+    <line x1="1180" y1="875" x2="220" y2="195"/>
+    <line x1="1660" y1="875" x2="1660" y2="195"/>
+    <line x1="1660" y1="875" x2="700" y2="195"/>
+    <line x1="220" y1="1215" x2="1180" y2="195"/>
+    <line x1="220" y1="1215" x2="220" y2="195"/>
+    <line x1="700" y1="1215" x2="1660" y2="195"/>
+    <line x1="700" y1="1215" x2="220" y2="195"/>
+    <line x1="1180" y1="1215" x2="1180" y2="195"/>
+    <line x1="1660" y1="1215" x2="700" y2="195"/>
+    <line x1="1660" y1="1215" x2="1660" y2="195"/>
+    <line x1="220" y1="1555" x2="1180" y2="1215"/>
+    <line x1="220" y1="1555" x2="700" y2="195"/>
+    <line x1="220" y1="1555" x2="1660" y2="195"/>
+  </g>
+
+  <!-- ============ ROW 1 ============ -->
+  <!-- accounts_user -->
+  <g>
+    <rect x="40" y="90" width="360" height="222" rx="8" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+    <rect x="40" y="90" width="360" height="34" rx="8" fill="#1f3a5f"/>
+    <text x="220" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">accounts_user</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="56" y="148">PK  id : bigint</text>
+      <text x="56" y="170">UK  username : varchar(150)</text>
+      <text x="56" y="192">     password : varchar(128)</text>
+      <text x="56" y="214">     email : varchar(254)</text>
+      <text x="56" y="236">     role : varchar(32)</text>
+      <text x="56" y="258">     mfa_enabled : boolean</text>
+      <text x="56" y="280">     is_active : boolean</text>
+      <text x="56" y="302">     date_joined : timestamptz</text>
+    </g>
+  </g>
+  <!-- raw_materials_rawmaterial -->
+  <g>
+    <rect x="520" y="90" width="360" height="244" rx="8" fill="#ffffff" stroke="#2f5e8f" stroke-width="1.6"/>
+    <rect x="520" y="90" width="360" height="34" rx="8" fill="#2f5e8f"/>
+    <text x="700" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">raw_materials_rawmaterial</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="536" y="148">PK  id : bigint</text>
+      <text x="536" y="170">UK  name : varchar(200)</text>
+      <text x="536" y="192">UK  barcode : varchar(100)</text>
+      <text x="536" y="214">     unit : varchar(20)</text>
+      <text x="536" y="236">     category : varchar(50)</text>
+      <text x="536" y="258">     current_stock : numeric</text>
+      <text x="536" y="280">     reorder_level : numeric</text>
+      <text x="536" y="302">     safety_stock : numeric</text>
+      <text x="536" y="324">     expiry_date : date</text>
+    </g>
+  </g>
+  <!-- products_product -->
+  <g>
+    <rect x="1000" y="90" width="360" height="244" rx="8" fill="#ffffff" stroke="#2f5e8f" stroke-width="1.6"/>
+    <rect x="1000" y="90" width="360" height="34" rx="8" fill="#2f5e8f"/>
+    <text x="1180" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">products_product</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1016" y="148">PK  id : bigint</text>
+      <text x="1016" y="170">UK  name : varchar(200)</text>
+      <text x="1016" y="192">UK  barcode : varchar(100)</text>
+      <text x="1016" y="214">     category : varchar(50)</text>
+      <text x="1016" y="236">     unit : varchar(20)</text>
+      <text x="1016" y="258">     selling_price : numeric</text>
+      <text x="1016" y="280">     cost_price : numeric</text>
+      <text x="1016" y="302">     current_stock : numeric</text>
+      <text x="1016" y="324">     min_stock_level : numeric</text>
+    </g>
+  </g>
+  <!-- suppliers_supplier -->
+  <g>
+    <rect x="1480" y="90" width="360" height="200" rx="8" fill="#ffffff" stroke="#2f5e8f" stroke-width="1.6"/>
+    <rect x="1480" y="90" width="360" height="34" rx="8" fill="#2f5e8f"/>
+    <text x="1660" y="113" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">suppliers_supplier</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1496" y="148">PK  id : bigint</text>
+      <text x="1496" y="170">UK  name : varchar(200)</text>
+      <text x="1496" y="192">     phone : varchar(20)</text>
+      <text x="1496" y="214">     email : varchar(254)</text>
+      <text x="1496" y="236">     address : text</text>
+      <text x="1496" y="258">     reliability_score : numeric</text>
+      <text x="1496" y="280">     is_active : boolean</text>
+    </g>
+  </g>
+
+  <!-- ============ ROW 2 ============ -->
+  <!-- raw_materials_rawmaterialmovement -->
+  <g>
+    <rect x="40" y="430" width="360" height="200" rx="8" fill="#ffffff" stroke="#3a6ea5" stroke-width="1.6"/>
+    <rect x="40" y="430" width="360" height="34" rx="8" fill="#3a6ea5"/>
+    <text x="220" y="453" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">raw_materials_rawmaterialmovement</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="56" y="488">PK  id : bigint</text>
+      <text x="56" y="510">FK  material_id -&gt; rawmaterial</text>
+      <text x="56" y="532">     movement_type : varchar</text>
+      <text x="56" y="554">     quantity : numeric</text>
+      <text x="56" y="576">     date : date</text>
+      <text x="56" y="598">     reason : varchar(500)</text>
+      <text x="56" y="620">FK  recorded_by_id -&gt; user</text>
+    </g>
+  </g>
+  <!-- products_recipe -->
+  <g>
+    <rect x="520" y="430" width="360" height="134" rx="8" fill="#ffffff" stroke="#3a6ea5" stroke-width="1.6"/>
+    <rect x="520" y="430" width="360" height="34" rx="8" fill="#3a6ea5"/>
+    <text x="700" y="453" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">products_recipe  (BOM)</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="536" y="488">PK  id : bigint</text>
+      <text x="536" y="510">FK  product_id -&gt; product</text>
+      <text x="536" y="532">FK  material_id -&gt; rawmaterial</text>
+      <text x="536" y="554">     quantity_per_unit : numeric</text>
+    </g>
+  </g>
+  <!-- production_productionbatch -->
+  <g>
+    <rect x="1000" y="430" width="360" height="200" rx="8" fill="#ffffff" stroke="#3a6ea5" stroke-width="1.6"/>
+    <rect x="1000" y="430" width="360" height="34" rx="8" fill="#3a6ea5"/>
+    <text x="1180" y="453" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">production_productionbatch</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1016" y="488">PK  id : bigint</text>
+      <text x="1016" y="510">FK  product_id -&gt; product</text>
+      <text x="1016" y="532">     planned_qty : numeric</text>
+      <text x="1016" y="554">     actual_qty : numeric</text>
+      <text x="1016" y="576">     stage : varchar(20)</text>
+      <text x="1016" y="598">     schedule_date : date</text>
+      <text x="1016" y="620">FK  created_by_id -&gt; user</text>
+    </g>
+  </g>
+  <!-- suppliers_suppliermaterialprice -->
+  <g>
+    <rect x="1480" y="430" width="360" height="178" rx="8" fill="#ffffff" stroke="#3a6ea5" stroke-width="1.6"/>
+    <rect x="1480" y="430" width="360" height="34" rx="8" fill="#3a6ea5"/>
+    <text x="1660" y="453" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">suppliers_suppliermaterialprice</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1496" y="488">PK  id : bigint</text>
+      <text x="1496" y="510">FK  supplier_id -&gt; supplier</text>
+      <text x="1496" y="532">FK  material_id -&gt; rawmaterial</text>
+      <text x="1496" y="554">     unit_price : numeric</text>
+      <text x="1496" y="576">     availability : varchar(20)</text>
+      <text x="1496" y="598">     lead_time_days : integer</text>
+    </g>
+  </g>
+
+  <!-- ============ ROW 3 ============ -->
+  <!-- barcodes_barcodelog -->
+  <g>
+    <rect x="40" y="770" width="360" height="222" rx="8" fill="#ffffff" stroke="#5a7d9a" stroke-width="1.6"/>
+    <rect x="40" y="770" width="360" height="34" rx="8" fill="#5a7d9a"/>
+    <text x="220" y="793" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">barcodes_barcodelog</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="56" y="828">PK  id : bigint</text>
+      <text x="56" y="850">     barcode_value : varchar</text>
+      <text x="56" y="872">     scan_type : varchar(20)</text>
+      <text x="56" y="894">     action : varchar(20)</text>
+      <text x="56" y="916">     status : varchar(20)</text>
+      <text x="56" y="938">FK  product_id -&gt; product</text>
+      <text x="56" y="960">FK  raw_material_id -&gt; rawmaterial</text>
+      <text x="56" y="982">FK  scanned_by_id -&gt; user</text>
+    </g>
+  </g>
+  <!-- purchases_purchaseorderitem -->
+  <g>
+    <rect x="520" y="770" width="360" height="178" rx="8" fill="#ffffff" stroke="#5a7d9a" stroke-width="1.6"/>
+    <rect x="520" y="770" width="360" height="34" rx="8" fill="#5a7d9a"/>
+    <text x="700" y="793" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">purchases_purchaseorderitem</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="536" y="828">PK  id : bigint</text>
+      <text x="536" y="850">FK  purchase_order_id -&gt; PO</text>
+      <text x="536" y="872">FK  material_id -&gt; rawmaterial</text>
+      <text x="536" y="894">     quantity : numeric</text>
+      <text x="536" y="916">     unit_price : numeric</text>
+      <text x="536" y="938">     received_qty : numeric</text>
+    </g>
+  </g>
+  <!-- production_qualitycheck -->
+  <g>
+    <rect x="1000" y="770" width="360" height="178" rx="8" fill="#ffffff" stroke="#5a7d9a" stroke-width="1.6"/>
+    <rect x="1000" y="770" width="360" height="34" rx="8" fill="#5a7d9a"/>
+    <text x="1180" y="793" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">production_qualitycheck</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1016" y="828">PK  id : bigint</text>
+      <text x="1016" y="850">FK UK  batch_id -&gt; batch</text>
+      <text x="1016" y="872">FK  inspector_id -&gt; user</text>
+      <text x="1016" y="894">     result : varchar(10)</text>
+      <text x="1016" y="916">     moisture_pct : numeric</text>
+      <text x="1016" y="938">     foreign_matter : boolean</text>
+    </g>
+  </g>
+  <!-- suppliers_smslog -->
+  <g>
+    <rect x="1480" y="770" width="360" height="200" rx="8" fill="#ffffff" stroke="#5a7d9a" stroke-width="1.6"/>
+    <rect x="1480" y="770" width="360" height="34" rx="8" fill="#5a7d9a"/>
+    <text x="1660" y="793" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">suppliers_smslog</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1496" y="828">PK  id : bigint</text>
+      <text x="1496" y="850">FK  supplier_id -&gt; supplier</text>
+      <text x="1496" y="872">FK  material_id -&gt; rawmaterial</text>
+      <text x="1496" y="894">     phone : varchar(20)</text>
+      <text x="1496" y="916">     message : text</text>
+      <text x="1496" y="938">     status : varchar(10)</text>
+      <text x="1496" y="960">     sent_at : timestamptz</text>
+    </g>
+  </g>
+
+  <!-- ============ ROW 4 ============ -->
+  <!-- orders_order -->
+  <g>
+    <rect x="40" y="1110" width="360" height="222" rx="8" fill="#ffffff" stroke="#4a7c59" stroke-width="1.6"/>
+    <rect x="40" y="1110" width="360" height="34" rx="8" fill="#4a7c59"/>
+    <text x="220" y="1133" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">orders_order</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="56" y="1168">PK  id : bigint</text>
+      <text x="56" y="1190">     customer_name : varchar</text>
+      <text x="56" y="1212">FK  product_id -&gt; product</text>
+      <text x="56" y="1234">     quantity : numeric</text>
+      <text x="56" y="1256">     total_amount : numeric</text>
+      <text x="56" y="1278">     status : varchar(20)</text>
+      <text x="56" y="1300">     payment_status : varchar</text>
+      <text x="56" y="1322">FK  created_by_id -&gt; user</text>
+    </g>
+  </g>
+  <!-- purchases_purchaseorder -->
+  <g>
+    <rect x="520" y="1110" width="360" height="200" rx="8" fill="#ffffff" stroke="#4a7c59" stroke-width="1.6"/>
+    <rect x="520" y="1110" width="360" height="34" rx="8" fill="#4a7c59"/>
+    <text x="700" y="1133" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">purchases_purchaseorder</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="536" y="1168">PK  id : bigint</text>
+      <text x="536" y="1190">FK  supplier_id -&gt; supplier</text>
+      <text x="536" y="1212">     status : varchar(20)</text>
+      <text x="536" y="1234">     order_date : date</text>
+      <text x="536" y="1256">     expected_delivery : date</text>
+      <text x="536" y="1278">     total_amount : numeric</text>
+      <text x="536" y="1300">FK  created_by_id -&gt; user</text>
+    </g>
+  </g>
+  <!-- predictions_demandprediction -->
+  <g>
+    <rect x="1000" y="1110" width="360" height="200" rx="8" fill="#fff4e6" stroke="#d99536" stroke-width="1.8"/>
+    <rect x="1000" y="1110" width="360" height="34" rx="8" fill="#a05a00"/>
+    <text x="1180" y="1133" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">predictions_demandprediction</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1016" y="1168">PK  id : bigint</text>
+      <text x="1016" y="1190">FK  product_id -&gt; product</text>
+      <text x="1016" y="1212">     year : integer</text>
+      <text x="1016" y="1234">     month : integer</text>
+      <text x="1016" y="1256">     predicted_qty : numeric</text>
+      <text x="1016" y="1278">     confidence : integer</text>
+      <text x="1016" y="1300">     model_used : varchar(50)</text>
+    </g>
+  </g>
+  <!-- notifications_notification -->
+  <g>
+    <rect x="1480" y="1110" width="360" height="200" rx="8" fill="#ffffff" stroke="#4a7c59" stroke-width="1.6"/>
+    <rect x="1480" y="1110" width="360" height="34" rx="8" fill="#4a7c59"/>
+    <text x="1660" y="1133" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">notifications_notification</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="1496" y="1168">PK  id : bigint</text>
+      <text x="1496" y="1190">     type : varchar(22)</text>
+      <text x="1496" y="1212">     status : varchar(10)</text>
+      <text x="1496" y="1234">     category : varchar(10)</text>
+      <text x="1496" y="1256">     title : varchar(200)</text>
+      <text x="1496" y="1278">FK  material_id -&gt; rawmaterial</text>
+      <text x="1496" y="1300">FK  supplier_id -&gt; supplier</text>
+    </g>
+  </g>
+
+  <!-- ============ ROW 5 ============ -->
+  <!-- predictions_supplyprediction -->
+  <g>
+    <rect x="40" y="1450" width="360" height="178" rx="8" fill="#fff4e6" stroke="#d99536" stroke-width="1.8"/>
+    <rect x="40" y="1450" width="360" height="34" rx="8" fill="#a05a00"/>
+    <text x="220" y="1473" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">predictions_supplyprediction</text>
+    <g font-size="12.5" fill="#16263d">
+      <text x="56" y="1508">PK  id : bigint</text>
+      <text x="56" y="1530">FK  demand_prediction_id</text>
+      <text x="56" y="1552">FK  material_id -&gt; rawmaterial</text>
+      <text x="56" y="1574">     required_qty : numeric</text>
+      <text x="56" y="1596">     shortfall : numeric</text>
+      <text x="56" y="1618">FK  recommended_supplier_id</text>
+    </g>
+  </g>
+
+  <!-- ===== legend ===== -->
+  <g font-size="13" fill="#3a4a5e">
+    <rect x="520" y="1470" width="900" height="120" rx="10" fill="#ffffff" stroke="#9bb0c9" stroke-width="1.4"/>
+    <text x="540" y="1498" font-size="14" font-weight="700" fill="#16263d">Legend</text>
+    <text x="540" y="1524">PK = Primary Key      UK = Unique Key      FK = Foreign Key (-&gt; referenced table)</text>
+    <text x="540" y="1548">Thin gray lines connect each Foreign Key to the table it references.</text>
+    <rect x="540" y="1562" width="20" height="16" fill="#fff4e6" stroke="#d99536" stroke-width="1.6"/>
+    <text x="572" y="1576">Orange tables = AI / prediction (novelty) module</text>
+  </g>
+</svg>
