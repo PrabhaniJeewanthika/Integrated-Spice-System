@@ -41,6 +41,7 @@ RAW_MATERIALS = [
     {"name": "Cardamom Pods",       "unit": "kg",    "current_stock": 140,  "reorder_level": 30},
     {"name": "Dried Curry Leaves",  "unit": "kg",    "current_stock": 320,  "reorder_level": 60},
     {"name": "Tamarind",            "unit": "kg",    "current_stock": 220,  "reorder_level": 50},
+    {"name": "Garlic Powder",       "unit": "kg",    "current_stock": 80,   "reorder_level": 20},
     # Supporting materials
     {"name": "Salt",                "unit": "kg",    "current_stock": 2500, "reorder_level": 500},
     {"name": "Packaging Bags",      "unit": "units", "current_stock": 25000,"reorder_level": 5000},
@@ -75,113 +76,127 @@ PRODUCTS = [
 # ── BOM — kg of raw material per 1 unit (100g packet) of finished product ───
 # Quantities represent real processing ratios including ~8-12% loss factor.
 
+# Official BOM per 1 kg finished product (Paradise Spices & Herbs spec).
+# Stored as per 100g packet (÷10). Includes all processing/grinding losses.
+# "Chilli Powder" ingredient in blends → mapped to Dried Red Chillies (raw input).
+# "Cumin"/"Coriander" in blends → mapped to Cumin Seeds / Coriander Seeds.
 RECIPES = {
-    # P001: Chilli Powder — pure dried chillies ground
+    # P001: Chilli Powder — 1.12 kg dried chillies → 1 kg output
     "Chilli Powder": [
-        ("Dried Red Chillies", 0.110),
-        ("Salt",               0.005),
+        ("Dried Red Chillies", 0.112),
         ("Packaging Bags",     1),
     ],
-    # P002: Roasted Chilli Powder — dry-roasted before grinding
+    # P002: Roasted Chilli Powder — 1.18 kg (roasting loss)
     "Roasted Chilli Powder": [
-        ("Dried Red Chillies", 0.115),   # slightly more (roasting reduces weight)
-        ("Salt",               0.005),
+        ("Dried Red Chillies", 0.118),
         ("Packaging Bags",     1),
     ],
-    # P003: Chilli Flakes — coarse-cut, unground
+    # P003: Chilli Flakes — 1.10 kg (coarse cut, less loss)
     "Chilli Flakes": [
-        ("Dried Red Chillies", 0.108),
+        ("Dried Red Chillies", 0.110),
         ("Packaging Bags",     1),
     ],
-    # P004: Curry Powder — signature blend
+    # P004: Curry Powder — 9 spice blend, 1.11 kg total input
     "Curry Powder": [
-        ("Coriander Seeds",    0.032),
-        ("Cumin Seeds",        0.016),
-        ("Fennel Seeds",       0.011),
-        ("Mustard Seeds",      0.009),
-        ("Cinnamon",           0.006),
-        ("Dried Cloves",       0.004),
-        ("Cardamom Pods",      0.005),
-        ("Dried Curry Leaves", 0.006),
-        ("Salt",               0.003),
-        ("Packaging Bags",     1),
-    ],
-    # P005: Roasted Curry Powder — same blend, roasted
-    "Roasted Curry Powder": [
-        ("Coriander Seeds",    0.034),
+        ("Coriander Seeds",    0.039),
         ("Cumin Seeds",        0.017),
-        ("Fennel Seeds",       0.012),
-        ("Mustard Seeds",      0.009),
-        ("Cinnamon",           0.006),
-        ("Dried Cloves",       0.004),
-        ("Cardamom Pods",      0.005),
-        ("Dried Curry Leaves", 0.006),
-        ("Salt",               0.003),
-        ("Packaging Bags",     1),
-    ],
-    # P006: Meat Curry Powder — adds black pepper and chilli
-    "Meat Curry Powder": [
-        ("Coriander Seeds",    0.028),
-        ("Cumin Seeds",        0.013),
-        ("Fennel Seeds",       0.009),
-        ("Dried Black Pepper", 0.007),
-        ("Cinnamon",           0.004),
-        ("Dried Cloves",       0.003),
+        ("Fennel Seeds",       0.011),
+        ("Mustard Seeds",      0.006),
+        ("Cinnamon",           0.009),
+        ("Dried Cloves",       0.005),
         ("Cardamom Pods",      0.004),
-        ("Dried Curry Leaves", 0.005),
-        ("Dried Red Chillies", 0.012),
-        ("Salt",               0.003),
+        ("Dried Curry Leaves", 0.011),
+        ("Dried Turmeric",     0.009),
         ("Packaging Bags",     1),
     ],
-    # P007: Turmeric Powder — pure dried turmeric
+    # P005: Roasted Curry Powder — same blend roasted, 1.18 kg total input
+    "Roasted Curry Powder": [
+        ("Coriander Seeds",    0.041),
+        ("Cumin Seeds",        0.018),
+        ("Fennel Seeds",       0.012),
+        ("Mustard Seeds",      0.006),
+        ("Cinnamon",           0.009),
+        ("Dried Cloves",       0.005),
+        ("Cardamom Pods",      0.004),
+        ("Dried Curry Leaves", 0.012),
+        ("Dried Turmeric",     0.011),
+        ("Packaging Bags",     1),
+    ],
+    # P006: Meat Curry Powder — 10 ingredients, 1.25 kg total input
+    "Meat Curry Powder": [
+        ("Coriander Seeds",    0.029),
+        ("Cumin Seeds",        0.014),
+        ("Fennel Seeds",       0.009),
+        ("Dried Black Pepper", 0.017),
+        ("Cinnamon",           0.008),
+        ("Dried Cloves",       0.006),
+        ("Cardamom Pods",      0.004),
+        ("Dried Curry Leaves", 0.009),
+        ("Dried Red Chillies", 0.018),
+        ("Dried Turmeric",     0.011),
+        ("Packaging Bags",     1),
+    ],
+    # P007: Turmeric Powder — 1.15 kg dried turmeric → 1 kg output
     "Turmeric Powder": [
-        ("Dried Turmeric",     0.112),
+        ("Dried Turmeric",     0.115),
         ("Packaging Bags",     1),
     ],
-    # P008: Black Pepper Powder
+    # P008: Black Pepper Powder — 1.05 kg → 1 kg output
     "Black Pepper Powder": [
-        ("Dried Black Pepper", 0.110),
+        ("Dried Black Pepper", 0.105),
         ("Packaging Bags",     1),
     ],
-    # P009–P015: Whole / minimally processed spices
+    # P009: Coriander Powder — 1.06 kg seeds → 1 kg output
     "Coriander": [
-        ("Coriander Seeds",    0.108),
+        ("Coriander Seeds",    0.106),
         ("Packaging Bags",     1),
     ],
+    # P010: Cumin Powder — 1.07 kg seeds → 1 kg output
     "Cumin": [
-        ("Cumin Seeds",        0.108),
+        ("Cumin Seeds",        0.107),
         ("Packaging Bags",     1),
     ],
+    # P011: Fennel Powder — 1.08 kg seeds → 1 kg output
     "Fennel": [
         ("Fennel Seeds",       0.108),
         ("Packaging Bags",     1),
     ],
+    # P012: Cinnamon Powder — 1.12 kg cinnamon quills → 1 kg output
     "Cinnamon": [
-        ("Cinnamon",           0.110),
+        ("Cinnamon",           0.112),
         ("Packaging Bags",     1),
     ],
+    # P013: Cloves Powder — 1.09 kg dried cloves → 1 kg output
     "Cloves": [
-        ("Dried Cloves",       0.110),
+        ("Dried Cloves",       0.109),
         ("Packaging Bags",     1),
     ],
+    # P014: Cardamom Powder — 1.25 kg pods → 1 kg output (high shell loss)
     "Cardamom": [
-        ("Cardamom Pods",      0.110),
+        ("Cardamom Pods",      0.125),
         ("Packaging Bags",     1),
     ],
+    # P015: Mustard Powder — 1.06 kg seeds → 1 kg output
     "Mustard Seeds": [
-        ("Mustard Seeds",      0.108),
+        ("Mustard Seeds",      0.106),
         ("Packaging Bags",     1),
     ],
-    # P016: Tamarind Mix
+    # P016: Tamarind Mix — 7 ingredients, 1.16 kg total input
     "Tamarind Mix": [
-        ("Tamarind",           0.080),
-        ("Salt",               0.015),
-        ("Dried Red Chillies", 0.008),
+        ("Tamarind",           0.060),
+        ("Dried Red Chillies", 0.022),
+        ("Salt",               0.017),
+        ("Cumin Seeds",        0.006),
+        ("Coriander Seeds",    0.006),
+        ("Dried Black Pepper", 0.003),
+        ("Garlic Powder",      0.002),
         ("Packaging Bags",     1),
     ],
-    # P017: Curry Leaves Powder (bottle)
+    # P017: Curry Leaves Powder — 3 ingredients, 1.15 kg total input (glass bottle)
     "Curry Leaves Powder": [
-        ("Dried Curry Leaves", 0.090),
+        ("Dried Curry Leaves", 0.105),
+        ("Cumin Seeds",        0.006),
+        ("Dried Black Pepper", 0.004),
         ("Glass Bottles",      1),
     ],
 }
