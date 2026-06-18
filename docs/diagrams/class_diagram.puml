@@ -1,0 +1,461 @@
+@startuml Integrated_Spice_System_Class_Diagram
+
+' ============= User & Authentication =============
+class User {
+    - id: BigInt {PK}
+    - username: String {unique}
+    - password: String
+    - email: EmailField
+    - first_name: String
+    - last_name: String
+    - role: Enum
+    - mfa_enabled: Boolean
+    - mfa_secret: String
+    - is_staff: Boolean
+    - is_active: Boolean
+    - date_joined: DateTime
+    - failed_login_count: Integer
+    - locked_until: DateTime
+    --
+    + is_admin(): Boolean
+    + is_locked(): Boolean
+    + record_failed_login(): void
+    + clear_login_failures(): void
+}
+
+enum UserRole {
+    ADMIN
+    PRODUCTION_STAFF
+    ORDER_MANAGER
+}
+
+class ActivityLog {
+    - id: BigInt {PK}
+    - user: User {FK}
+    - username: String
+    - action: Enum
+    - detail: String
+    - ip_address: IPAddress
+    - user_agent: String
+    - created_at: DateTime
+    --
+    + log(action, user, detail, request): void
+}
+
+class SystemConfig {
+    - id: BigInt {PK, Singleton}
+    - company_name: String
+    - company_address: Text
+    - timezone: String
+    - currency: String
+    - maintenance_mode: Boolean
+    - pw_min_length: Integer
+    - sms_enabled: Boolean
+    - sms_provider: String
+    - email_enabled: Boolean
+    - updated_at: DateTime
+}
+
+' ============= Raw Materials =============
+class RawMaterial {
+    - id: BigInt {PK}
+    - name: String {unique}
+    - barcode: String {unique}
+    - unit: Enum
+    - category: Enum
+    - description: Text
+    - current_stock: Decimal
+    - reorder_level: Decimal
+    - safety_stock: Decimal
+    - expiry_date: Date
+    - created_at: DateTime
+    - updated_at: DateTime
+    --
+    + is_low_stock(): Boolean
+    + update_stock(quantity, type): void
+}
+
+enum MaterialUnit {
+    KG
+    G
+    L
+    ML
+    UNITS
+    BAGS
+}
+
+enum MaterialCategory {
+    WHOLE_SPICE
+    GROUND_SPICE
+    HERB
+    SEED
+    BLEND
+    ADDITIVE
+    PACKAGING
+    OTHER
+}
+
+class RawMaterialMovement {
+    - id: BigInt {PK}
+    - material: RawMaterial {FK}
+    - movement_type: Enum
+    - quantity: Decimal
+    - date: Date
+    - reason: String
+    - recorded_by: User {FK}
+    - created_at: DateTime
+}
+
+enum MovementType {
+    IN
+    OUT
+    ADJUSTMENT
+    TRANSFER
+}
+
+' ============= Products =============
+class Product {
+    - id: BigInt {PK}
+    - name: String {unique}
+    - barcode: String {unique}
+    - category: Enum
+    - description: Text
+    - unit: Enum
+    - selling_price: Decimal
+    - cost_price: Decimal
+    - current_stock: Decimal
+    - min_stock_level: Decimal
+    - image: ImageField
+    - created_at: DateTime
+    - updated_at: DateTime
+    --
+    + profit_margin(): Decimal
+    + is_low_stock(): Boolean
+}
+
+enum ProductCategory {
+    CURRY_POWDER
+    WHOLE_SPICE
+    CHILLI
+    HERB
+    SEED
+    BLEND
+    OTHER
+}
+
+enum ProductUnit {
+    KG
+    G
+    PACKETS
+    BOTTLES
+    JARS
+    UNITS
+}
+
+class Recipe {
+    - id: BigInt {PK}
+    - product: Product {FK}
+    - material: RawMaterial {FK}
+    - quantity_per_unit: Decimal
+    --
+    + calculate_material_cost(): Decimal
+}
+
+' ============= Suppliers =============
+class Supplier {
+    - id: BigInt {PK}
+    - name: String {unique}
+    - phone: String
+    - email: EmailField
+    - address: Text
+    - reliability_score: Decimal
+    - is_active: Boolean
+    - notes: Text
+    - created_at: DateTime
+    - updated_at: DateTime
+    --
+    + rank_for_material(material): Decimal
+}
+
+class SupplierMaterialPrice {
+    - id: BigInt {PK}
+    - supplier: Supplier {FK}
+    - material: RawMaterial {FK}
+    - unit_price: Decimal
+    - availability: Enum
+    - lead_time_days: Integer
+    - updated_at: DateTime
+    --
+    + is_available(): Boolean
+}
+
+enum Availability {
+    IN_STOCK
+    LIMITED
+    OUT_OF_STOCK
+}
+
+class SMSLog {
+    - id: BigInt {PK}
+    - supplier: Supplier {FK}
+    - material: RawMaterial {FK}
+    - phone: String
+    - message: Text
+    - status: Enum
+    - error_message: Text
+    - sent_at: DateTime
+}
+
+enum SMSStatus {
+    SENT
+    FAILED
+    PENDING
+}
+
+' ============= Production =============
+class ProductionBatch {
+    - id: BigInt {PK}
+    - product: Product {FK}
+    - planned_qty: Decimal
+    - actual_qty: Decimal
+    - stage: Enum
+    - schedule_date: Date
+    - notes: Text
+    - started_at: DateTime
+    - completed_at: DateTime
+    - created_by: User {FK}
+    --
+    + is_active(): Boolean
+    + next_stage(): Enum
+    + advance_stage(): void
+    + complete(): void
+}
+
+enum ProductionStage {
+    MIXING
+    PACKAGING
+    QUALITY_CHECK
+    COMPLETED
+    CANCELLED
+}
+
+class QualityCheck {
+    - id: BigInt {PK}
+    - batch: ProductionBatch {FK, unique}
+    - inspector: User {FK}
+    - result: Enum
+    - color_grade: Enum
+    - aroma_grade: Enum
+    - texture_grade: Enum
+    - moisture_pct: Decimal
+    - foreign_matter: Boolean
+    - notes: Text
+    - checked_at: DateTime
+    - updated_at: DateTime
+    --
+    + is_passed(): Boolean
+}
+
+enum QCResult {
+    PENDING
+    PASS
+    FAIL
+    REJECTED
+}
+
+enum Grade {
+    A
+    B
+    C
+    D
+}
+
+' ============= Orders =============
+class Order {
+    - id: BigInt {PK}
+    - customer_name: String
+    - customer_phone: String
+    - customer_email: EmailField
+    - product: Product {FK}
+    - quantity: Decimal
+    - unit_price: Decimal
+    - total_amount: Decimal
+    - status: Enum
+    - payment_status: Enum
+    - payment_amount: Decimal
+    - order_date: Date
+    - delivery_date: Date
+    - shipping_address: Text
+    - notes: Text
+    - created_by: User {FK}
+    - created_at: DateTime
+    - updated_at: DateTime
+    --
+    + calculate_total(): Decimal
+    + is_fulfilled(): Boolean
+}
+
+enum OrderStatus {
+    PENDING
+    CONFIRMED
+    FULFILLED
+    CANCELLED
+}
+
+enum PaymentStatus {
+    UNPAID
+    PARTIAL
+    PAID
+    REFUNDED
+}
+
+' ============= Purchases =============
+class PurchaseOrder {
+    - id: BigInt {PK}
+    - supplier: Supplier {FK}
+    - status: Enum
+    - order_date: Date
+    - expected_delivery: Date
+    - actual_delivery: Date
+    - total_amount: Decimal
+    - notes: Text
+    - created_by: User {FK}
+    - created_at: DateTime
+    - updated_at: DateTime
+    --
+    + calculate_total(): Decimal
+    + mark_received(): void
+}
+
+enum PurchaseOrderStatus {
+    DRAFT
+    SENT
+    CONFIRMED
+    RECEIVED
+    CANCELLED
+}
+
+class PurchaseOrderItem {
+    - id: BigInt {PK}
+    - purchase_order: PurchaseOrder {FK}
+    - material: RawMaterial {FK}
+    - quantity: Decimal
+    - unit_price: Decimal
+    - received_qty: Decimal
+    --
+    + calculate_line_total(): Decimal
+}
+
+' ============= Predictions =============
+class DemandPrediction {
+    - id: BigInt {PK}
+    - product: Product {FK}
+    - year: Integer
+    - month: Integer
+    - predicted_qty: Decimal
+    - actual_qty: Decimal
+    - confidence: Integer
+    - model_used: String
+    - history_used: JSONB
+    - created_at: DateTime
+    --
+    + month_label(): String
+    + mape(): Decimal
+    + calculate_accuracy(): Decimal
+}
+
+class SupplyPrediction {
+    - id: BigInt {PK}
+    - demand_prediction: DemandPrediction {FK}
+    - material: RawMaterial {FK}
+    - required_qty: Decimal
+    - current_stock: Decimal
+    - shortfall: Decimal
+    - recommended_supplier: Supplier {FK}
+    - created_at: DateTime
+    --
+    + needs_procurement(): Boolean
+}
+
+' ============= Notifications & Barcodes =============
+class Notification {
+    - id: BigInt {PK}
+    - type: Enum
+    - status: Enum
+    - category: Enum
+    - title: String
+    - message: Text
+    - recipient_name: String
+    - material: RawMaterial {FK}
+    - supplier: Supplier {FK}
+    - sms_to: String
+    - sent_at: DateTime
+    - email_to: EmailField
+    - email_sent_at: DateTime
+    - created_at: DateTime
+    - read_at: DateTime
+    --
+    + mark_as_read(): void
+    + send(): void
+}
+
+class BarcodeLog {
+    - id: BigInt {PK}
+    - barcode_value: String
+    - scan_type: Enum
+    - action: Enum
+    - status: Enum
+    - product: Product {FK}
+    - raw_material: RawMaterial {FK}
+    - quantity: Decimal
+    - notes: Text
+    - device_info: String
+    - scanned_by: User {FK}
+    - scanned_at: DateTime
+}
+
+' ============= Relationships =============
+User "1" -- "0..*" ActivityLog : logs
+User "1" -- "0..*" RawMaterialMovement : records
+User "1" -- "0..*" ProductionBatch : creates
+User "1" -- "0..*" QualityCheck : inspects
+User "1" -- "0..*" Order : creates
+User "1" -- "0..*" PurchaseOrder : creates
+User "1" -- "0..*" BarcodeLog : scans
+User -- UserRole : has
+
+RawMaterial "1" -- "0..*" RawMaterialMovement : tracks
+RawMaterial "1" -- "0..*" Recipe : "used in"
+RawMaterial "1" -- "0..*" SupplierMaterialPrice : "priced by"
+RawMaterial "1" -- "0..*" PurchaseOrderItem : ordered
+RawMaterial "1" -- "0..*" SupplyPrediction : predicts
+RawMaterial -- MaterialUnit : measured_in
+RawMaterial -- MaterialCategory : categorized_as
+
+Product "1" -- "0..*" Recipe : requires
+Product "1" -- "0..*" ProductionBatch : "produced in"
+Product "1" -- "0..*" Order : sold
+Product "1" -- "0..*" DemandPrediction : forecasts
+Product -- ProductCategory : categorized_as
+Product -- ProductUnit : measured_in
+
+Supplier "1" -- "0..*" SupplierMaterialPrice : offers
+Supplier "1" -- "0..*" SMSLog : receives
+Supplier "1" -- "0..*" PurchaseOrder : fulfills
+Supplier "1" -- "0..*" SupplyPrediction : recommended
+
+ProductionBatch "1" -- "1" QualityCheck : undergoes
+ProductionBatch -- ProductionStage : in_stage
+
+QualityCheck -- QCResult : has_result
+QualityCheck -- Grade : graded_as
+
+Order -- OrderStatus : has_status
+Order -- PaymentStatus : payment_status
+
+PurchaseOrder "1" -- "0..*" PurchaseOrderItem : contains
+PurchaseOrder -- PurchaseOrderStatus : has_status
+
+DemandPrediction "1" -- "0..*" SupplyPrediction : generates
+
+@enduml
