@@ -1,9 +1,9 @@
 {
-  "best_model": "LightGBM",
-  "mape": 33.14,
-  "mae": 64.01,
+  "best_model": "XGBoost",
+  "mape": 30.17,
+  "mae": 83.65,
   "model_type": "tabular",
   "trained_on": "2026-05-01",
   "n_products": 17,
-  "n_months": 24
+  "n_months": 36
 }

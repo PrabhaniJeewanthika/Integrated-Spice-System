@@ -16,7 +16,7 @@ import {
   FiAlertCircle, FiAlertTriangle, FiCheckCircle,
   FiBarChart2, FiCalendar, FiAward, FiCpu, FiActivity,
   FiTarget, FiEdit2, FiRefreshCw, FiDownload,
-  FiTrash2,
+  FiTrash2, FiLayers, FiZap, FiInfo,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
@@ -375,7 +375,7 @@ export default function PredictionsPage() {
     <VStack align="stretch" spacing={0}>
       <PageHeader
         title="Demand Prediction"
-        description="ML-powered demand forecasting using Prophet, XGBoost, and Random Forest"
+        description="3-layer AI pipeline: auto-selected ML model (LightGBM · XGBoost · Prophet) + EWMA seasonal intelligence + Gemini AI fine-tuning — built for Sri Lanka's spice market"
       >
         {modelInfo && (
           <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
@@ -391,12 +391,14 @@ export default function PredictionsPage() {
               {modelInfo.mape && (
                 <>
                   <Divider orientation="vertical" h="28px" />
-                  <Box>
-                    <Text fontSize="xs" color={muted}>MAPE</Text>
+                  <Tooltip label="MAPE = Mean Absolute Percentage Error. Lower is better. Under 10% = Excellent, 10–20% = Good, 20–35% = Acceptable." hasArrow fontSize="xs" maxW="220px">
+                  <Box cursor="help">
+                    <Text fontSize="xs" color={muted}>Forecast Error (MAPE)</Text>
                     <Badge colorScheme={mapeColor(modelInfo.mape)} borderRadius="md" px={2}>
-                      {modelInfo.mape}%
+                      {modelInfo.mape}% — {mapeGrade(modelInfo.mape)}
                     </Badge>
                   </Box>
+                  </Tooltip>
                 </>
               )}
               {modelInfo.trained_on && (
@@ -419,7 +421,7 @@ export default function PredictionsPage() {
           {[
             { label: "Forecast",       icon: FiTarget },
             { label: "Product Ranking", icon: FiBarChart2 },
-            { label: "ML Analysis",    icon: FiActivity },
+            { label: "How It Works",   icon: FiLayers },
             { label: "Accuracy",       icon: FiAward },
           ].map((t, i) => (
             <Tab key={t.label} fontSize="sm" fontWeight="600">
@@ -483,22 +485,31 @@ export default function PredictionsPage() {
                       </HStack>
                       <HStack mt={2} spacing={2} flexWrap="wrap">
                         <TrendBadge history={result.history_used || []} />
-                        <Badge colorScheme="purple" variant="subtle" borderRadius="md" px={2}>
-                          {result.model_used}
-                        </Badge>
+                        <Tooltip label={`AI layers active: ${result.model_used}. Each layer refines the forecast — ML provides the base, EWMA adds seasonal intelligence, Gemini AI fine-tunes with market context.`} hasArrow fontSize="xs" maxW="260px">
+                          <Badge colorScheme="purple" variant="subtle" borderRadius="md" px={2} cursor="help">
+                            {result.model_used}
+                          </Badge>
+                        </Tooltip>
                       </HStack>
                     </Box>
+                    <Tooltip label={`Confidence ${result.confidence}%: estimated reliability based on months of historical data and model accuracy. 80%+ is reliable; below 50% means limited history.`} hasArrow placement="left" fontSize="xs" maxW="220px">
                     <CircularProgress value={result.confidence} color="blue.400"
                       trackColor={circleTrack} size="72px" thickness="8px">
                       <CircularProgressLabel fontSize="xs" fontWeight="700" color="blue.500">
                         {result.confidence}%
                       </CircularProgressLabel>
                     </CircularProgress>
+                    </Tooltip>
                   </Flex>
                   <Text fontSize="10px" fontWeight="700" color={muted} textTransform="uppercase" mb={1}>
                     12-Month History + Forecast
                   </Text>
                   <SparkLine history={result.history_used || []} predicted={result.predicted_qty} w={320} h={64} />
+                  <HStack spacing={4} mt={1.5}>
+                    <HStack spacing={1}><Box w="16px" h="2px" bg="#3B82F6" borderRadius="full" /><Text fontSize="10px" color={muted}>Historical sales</Text></HStack>
+                    <HStack spacing={1}><Box w="12px" borderTopWidth="1.5px" borderStyle="dashed" borderColor="#F97316" /><Text fontSize="10px" color={muted}>Projected</Text></HStack>
+                    <HStack spacing={1}><Box w="8px" h="8px" borderRadius="full" bg="#F97316" /><Text fontSize="10px" color={muted}>This month</Text></HStack>
+                  </HStack>
                 </SectionCard>
               ) : (
                 <Flex bg={panelBg} borderRadius="xl" borderWidth="1px" borderColor={border}
@@ -757,13 +768,91 @@ export default function PredictionsPage() {
             )}
           </TabPanel>
 
-          {/* ══ ML ANALYSIS TAB ════════════════════════════════════════════ */}
+          {/* ══ HOW IT WORKS TAB ═══════════════════════════════════════════ */}
           <TabPanel p={0}>
             <VStack align="stretch" spacing={5}>
-              {/* Section 1: Model Descriptions */}
+
+              {/* ── 3-Layer Pipeline Architecture ──────────────────────────── */}
+              <Box>
+                <HStack spacing={2} mb={4}>
+                  <Box as={FiLayers} color="blue.500" size="18px" />
+                  <Text fontWeight="700" fontSize="sm" color={nameColor}>How the Prediction Engine Works</Text>
+                  <Badge colorScheme="blue" borderRadius="full" fontSize="10px" px={2}>3-Layer Hybrid AI</Badge>
+                </HStack>
+                <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
+                  {[
+                    {
+                      num: 1, label: "ML Model Tournament", color: "blue", icon: FiCpu,
+                      desc: "6 models compete: Ridge, Random Forest, XGBoost, LightGBM, Prophet, and SARIMA. Each is trained on your order history and evaluated on a 3-month holdout. The model with the lowest MAPE (forecast error) is automatically selected.",
+                      weight: "70% weight in the final blend",
+                    },
+                    {
+                      num: 2, label: "EWMA + Seasonal Intelligence", color: "green", icon: FiActivity,
+                      desc: "Exponential Weighted Moving Average (α=0.3) smooths the 12-month history. It also blends in 3-year same-month averages, applies Sri Lankan festival demand boosts (April +35%, Dec +30%, Nov +18%), and adjusts for short-term sales trends.",
+                      weight: "30% blend — 100% if no ML model trained yet",
+                    },
+                    {
+                      num: 3, label: "Gemini AI Fine-Tuning", color: "purple", icon: FiZap,
+                      desc: "Google Gemini 1.5 Flash reads the sales time series and Sri Lankan cultural calendar, then reasons about market context to produce an additional forecast that fine-tunes the result. Gracefully skipped if no API key is set.",
+                      weight: "+5% confidence boost when active",
+                    },
+                  ].map(layer => (
+                    <Box key={layer.num} bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
+                      p={4} boxShadow="sm" borderTopWidth="3px" borderTopColor={`${layer.color}.400`}>
+                      <HStack spacing={2} mb={2}>
+                        <Center w="22px" h="22px" borderRadius="md" bg={`${layer.color}.100`} flexShrink={0}>
+                          <Text fontSize="10px" fontWeight="800" color={`${layer.color}.600`}>{layer.num}</Text>
+                        </Center>
+                        <Box as={layer.icon} color={`${layer.color}.500`} size="14px" />
+                        <Text fontWeight="700" fontSize="xs" color={nameColor}>{layer.label}</Text>
+                      </HStack>
+                      <Text fontSize="xs" color={muted} lineHeight={1.6} mb={2}>{layer.desc}</Text>
+                      <Badge colorScheme={layer.color} variant="subtle" borderRadius="full" fontSize="9px" px={2}>
+                        {layer.weight}
+                      </Badge>
+                    </Box>
+                  ))}
+                </SimpleGrid>
+                <Box mt={4} bg={panelBg} borderRadius="lg" p={4} borderWidth="1px" borderColor={border}>
+                  <Text fontSize="xs" fontWeight="700" color={muted} textTransform="uppercase" mb={2}>Final Prediction Formula</Text>
+                  <HStack spacing={2} flexWrap="wrap" align="center">
+                    <Text fontFamily="mono" fontSize="xs" fontWeight="700" color="blue.500">Final = 70% × ML</Text>
+                    <Text color={muted} fontSize="sm">+</Text>
+                    <Text fontFamily="mono" fontSize="xs" fontWeight="700" color="green.500">30% × EWMA</Text>
+                    <Text color={muted} fontSize="xs">→ optionally refined by</Text>
+                    <Text fontFamily="mono" fontSize="xs" fontWeight="700" color="purple.500">80% × above + 20% × Gemini</Text>
+                  </HStack>
+                  <Text fontSize="10px" color={muted} mt={1.5}>
+                    If no ML model has been trained yet, EWMA+Seasonal provides the full forecast as a reliable domain-aware baseline.
+                  </Text>
+                </Box>
+              </Box>
+
+              {/* ── Novelty Callout ─────────────────────────────────────────── */}
+              <Alert status="info" borderRadius="xl" borderWidth="1px" borderColor="blue.200" alignItems="flex-start">
+                <Box as={FiAward} color="blue.500" mt={1} mr={3} flexShrink={0} size="18px" />
+                <Box>
+                  <Text fontWeight="700" fontSize="sm" color={nameColor} mb={2}>What Makes This System Novel</Text>
+                  <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={2}>
+                    {[
+                      { icon: "🏆", text: "Auto-model tournament — no manual model selection; the best algorithm wins automatically every time you retrain" },
+                      { icon: "🌏", text: "Sri Lanka-specific domain encoding — Sinhala/Tamil New Year, Deepavali, Esala Perahera, and monsoon seasons are mathematically baked into the seasonal layer" },
+                      { icon: "🤖", text: "LLM augmentation — Gemini AI reasons over cultural context, not just numbers; it's a language model that understands spice market narratives" },
+                      { icon: "📦", text: "BOM-linked supply planning — forecast instantly computes material requirements via Bill of Materials and flags critical stock shortfalls with recommended suppliers" },
+                    ].map(item => (
+                      <HStack key={item.text} align="flex-start" spacing={2}>
+                        <Text fontSize="sm" flexShrink={0}>{item.icon}</Text>
+                        <Text fontSize="xs" color={muted} lineHeight={1.5}>{item.text}</Text>
+                      </HStack>
+                    ))}
+                  </SimpleGrid>
+                </Box>
+              </Alert>
+
+              {/* Section: Model Descriptions */}
               <Box>
                 <Text fontWeight="700" fontSize="sm" color={nameColor} mb={3}>
-                  Prediction Models
+                  The 6 Competing Models
                 </Text>
                 <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={3}>
                   {Object.entries(MODEL_DESCRIPTIONS).map(([name, info]) => (
