@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import date, timedelta
 
 from django.db.models import Sum, Count, Max
+from django.db.models.deletion import ProtectedError
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -21,6 +22,36 @@ class ProductViewSet(viewsets.ModelViewSet):
         if self.action == "destroy":
             return [IsAdmin()]
         return super().get_permissions()
+
+    def destroy(self, request, *args, **kwargs):
+        product = self.get_object()
+        force = request.query_params.get("force", "false").lower() == "true"
+
+        if force:
+            product.orders.all().delete()
+            product.batches.all().delete()
+
+        try:
+            if product.image:
+                product.image.delete(save=False)
+            product.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except ProtectedError:
+            orders_count = product.orders.count()
+            batches_count = product.batches.count()
+            reasons = []
+            if orders_count:
+                reasons.append(f"{orders_count} order(s)")
+            if batches_count:
+                reasons.append(f"{batches_count} production batch(es)")
+            return Response(
+                {
+                    "detail": f"Cannot delete '{product.name}' — it is referenced by {' and '.join(reasons)}. Remove those records first.",
+                    "orders_count": orders_count,
+                    "batches_count": batches_count,
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
 
     @action(detail=True, methods=["post"], url_path="image",
             parser_classes=[MultiPartParser, FormParser])

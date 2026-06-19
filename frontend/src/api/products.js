@@ -7,6 +7,7 @@ export const productsApi = {
   create:           (data)        => api.post("/products/", data, data instanceof FormData ? multipart : {}),
   update:           (id, data)    => api.patch(`/products/${id}/`, data, data instanceof FormData ? multipart : {}),
   remove:           (id)          => api.delete(`/products/${id}/`),
+  forceRemove:      (id)          => api.delete(`/products/${id}/?force=true`),
   uploadImage:      (id, file)    => {
     const fd = new FormData();
     fd.append("image", file);

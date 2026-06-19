@@ -233,7 +233,8 @@ export default function ProductsPage() {
   const [uploading,    setUploading]    = useState(false);
 
   // Delete
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteTarget,  setDeleteTarget]  = useState(null);
+  const [forceBlocked,  setForceBlocked]  = useState(null); // { orders_count, batches_count }
 
   // Stock adjust
   const [adjustTarget, setAdjustTarget] = useState(null);
@@ -400,6 +401,7 @@ export default function ProductsPage() {
 
   function openDelete(prod) {
     setDeleteTarget(prod);
+    setForceBlocked(null);
     deleteDialog.onOpen();
   }
 
@@ -411,7 +413,27 @@ export default function ProductsPage() {
       deleteDialog.onClose();
       loadProducts();
     } catch (err) {
-      toast({ title: drfError(err, "Failed to delete product"), status: "error", duration: 4000, isClosable: true });
+      if (err?.response?.status === 409) {
+        const d = err.response.data;
+        setForceBlocked({ orders_count: d.orders_count || 0, batches_count: d.batches_count || 0 });
+      } else {
+        toast({ title: drfError(err, "Failed to delete product"), status: "error", duration: 4000, isClosable: true });
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmForceDelete() {
+    setSaving(true);
+    try {
+      await productsApi.forceRemove(deleteTarget.id);
+      toast({ title: `"${deleteTarget.name}" and all related records deleted`, status: "info", duration: 3000 });
+      deleteDialog.onClose();
+      setForceBlocked(null);
+      loadProducts();
+    } catch (err) {
+      toast({ title: drfError(err, "Force delete failed"), status: "error", duration: 4000, isClosable: true });
     } finally {
       setSaving(false);
     }
@@ -1087,18 +1109,41 @@ export default function ProductsPage() {
       </Modal>
 
       {/* ── Delete Confirmation ───────────────────────────────────────────────── */}
-      <AlertDialog isOpen={deleteDialog.isOpen} onClose={deleteDialog.onClose}
+      <AlertDialog isOpen={deleteDialog.isOpen} onClose={() => { deleteDialog.onClose(); setForceBlocked(null); }}
         leastDestructiveRef={deleteCancelRef} isCentered>
         <AlertDialogOverlay backdropFilter="blur(4px)">
           <AlertDialogContent borderRadius="16px">
-            <AlertDialogHeader fontSize="md" fontWeight="700">Delete Product</AlertDialogHeader>
+            <AlertDialogHeader fontSize="md" fontWeight="700">
+              {forceBlocked ? "Force Delete Product" : "Delete Product"}
+            </AlertDialogHeader>
             <AlertDialogBody fontSize="sm">
-              Are you sure you want to delete <strong>{deleteTarget?.name}</strong>?
-              This cannot be undone. Any linked production batches and order history will be affected.
+              {forceBlocked ? (
+                <VStack align="start" spacing={3}>
+                  <Box p={3} bg="red.50" borderRadius="md" border="1px solid" borderColor="red.200" w="full">
+                    <Text fontWeight="700" color="red.700" mb={1}>⚠ This product has linked records:</Text>
+                    {forceBlocked.orders_count > 0 && (
+                      <Text color="red.600">• {forceBlocked.orders_count} order(s) will be permanently deleted</Text>
+                    )}
+                    {forceBlocked.batches_count > 0 && (
+                      <Text color="red.600">• {forceBlocked.batches_count} production batch(es) will be permanently deleted</Text>
+                    )}
+                  </Box>
+                  <Text>Are you sure you want to force delete <strong>{deleteTarget?.name}</strong> along with all linked records? <strong>This cannot be undone.</strong></Text>
+                </VStack>
+              ) : (
+                <>Are you sure you want to delete <strong>{deleteTarget?.name}</strong>?
+                This cannot be undone.</>
+              )}
             </AlertDialogBody>
             <AlertDialogFooter gap={3}>
-              <Button ref={deleteCancelRef} onClick={deleteDialog.onClose} size="sm">Cancel</Button>
-              <Button colorScheme="red" onClick={confirmDelete} isLoading={saving} size="sm">Delete</Button>
+              <Button ref={deleteCancelRef} onClick={() => { deleteDialog.onClose(); setForceBlocked(null); }} size="sm">Cancel</Button>
+              {forceBlocked ? (
+                <Button colorScheme="red" onClick={confirmForceDelete} isLoading={saving} size="sm">
+                  Force Delete Everything
+                </Button>
+              ) : (
+                <Button colorScheme="red" onClick={confirmDelete} isLoading={saving} size="sm">Delete</Button>
+              )}
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialogOverlay>

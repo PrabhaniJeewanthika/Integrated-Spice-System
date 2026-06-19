@@ -44,6 +44,13 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        if next_stage == ProductionBatch.Stage.COMPLETED:
+            if not hasattr(request.user, 'role') or request.user.role != "Admin":
+                return Response(
+                    {"detail": "Only Admin can mark a production batch as completed."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
         with transaction.atomic():
             if next_stage == ProductionBatch.Stage.COMPLETED:
                 from decimal import Decimal, InvalidOperation

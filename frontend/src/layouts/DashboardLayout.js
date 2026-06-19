@@ -564,8 +564,9 @@ export default function DashboardLayout() {
           as="aside"
           w={SIDEBAR_W}
           flexShrink={0}
-          position="sticky"
+          position="fixed"
           top={0}
+          left={0}
           h="100vh"
           zIndex={10}
           boxShadow="4px 0 24px rgba(0,0,0,0.25)"
@@ -592,7 +593,7 @@ export default function DashboardLayout() {
       </Drawer>
 
       {/* ── Main Area ────────────────────────────────────────────────── */}
-      <Flex direction="column" flex="1" minW={0}>
+      <Flex direction="column" flex="1" minW={0} ml={isDesktop ? SIDEBAR_W : 0}>
         {/* ── Topbar ─────────────────────────────────────────────────── */}
         <Flex
           as="header"

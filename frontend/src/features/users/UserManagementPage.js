@@ -22,7 +22,7 @@ import {
 import PageHeader from "../../components/PageHeader";
 import ConfirmDialog from "../../components/ConfirmDialog";
 
-const ROLE_OPTIONS  = ["Admin", "Production Staff", "Order Manager"];
+const ROLE_OPTIONS  = ["Production Staff", "Order Manager"];
 const ROLE_COLORS   = { Admin: "green", "Production Staff": "blue", "Order Manager": "orange" };
 const BLANK_FORM    = { first_name: "", last_name: "", username: "", email: "", password: "", role: "Production Staff" };
 

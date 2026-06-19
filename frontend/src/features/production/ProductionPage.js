@@ -32,6 +32,7 @@ import {
 import { productionApi } from "../../api/production";
 import { productsApi } from "../../api/products";
 import { rawMaterialsApi } from "../../api/rawMaterials";
+import { useAuth } from "../../context/AuthContext";
 
 function drfError(err, fallback = "Something went wrong.") {
   const d = err?.response?.data;
@@ -133,7 +134,7 @@ function KpiCard({ label, value, icon, color, sub, cardBg, borderColor }) {
 }
 
 // ── Batch card ────────────────────────────────────────────────────────────────
-function BatchCard({ batch, onAdvance, onCancel, onQC, saving, cardBg, borderColor }) {
+function BatchCard({ batch, onAdvance, onCancel, onQC, saving, cardBg, borderColor, isAdmin }) {
   const s = STAGE_MAP[batch.stage] || {};
   const started  = new Date(batch.started_at);
   const hoursAgo = Math.round((Date.now() - started) / 36e5);
@@ -196,16 +197,31 @@ function BatchCard({ batch, onAdvance, onCancel, onQC, saving, cardBg, borderCol
               {qc ? "Update QC" : "Submit QC"}
             </Button>
           )}
-          {batch.next_stage && (
+          {batch.next_stage && batch.next_stage !== "COMPLETED" && (
             <Button size="sm" borderRadius="10px" fontWeight="700" fontSize="12px"
-              bg={batch.next_stage === "COMPLETED" ? "#2E7D32" : nextMeta?.color || "blue.500"}
+              bg={nextMeta?.color || "blue.500"}
               color="white" _hover={{ opacity: 0.88 }}
-              leftIcon={batch.next_stage === "COMPLETED" ? <FiCheck /> : <FiChevronRight />}
+              leftIcon={<FiChevronRight />}
               onClick={() => onAdvance(batch)} isLoading={saving}>
-              {batch.next_stage === "COMPLETED"
-                ? "Mark Complete"
-                : `Advance to ${STAGE_MAP[batch.next_stage]?.label || batch.next_stage}`}
+              {`Advance to ${STAGE_MAP[batch.next_stage]?.label || batch.next_stage}`}
             </Button>
+          )}
+          {batch.next_stage === "COMPLETED" && (
+            isAdmin ? (
+              <Button size="sm" borderRadius="10px" fontWeight="700" fontSize="12px"
+                bg="#2E7D32" color="white" _hover={{ opacity: 0.88 }}
+                leftIcon={<FiCheck />}
+                onClick={() => onAdvance(batch)} isLoading={saving}>
+                Mark Complete
+              </Button>
+            ) : (
+              <Tooltip label="Only Admin can complete a batch" placement="top">
+                <Button size="sm" borderRadius="10px" fontWeight="700" fontSize="12px"
+                  bg="gray.300" color="gray.500" cursor="not-allowed" leftIcon={<FiCheck />} isDisabled>
+                  Mark Complete
+                </Button>
+              </Tooltip>
+            )
           )}
         </HStack>
       </Flex>
@@ -361,6 +377,9 @@ function CalendarCell({ day, batchesForDay, isToday, isEmpty, cellBg, todayBg, b
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ProductionPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "Admin";
+
   // ── Color mode values (ALL pre-declared — never inside map/ternary) ─────────
   const cardBg      = useColorModeValue("white", "#1E293B");
   const borderColor = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
@@ -732,7 +751,7 @@ export default function ProductionPage() {
                 {activeBatches.map((batch) => (
                   <BatchCard key={batch.id} batch={batch}
                     onAdvance={advance} onCancel={cancelBatch} onQC={openQC}
-                    saving={saving} cardBg={cardBg} borderColor={borderColor} />
+                    saving={saving} cardBg={cardBg} borderColor={borderColor} isAdmin={isAdmin} />
                 ))}
               </SimpleGrid>
             ) : (
