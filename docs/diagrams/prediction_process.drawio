@@ -10,7 +10,7 @@
         <mxCell id="p1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;User Input&lt;/b&gt;&lt;br&gt;Select: Product · Month · Year" vertex="1">
           <mxGeometry height="65" width="270" x="340" y="158" as="geometry" />
         </mxCell>
-        <mxCell id="p2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;Query Order History&lt;/b&gt;&lt;br&gt;12 months of CONFIRMED + FULFILLED orders&lt;br&gt;from PostgreSQL database" vertex="1">
+        <mxCell id="p2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;2023-2026&amp;nbsp;&lt;/b&gt;of CONFIRMED + FULFILLED orders&lt;br&gt;from PostgreSQL database" vertex="1">
           <mxGeometry height="70" width="360" x="295" y="268" as="geometry" />
         </mxCell>
         <mxCell id="ewmabg" parent="1" style="text;html=1;strokeColor=#82b366;fillColor=#d5e8d4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;rounded=1;arcSize=3;" value="LAYER 2 — EWMA + SEASONAL INTELLIGENCE  (always runs first)" vertex="1">
