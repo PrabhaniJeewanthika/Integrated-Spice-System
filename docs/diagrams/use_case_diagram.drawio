@@ -151,9 +151,6 @@
         <mxCell id="inc3" edge="1" parent="1" source="j4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=open;" target="j5" value="«include»">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="note" parent="1" style="text;html=1;align=left;fontColor=#000000;fontSize=11;" value="Note: every role authenticates via Login with MFA. Italic ovals = AI / prediction (novelty) module." vertex="1">
-          <mxGeometry height="20" width="640" x="400" y="1230" as="geometry" />
-        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
