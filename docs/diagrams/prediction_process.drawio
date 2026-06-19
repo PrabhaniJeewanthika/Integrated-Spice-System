@@ -1,314 +1,171 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Prediction Process" id="pred">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="2060" math="0" shadow="0">
+    <mxGraphModel dx="1858" dy="964" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="2060" math="0" shadow="0">
       <root>
-        <mxCell id="0"/>
-        <mxCell id="1" parent="0"/>
-
-        <!-- ═══ TITLE ═══════════════════════════════════════════════════════ -->
-        <mxCell id="t1" value="Demand Prediction — 3-Layer Hybrid AI Pipeline"
-          style="text;html=1;align=center;fontStyle=1;fontSize=16;strokeColor=none;fillColor=none;"
-          vertex="1" parent="1">
-          <mxGeometry x="30" y="10" width="940" height="28" as="geometry"/>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="start" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;fontStyle=1;fontSize=13;" value="&lt;b&gt;START&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="200" x="375" y="62" as="geometry" />
         </mxCell>
-        <mxCell id="t2" value="Layer 1: ML Tournament  ·  Layer 2: EWMA + Seasonal  ·  Layer 3: Gemini AI  ·  BOM Supply Calculation"
-          style="text;html=1;align=center;fontSize=10;strokeColor=none;fillColor=none;fontColor=#666666;"
-          vertex="1" parent="1">
-          <mxGeometry x="30" y="36" width="940" height="16" as="geometry"/>
+        <mxCell id="p1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;User Input&lt;/b&gt;&lt;br&gt;Select: Product · Month · Year" vertex="1">
+          <mxGeometry height="65" width="270" x="340" y="158" as="geometry" />
         </mxCell>
-
-        <!-- ═══ START ══════════════════════════════════════════════════════ -->
-        <mxCell id="start" value="&lt;b&gt;START&lt;/b&gt;"
-          style="ellipse;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;fontStyle=1;fontSize=13;"
-          vertex="1" parent="1">
-          <mxGeometry x="375" y="62" width="200" height="55" as="geometry"/>
+        <mxCell id="p2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;Query Order History&lt;/b&gt;&lt;br&gt;12 months of CONFIRMED + FULFILLED orders&lt;br&gt;from PostgreSQL database" vertex="1">
+          <mxGeometry height="70" width="360" x="295" y="268" as="geometry" />
         </mxCell>
-
-        <!-- User Input -->
-        <mxCell id="p1" value="&lt;b&gt;User Input&lt;/b&gt;&lt;br/&gt;Select: Product · Month · Year"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="340" y="158" width="270" height="65" as="geometry"/>
+        <mxCell id="ewmabg" parent="1" style="text;html=1;strokeColor=#82b366;fillColor=#d5e8d4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;rounded=1;arcSize=3;" value="LAYER 2 — EWMA + SEASONAL INTELLIGENCE  (always runs first)" vertex="1">
+          <mxGeometry height="330" width="870" x="40" y="368" as="geometry" />
         </mxCell>
-
-        <!-- Query History -->
-        <mxCell id="p2" value="&lt;b&gt;Query Order History&lt;/b&gt;&lt;br/&gt;12 months of CONFIRMED + FULFILLED orders&lt;br/&gt;from PostgreSQL database"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="295" y="268" width="360" height="70" as="geometry"/>
+        <mxCell id="p3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=15;fontSize=13;" value="&lt;b&gt;EWMA Smoothing  (α = 0.3)&lt;/b&gt;&lt;br&gt;Apply exponential weights to 12-month history&lt;br&gt;giving more weight to recent months" vertex="1">
+          <mxGeometry height="75" width="370" x="290" y="400" as="geometry" />
         </mxCell>
-
-        <!-- ═══ LAYER 2: EWMA BACKGROUND ═══════════════════════════════════ -->
-        <mxCell id="ewmabg" value="LAYER 2 — EWMA + SEASONAL INTELLIGENCE  (always runs first)"
-          style="text;html=1;strokeColor=#82b366;fillColor=#d5e8d4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=10;fontStyle=1;rounded=1;arcSize=3;"
-          vertex="1" parent="1">
-          <mxGeometry x="40" y="368" width="870" height="330" as="geometry"/>
+        <mxCell id="p4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=15;fontSize=13;" value="&lt;b&gt;3-Year Same-Month Seasonal Blend&lt;/b&gt;&lt;br&gt;Average the same calendar month from the past 3 years&lt;br&gt;then blend: 70% EWMA + 30% seasonal average" vertex="1">
+          <mxGeometry height="75" width="440" x="255" y="505" as="geometry" />
         </mxCell>
-
-        <!-- EWMA smoothing -->
-        <mxCell id="p3" value="&lt;b&gt;EWMA Smoothing  (α = 0.3)&lt;/b&gt;&lt;br/&gt;Apply exponential weights to 12-month history&lt;br/&gt;giving more weight to recent months"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="290" y="400" width="370" height="75" as="geometry"/>
+        <mxCell id="p5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=15;fontSize=13;" value="&lt;b&gt;Festival Demand Boost + Trend Adjustment&lt;/b&gt;&lt;br&gt;April +35%  ·  December +30%  ·  November +18%  ·  August +10%  ·  February −8%&lt;br&gt;Linear slope of last 4 non-zero months  (cap: ±20%)" vertex="1">
+          <mxGeometry height="75" width="540" x="205" y="610" as="geometry" />
         </mxCell>
-
-        <!-- 3-year seasonal -->
-        <mxCell id="p4" value="&lt;b&gt;3-Year Same-Month Seasonal Blend&lt;/b&gt;&lt;br/&gt;Average the same calendar month from the past 3 years&lt;br/&gt;then blend: 70% EWMA + 30% seasonal average"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="255" y="505" width="440" height="75" as="geometry"/>
+        <mxCell id="ewmanote" parent="1" style="text;html=1;fontSize=13;fontStyle=2;fontColor=#006100;strokeColor=none;fillColor=none;" value="→  EWMA Base Forecast computed" vertex="1">
+          <mxGeometry height="18" width="220" x="365" y="693" as="geometry" />
         </mxCell>
-
-        <!-- Festival + Trend box -->
-        <mxCell id="p5" value="&lt;b&gt;Festival Demand Boost + Trend Adjustment&lt;/b&gt;&lt;br/&gt;April +35%  ·  December +30%  ·  November +18%  ·  August +10%  ·  February −8%&lt;br/&gt;Linear slope of last 4 non-zero months  (cap: ±20%)"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="205" y="610" width="540" height="75" as="geometry"/>
+        <mxCell id="mlbg" parent="1" style="text;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;rounded=1;arcSize=3;" value="LAYER 1 — ML MODEL TOURNAMENT  (active when best_model.pkl is trained)" vertex="1">
+          <mxGeometry height="320" width="870" x="40" y="726" as="geometry" />
         </mxCell>
-
-        <!-- EWMA output note -->
-        <mxCell id="ewmanote" value="→  EWMA Base Forecast computed"
-          style="text;html=1;fontSize=10;fontStyle=2;fontColor=#006100;strokeColor=none;fillColor=none;"
-          vertex="1" parent="1">
-          <mxGeometry x="365" y="693" width="220" height="18" as="geometry"/>
+        <mxCell id="d1" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="&lt;b&gt;best_model.pkl&lt;br&gt;exists?&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="240" x="355" y="752" as="geometry" />
         </mxCell>
-
-        <!-- ═══ LAYER 1: ML MODEL BACKGROUND ═══════════════════════════════ -->
-        <mxCell id="mlbg" value="LAYER 1 — ML MODEL TOURNAMENT  (active when best_model.pkl is trained)"
-          style="text;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=10;fontStyle=1;rounded=1;arcSize=3;"
-          vertex="1" parent="1">
-          <mxGeometry x="40" y="726" width="870" height="320" as="geometry"/>
+        <mxCell id="p6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;Load Best ML Model&lt;/b&gt;&lt;br&gt;Current: XGBoost (30.2% MAPE)&lt;br&gt;auto-selected by tournament" vertex="1">
+          <mxGeometry height="90" width="210" x="670" y="752" as="geometry" />
         </mxCell>
-
-        <!-- Diamond: ML trained? -->
-        <mxCell id="d1" value="&lt;b&gt;best_model.pkl&lt;br/&gt;exists?&lt;/b&gt;"
-          style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="355" y="752" width="240" height="90" as="geometry"/>
+        <mxCell id="p7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=15;fontSize=13;" value="&lt;b&gt;Generate ML Prediction&lt;/b&gt;&lt;br&gt;Features: lag_1/2/3/6/12 · roll_3/6&lt;br&gt;month sin/cos · festival flags · year offset" vertex="1">
+          <mxGeometry height="75" width="250" x="650" y="870" as="geometry" />
         </mxCell>
-
-        <!-- YES path: Load Model -->
-        <mxCell id="p6" value="&lt;b&gt;Load Best ML Model&lt;/b&gt;&lt;br/&gt;Current: XGBoost (30.2% MAPE)&lt;br/&gt;auto-selected by tournament"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="670" y="752" width="210" height="90" as="geometry"/>
+        <mxCell id="p8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;fontStyle=1;" value="&lt;b&gt;Blend:  70% ML  +  30% EWMA&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="230" x="660" y="970" as="geometry" />
         </mxCell>
-
-        <!-- ML Predict -->
-        <mxCell id="p7" value="&lt;b&gt;Generate ML Prediction&lt;/b&gt;&lt;br/&gt;Features: lag_1/2/3/6/12 · roll_3/6&lt;br/&gt;month sin/cos · festival flags · year offset"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="650" y="870" width="250" height="75" as="geometry"/>
+        <mxCell id="p9" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=15;fontSize=13;" value="&lt;b&gt;Use 100% EWMA&lt;/b&gt;&lt;br&gt;(reliable baseline when model not yet trained)" vertex="1">
+          <mxGeometry height="75" width="210" x="65" y="770" as="geometry" />
         </mxCell>
-
-        <!-- Blend -->
-        <mxCell id="p8" value="&lt;b&gt;Blend:  70% ML  +  30% EWMA&lt;/b&gt;"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;fontStyle=1;"
-          vertex="1" parent="1">
-          <mxGeometry x="660" y="970" width="230" height="50" as="geometry"/>
+        <mxCell id="p10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=13;fontStyle=1;" value="&lt;b&gt;Current Forecast&lt;/b&gt;&lt;br&gt;(ML-EWMA blend  OR  EWMA-only)" vertex="1">
+          <mxGeometry height="60" width="290" x="330" y="1060" as="geometry" />
         </mxCell>
-
-        <!-- NO path: Use EWMA -->
-        <mxCell id="p9" value="&lt;b&gt;Use 100% EWMA&lt;/b&gt;&lt;br/&gt;(reliable baseline when model not yet trained)"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="65" y="770" width="210" height="75" as="geometry"/>
+        <mxCell id="aibg" parent="1" style="text;html=1;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;rounded=1;arcSize=3;" value="LAYER 3 — GEMINI AI FINE-TUNING  (optional · requires GEMINI_API_KEY in .env)" vertex="1">
+          <mxGeometry height="255" width="870" x="40" y="1150" as="geometry" />
         </mxCell>
-
-        <!-- Merge: Current Forecast -->
-        <mxCell id="p10" value="&lt;b&gt;Current Forecast&lt;/b&gt;&lt;br/&gt;(ML-EWMA blend  OR  EWMA-only)"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;fontStyle=1;"
-          vertex="1" parent="1">
-          <mxGeometry x="330" y="1060" width="290" height="60" as="geometry"/>
+        <mxCell id="d2" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="&lt;b&gt;GEMINI_API_KEY&lt;br&gt;configured?&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="240" x="355" y="1178" as="geometry" />
         </mxCell>
-
-        <!-- ═══ LAYER 3: GEMINI AI BACKGROUND ══════════════════════════════ -->
-        <mxCell id="aibg" value="LAYER 3 — GEMINI AI FINE-TUNING  (optional · requires GEMINI_API_KEY in .env)"
-          style="text;html=1;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=10;fontStyle=1;rounded=1;arcSize=3;"
-          vertex="1" parent="1">
-          <mxGeometry x="40" y="1150" width="870" height="255" as="geometry"/>
+        <mxCell id="p11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;arcSize=15;fontSize=13;" value="&lt;b&gt;Gemini 1.5 Flash API&lt;/b&gt;&lt;br&gt;Send: sales history + Sri Lankan cultural calendar&lt;br&gt;Temperature 0.15 · max 128 tokens" vertex="1">
+          <mxGeometry height="90" width="225" x="655" y="1178" as="geometry" />
         </mxCell>
-
-        <!-- Diamond: API Key? -->
-        <mxCell id="d2" value="&lt;b&gt;GEMINI_API_KEY&lt;br/&gt;configured?&lt;/b&gt;"
-          style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="355" y="1178" width="240" height="90" as="geometry"/>
+        <mxCell id="p12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=13;fontStyle=1;" value="&lt;b&gt;Blend:  80% current  +  20% Gemini&lt;/b&gt;&lt;br&gt;Confidence score  +5%" vertex="1">
+          <mxGeometry height="60" width="220" x="660" y="1295" as="geometry" />
         </mxCell>
-
-        <!-- YES: Gemini -->
-        <mxCell id="p11" value="&lt;b&gt;Gemini 1.5 Flash API&lt;/b&gt;&lt;br/&gt;Send: sales history + Sri Lankan cultural calendar&lt;br/&gt;Temperature 0.15 · max 128 tokens"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="655" y="1178" width="225" height="90" as="geometry"/>
+        <mxCell id="nolabel" parent="1" style="text;html=1;fontSize=13;fontColor=#9673a6;fontStyle=2;strokeColor=none;fillColor=none;" value="Skip AI Layer" vertex="1">
+          <mxGeometry height="20" width="110" x="88" y="1218" as="geometry" />
         </mxCell>
-
-        <!-- Gemini blend -->
-        <mxCell id="p12" value="&lt;b&gt;Blend:  80% current  +  20% Gemini&lt;/b&gt;&lt;br/&gt;Confidence score  +5%"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=11;fontStyle=1;"
-          vertex="1" parent="1">
-          <mxGeometry x="660" y="1295" width="220" height="60" as="geometry"/>
+        <mxCell id="p13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=13;fontStyle=1;" value="&lt;b&gt;FINAL PREDICTED QUANTITY&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="340" x="305" y="1430" as="geometry" />
         </mxCell>
-
-        <!-- NO label -->
-        <mxCell id="nolabel" value="Skip AI Layer"
-          style="text;html=1;fontSize=10;fontColor=#9673a6;fontStyle=2;strokeColor=none;fillColor=none;"
-          vertex="1" parent="1">
-          <mxGeometry x="88" y="1218" width="110" height="20" as="geometry"/>
+        <mxCell id="p14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;fontSize=13;" value="&lt;b&gt;Calculate Confidence Score&lt;/b&gt;&lt;br&gt;non-zero months × 8  (cap: 95% / 97% / 99%)&lt;br&gt;+8% if ML model active · +5% if Gemini active" vertex="1">
+          <mxGeometry height="70" width="420" x="265" y="1525" as="geometry" />
         </mxCell>
-
-        <!-- FINAL FORECAST -->
-        <mxCell id="p13" value="&lt;b&gt;FINAL PREDICTED QUANTITY&lt;/b&gt;"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=13;fontStyle=1;"
-          vertex="1" parent="1">
-          <mxGeometry x="305" y="1430" width="340" height="55" as="geometry"/>
+        <mxCell id="supplybg" parent="1" style="text;html=1;strokeColor=#d6b656;fillColor=#fff2cc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=13;fontStyle=1;rounded=1;arcSize=3;" value="BOM SUPPLY PLANNING — compute raw-material requirements via Bill of Materials" vertex="1">
+          <mxGeometry height="310" width="870" x="40" y="1622" as="geometry" />
         </mxCell>
-
-        <!-- Confidence -->
-        <mxCell id="p14" value="&lt;b&gt;Calculate Confidence Score&lt;/b&gt;&lt;br/&gt;non-zero months × 8  (cap: 95% / 97% / 99%)&lt;br/&gt;+8% if ML model active · +5% if Gemini active"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="265" y="1525" width="420" height="70" as="geometry"/>
+        <mxCell id="p15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;arcSize=15;fontSize=13;" value="&lt;b&gt;BOM Calculation&lt;/b&gt;&lt;br&gt;For each recipe ingredient:&lt;br&gt;required_qty = predicted_qty × quantity_per_unit" vertex="1">
+          <mxGeometry height="75" width="370" x="290" y="1655" as="geometry" />
         </mxCell>
-
-        <!-- ═══ BOM SUPPLY PLANNING ══════════════════════════════════════ -->
-        <mxCell id="supplybg" value="BOM SUPPLY PLANNING — compute raw-material requirements via Bill of Materials"
-          style="text;html=1;strokeColor=#d6b656;fillColor=#fff2cc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=10;fontStyle=1;rounded=1;arcSize=3;"
-          vertex="1" parent="1">
-          <mxGeometry x="40" y="1622" width="870" height="310" as="geometry"/>
+        <mxCell id="d3" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" value="&lt;b&gt;Stock shortfall&lt;br&gt;exists?&lt;/b&gt;" vertex="1">
+          <mxGeometry height="90" width="240" x="355" y="1755" as="geometry" />
         </mxCell>
-
-        <!-- BOM calc -->
-        <mxCell id="p15" value="&lt;b&gt;BOM Calculation&lt;/b&gt;&lt;br/&gt;For each recipe ingredient:&lt;br/&gt;required_qty = predicted_qty × quantity_per_unit"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="290" y="1655" width="370" height="75" as="geometry"/>
+        <mxCell id="p16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;arcSize=15;fontSize=13;" value="&lt;b&gt;Rank Suppliers&lt;/b&gt;&lt;br&gt;Score = reliability × availability × price&lt;br&gt;Attach top supplier to shortfall item" vertex="1">
+          <mxGeometry height="80" width="220" x="660" y="1760" as="geometry" />
         </mxCell>
-
-        <!-- Diamond: Shortfall? -->
-        <mxCell id="d3" value="&lt;b&gt;Stock shortfall&lt;br/&gt;exists?&lt;/b&gt;"
-          style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="355" y="1755" width="240" height="90" as="geometry"/>
+        <mxCell id="p17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=15;fontSize=13;" value="Mark: Sufficient&lt;br&gt;(no purchase needed)" vertex="1">
+          <mxGeometry height="60" width="195" x="73" y="1775" as="geometry" />
         </mxCell>
-
-        <!-- YES: Rank Suppliers -->
-        <mxCell id="p16" value="&lt;b&gt;Rank Suppliers&lt;/b&gt;&lt;br/&gt;Score = reliability × availability × price&lt;br/&gt;Attach top supplier to shortfall item"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;arcSize=15;fontSize=11;"
-          vertex="1" parent="1">
-          <mxGeometry x="660" y="1760" width="220" height="80" as="geometry"/>
+        <mxCell id="p18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=13;fontStyle=1;" value="&lt;b&gt;Return Result to API&lt;/b&gt;&lt;br&gt;predicted_qty · confidence · model_label · supply_items [ ]" vertex="1">
+          <mxGeometry height="60" width="440" x="255" y="1875" as="geometry" />
         </mxCell>
-
-        <!-- NO: Mark sufficient -->
-        <mxCell id="p17" value="Mark: Sufficient&lt;br/&gt;(no purchase needed)"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=15;fontSize=10;"
-          vertex="1" parent="1">
-          <mxGeometry x="73" y="1775" width="195" height="60" as="geometry"/>
+        <mxCell id="end" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;fontStyle=1;fontSize=13;" value="&lt;b&gt;END&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="200" x="375" y="1975" as="geometry" />
         </mxCell>
-
-        <!-- Return Results -->
-        <mxCell id="p18" value="&lt;b&gt;Return Result to API&lt;/b&gt;&lt;br/&gt;predicted_qty · confidence · model_label · supply_items [ ]"
-          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;fontStyle=1;"
-          vertex="1" parent="1">
-          <mxGeometry x="255" y="1875" width="440" height="60" as="geometry"/>
+        <mxCell id="a1" edge="1" parent="1" source="start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1ba1e2;strokeWidth=2.5;fontSize=13;" target="p1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- ═══ END ════════════════════════════════════════════════════════ -->
-        <mxCell id="end" value="&lt;b&gt;END&lt;/b&gt;"
-          style="ellipse;whiteSpace=wrap;html=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontColor=#ffffff;fontStyle=1;fontSize=13;"
-          vertex="1" parent="1">
-          <mxGeometry x="375" y="1975" width="200" height="55" as="geometry"/>
+        <mxCell id="a2" edge="1" parent="1" source="p1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=2;fontSize=13;" target="p2">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- ═══ LEGEND ══════════════════════════════════════════════════════ -->
-        <mxCell id="leg0" value="&lt;b&gt;Legend:&lt;/b&gt;"
-          style="text;html=1;fontSize=10;fontStyle=1;strokeColor=none;fillColor=none;"
-          vertex="1" parent="1">
-          <mxGeometry x="40" y="2000" width="55" height="20" as="geometry"/>
+        <mxCell id="a3" edge="1" parent="1" source="p2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=2;fontSize=13;" target="p3">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="leg1" value="EWMA + Seasonal"
-          style="rounded=1;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;align=center;"
-          vertex="1" parent="1">
-          <mxGeometry x="100" y="1998" width="130" height="24" as="geometry"/>
+        <mxCell id="a4" edge="1" parent="1" source="p3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=13;" target="p4">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="leg2" value="ML Tournament"
-          style="rounded=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;align=center;"
-          vertex="1" parent="1">
-          <mxGeometry x="245" y="1998" width="120" height="24" as="geometry"/>
+        <mxCell id="a5" edge="1" parent="1" source="p4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=13;" target="p5">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="leg3" value="Gemini AI"
-          style="rounded=1;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;align=center;"
-          vertex="1" parent="1">
-          <mxGeometry x="380" y="1998" width="100" height="24" as="geometry"/>
+        <mxCell id="a6" edge="1" parent="1" source="p5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=2;fontSize=13;" target="d1">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="leg4" value="BOM Supply Planning"
-          style="rounded=1;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;align=center;"
-          vertex="1" parent="1">
-          <mxGeometry x="495" y="1998" width="150" height="24" as="geometry"/>
+        <mxCell id="a7" edge="1" parent="1" source="d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=2;fontStyle=1;fontSize=13;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p6" value="YES">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-
-        <!-- ═══ ARROWS ══════════════════════════════════════════════════════ -->
-
-        <!-- START → p1 -->
-        <mxCell id="a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1ba1e2;strokeWidth=2.5;" edge="1" source="start" target="p1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p1 → p2 -->
-        <mxCell id="a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" source="p1" target="p2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p2 → p3 -->
-        <mxCell id="a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=2;" edge="1" source="p2" target="p3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p3 → p4 -->
-        <mxCell id="a4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;" edge="1" source="p3" target="p4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p4 → p5 -->
-        <mxCell id="a5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;" edge="1" source="p4" target="p5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p5 → d1 (ML diamond) -->
-        <mxCell id="a6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=2;" edge="1" source="p5" target="d1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- d1 YES → p6 (right) -->
-        <mxCell id="a7" value="YES" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=2;fontStyle=1;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="d1" target="p6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p6 → p7 -->
-        <mxCell id="a8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" edge="1" source="p6" target="p7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p7 → p8 -->
-        <mxCell id="a9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" edge="1" source="p7" target="p8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p8 → p10 (merge) -->
-        <mxCell id="a10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;" edge="1" source="p8" target="p10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- d1 NO → p9 (left) -->
-        <mxCell id="a11" value="NO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontStyle=1;fontSize=10;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="d1" target="p9" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p9 → p10 -->
-        <mxCell id="a12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;" edge="1" source="p9" target="p10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- p10 → d2 (Gemini diamond) -->
-        <mxCell id="a13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=2;" edge="1" source="p10" target="d2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- d2 YES → p11 -->
-        <mxCell id="a14" value="YES" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=2;fontStyle=1;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="d2" target="p11" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p11 → p12 -->
-        <mxCell id="a15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;" edge="1" source="p11" target="p12" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p12 → p13 -->
-        <mxCell id="a16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;" edge="1" source="p12" target="p13" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- d2 NO (down) → p13 -->
-        <mxCell id="a17" value="NO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontStyle=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="d2" target="p13" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- p13 → p14 -->
-        <mxCell id="a18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;strokeWidth=1.5;" edge="1" source="p13" target="p14" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p14 → p15 -->
-        <mxCell id="a19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=2;" edge="1" source="p14" target="p15" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p15 → d3 -->
-        <mxCell id="a20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=1.5;" edge="1" source="p15" target="d3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- d3 YES → p16 (right) -->
-        <mxCell id="a21" value="YES" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=2;fontStyle=1;fontSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="d3" target="p16" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p16 → p18 -->
-        <mxCell id="a22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=1.5;" edge="1" source="p16" target="p18" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- d3 NO → p17 (left) -->
-        <mxCell id="a23" value="NO" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontStyle=1;fontSize=10;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" source="d3" target="p17" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <!-- p17 → p18 -->
-        <mxCell id="a24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;" edge="1" source="p17" target="p18" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
-        <!-- p18 → end -->
-        <mxCell id="a25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1ba1e2;strokeWidth=2.5;" edge="1" source="p18" target="end" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-
+        <mxCell id="a8" edge="1" parent="1" source="p6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=13;" target="p7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a9" edge="1" parent="1" source="p7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=13;" target="p8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a10" edge="1" parent="1" source="p8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=1.5;fontSize=13;" target="p10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a11" edge="1" parent="1" source="d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontStyle=1;fontSize=13;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="p9" value="NO">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a12" edge="1" parent="1" source="p9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=13;" target="p10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a13" edge="1" parent="1" source="p10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=2;fontSize=13;" target="d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a14" edge="1" parent="1" source="d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=2;fontStyle=1;fontSize=13;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p11" value="YES">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a15" edge="1" parent="1" source="p11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=13;" target="p12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a16" edge="1" parent="1" source="p12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=13;" target="p13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a17" edge="1" parent="1" source="d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontStyle=1;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="p13" value="NO">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a18" edge="1" parent="1" source="p13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;strokeWidth=1.5;fontSize=13;" target="p14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a19" edge="1" parent="1" source="p14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=2;fontSize=13;" target="p15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a20" edge="1" parent="1" source="p15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=1.5;fontSize=13;" target="d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a21" edge="1" parent="1" source="d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=2;fontStyle=1;fontSize=13;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p16" value="YES">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a22" edge="1" parent="1" source="p16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=1.5;fontSize=13;" target="p18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a23" edge="1" parent="1" source="d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontStyle=1;fontSize=13;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="p17" value="NO">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a24" edge="1" parent="1" source="p17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#82b366;strokeWidth=1.5;fontSize=13;" target="p18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a25" edge="1" parent="1" source="p18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#1ba1e2;strokeWidth=2.5;fontSize=13;" target="end">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
