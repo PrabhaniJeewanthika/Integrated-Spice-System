@@ -11,7 +11,6 @@ import {
   FiZap,
   FiMessageSquare,
   FiPieChart,
-  FiHardDrive,
   FiUsers,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
@@ -126,13 +125,6 @@ export const NAV_ITEMS = [
     label: "Users",
     path: "/users",
     icon: FiUsers,
-    group: "System",
-    roles: ["Admin"],
-  },
-  {
-    label: "Backup",
-    path: "/backup",
-    icon: FiHardDrive,
     group: "System",
     roles: ["Admin"],
   },

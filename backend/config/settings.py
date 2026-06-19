@@ -66,7 +66,6 @@ INSTALLED_APPS = [
     "apps.reports",
     "apps.notifications",
     "apps.barcodes",
-    "apps.backup",
 ]
 
 MIDDLEWARE = [
@@ -277,13 +276,3 @@ DEFAULT_FROM_EMAIL  = os.getenv("DEFAULT_FROM_EMAIL", "Paradise Spices <noreply@
 # Frontend base URL — used to build password-reset links in emails
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
-# ---------------------------------------------------------------------------
-# Backup & Recovery (Module 17)
-# ---------------------------------------------------------------------------
-BACKUP_DIR = BASE_DIR / "backups"
-
-# Cloud — AWS S3 (optional; pip install boto3 to enable)
-AWS_ACCESS_KEY_ID     = os.getenv("AWS_ACCESS_KEY_ID", "")
-AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
-AWS_STORAGE_BUCKET    = os.getenv("AWS_STORAGE_BUCKET", "paradise-spices-backups")
-AWS_S3_REGION         = os.getenv("AWS_S3_REGION", "ap-south-1")

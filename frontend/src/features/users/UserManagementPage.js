@@ -37,7 +37,6 @@ const PERMISSIONS_MATRIX = [
   { feature: "Reports",         admin: true,  production: false, order: false },
   { feature: "Notifications",   admin: true,  production: true,  order: true  },
   { feature: "SMS Alerts",      admin: true,  production: true,  order: false },
-  { feature: "Backup",          admin: true,  production: false, order: false },
   { feature: "Settings",        admin: true,  production: true,  order: true  },
   { feature: "User Management", admin: true,  production: false, order: false },
 ];
