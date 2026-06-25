@@ -1,18 +1,20 @@
 import { useState, useCallback } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import {
-  Box, Flex, Grid, Heading, Text, VStack, HStack, FormControl,
-  FormLabel, FormErrorMessage, Input, InputGroup, InputLeftElement,
-  InputRightElement, IconButton, Button, Alert, AlertIcon, Icon,
-  Select, SimpleGrid, Checkbox, Link, Image,
+  Box, Flex, HStack, VStack, Heading, Text,
+  FormControl, FormLabel, FormErrorMessage,
+  Input, InputGroup, InputLeftElement, InputRightElement,
+  IconButton, Button, Alert, AlertIcon, Icon,
+  Select, SimpleGrid, Checkbox, Link,
 } from "@chakra-ui/react";
 import {
-  FiEye, FiEyeOff, FiCheck, FiX, FiShield, FiUser, FiLock,
-  FiMail, FiUserPlus, FiArrowRight,
+  FiEye, FiEyeOff, FiCheck, FiX, FiShield,
+  FiUser, FiLock, FiMail, FiUserPlus, FiArrowRight,
 } from "react-icons/fi";
 import { registerRequest } from "../api/auth";
 import { setTokens } from "../api/client";
 import { useAuth } from "../context/AuthContext";
+import AuthLayout from "../components/AuthLayout";
 
 // ── Password strength ─────────────────────────────────────────────────────────
 const RULES = [
@@ -65,115 +67,6 @@ function PasswordStrength({ password }) {
   );
 }
 
-// ── Brand left panel ──────────────────────────────────────────────────────────
-function BrandPanel() {
-  return (
-    <Flex
-      display={{ base: "none", lg: "flex" }}
-      direction="column"
-      bg="#1E293B"
-      position="relative"
-      overflow="hidden"
-      p={10}
-      minH="100vh"
-    >
-      <Box position="absolute" top="-60px" right="-60px" w="260px" h="260px"
-        bg="#2E7D32" opacity={0.1} borderRadius="full" />
-      <Box position="absolute" bottom="120px" left="-80px" w="220px" h="220px"
-        bg="#2E7D32" opacity={0.07} borderRadius="full" />
-
-      {/* Logo */}
-      <Flex align="center" gap={4} mb={10} zIndex={1}>
-        <Image
-          src="/logo.png"
-          alt="Paradise Spices Logo"
-          boxSize="80px"
-          objectFit="contain"
-          borderRadius="full"
-          border="3px solid rgba(76,175,26,0.5)"
-          fallback={
-            <Flex boxSize="80px" borderRadius="full" bg="whiteAlpha.100"
-              border="3px solid rgba(76,175,26,0.5)" align="center" justify="center">
-              <Text fontSize="32px">🌿</Text>
-            </Flex>
-          }
-        />
-        <Box>
-          <Text fontWeight="900" fontSize="22px" color="white" lineHeight="1.1"
-            letterSpacing="-0.3px">
-            PARADISE
-          </Text>
-          <Text fontSize="11px" color="#2E7D32" fontWeight="700"
-            letterSpacing="2px" textTransform="uppercase">
-            Spice Products
-          </Text>
-        </Box>
-      </Flex>
-
-      {/* Title */}
-      <Box zIndex={1} mb={8}>
-        <Heading fontSize="36px" fontWeight="900" color="white"
-          lineHeight="1.15" letterSpacing="-0.8px" mb={4}>
-          Join the<br />
-          <Text as="span" color="#2E7D32">Operations</Text> Team
-        </Heading>
-        <Text color="whiteAlpha.700" fontSize="15px" lineHeight="1.7" maxW="320px">
-          Create your account to access the integrated spice operations platform
-          with role-based access control.
-        </Text>
-      </Box>
-
-      {/* Security features */}
-      <VStack align="stretch" spacing={4} zIndex={1} mb={10}>
-        {[
-          { icon: FiShield,   text: "Throttled endpoints — max 5 requests/minute" },
-          { icon: FiLock,     text: "Strong password enforcement on client & server" },
-          { icon: FiUserPlus, text: "No Admin self-registration — roles are controlled" },
-        ].map(({ icon, text }) => (
-          <HStack key={text} spacing={3}>
-            <Flex boxSize={8} borderRadius="lg" bg="whiteAlpha.100"
-              align="center" justify="center" flexShrink={0}>
-              <Icon as={icon} color="#2E7D32" boxSize={4} />
-            </Flex>
-            <Text fontSize="13px" color="whiteAlpha.800">{text}</Text>
-          </HStack>
-        ))}
-      </VStack>
-
-      {/* Role badges */}
-      <Box zIndex={1}>
-        <Text color="whiteAlpha.500" fontSize="12px" mb={2}>Role-based access for</Text>
-        <HStack spacing={2} flexWrap="wrap">
-          {[
-            { label: "Admin",            color: "#2E7D32" },
-            { label: "Production Staff", color: "#60A5FA" },
-            { label: "Order Manager",    color: "#FB923C" },
-          ].map(({ label, color }) => (
-            <Box key={label} px={3} py={1} borderRadius="full"
-              border="1px solid" borderColor={`${color}55`} bg={`${color}18`}>
-              <Text fontSize="11px" fontWeight="700" color={color}>{label}</Text>
-            </Box>
-          ))}
-        </HStack>
-      </Box>
-
-      {/* Spice image */}
-      <Box position="absolute" bottom={0} left={0} right={0} h="180px"
-        bgGradient="linear(to-t, rgba(0,20,60,0.95), transparent)" zIndex={1} />
-      <Image src="/spices-bg.png" alt="" position="absolute" bottom={0}
-        left={0} right={0} w="full" h="180px" objectFit="cover"
-        objectPosition="top" opacity={0.45} fallback={<Box />} />
-
-      <Box position="absolute" bottom={5} left={10} zIndex={2}>
-        <Text fontSize="11px" color="whiteAlpha.400" letterSpacing="0.5px">
-          Group IIT 21 — University Project 2025/26
-        </Text>
-      </Box>
-    </Flex>
-  );
-}
-
-// ── Styled input ──────────────────────────────────────────────────────────────
 const INPUT_STYLE = {
   borderRadius: "xl",
   borderColor: "#D1E0F0",
@@ -185,15 +78,23 @@ const INPUT_STYLE = {
   _focus: {
     borderColor: "#2E7D32",
     bg: "white",
-    boxShadow: "0 0 0 3px rgba(76,175,26,0.12)",
+    boxShadow: "0 0 0 3px rgba(46,125,50,0.11)",
   },
   _hover: { borderColor: "#2E7D32" },
 };
 
-// ── Page ──────────────────────────────────────────────────────────────────────
+const LABEL_STYLE = {
+  color: "#475569",
+  fontSize: "xs",
+  fontWeight: "700",
+  textTransform: "uppercase",
+  letterSpacing: "0.5px",
+  mb: 1,
+};
+
 export default function RegisterPage() {
-  const navigate    = useNavigate();
-  const { login }   = useAuth();
+  const navigate  = useNavigate();
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     first_name: "", last_name: "", username: "", email: "",
@@ -256,324 +157,269 @@ export default function RegisterPage() {
   }
 
   return (
-    <Grid minH="100vh" templateColumns={{ base: "1fr", lg: "1fr 1fr" }}>
-      <BrandPanel />
-
-      <Flex
-        align="center"
-        justify="center"
-        bg="#F0F4F8"
-        p={{ base: 4, md: 8 }}
-        minH="100vh"
-        overflowY="auto"
-        position="relative"
-      >
+    <AuthLayout maxW="520px">
+      {/* Header */}
+      <VStack align="center" spacing={1} mb={7}>
         <Box
-          position="absolute" inset={0} opacity={0.03}
-          backgroundImage="radial-gradient(circle, #1E293B 1px, transparent 1px)"
-          backgroundSize="24px 24px"
-        />
-
-        <Box
-          w="full"
-          maxW="500px"
-          bg="white"
-          borderRadius="2xl"
-          boxShadow="0 8px 40px rgba(0,43,107,0.1), 0 2px 8px rgba(0,0,0,0.06)"
-          border="1px solid"
-          borderColor="#E8EFF6"
-          p={{ base: 6, md: 8 }}
-          my={6}
-          position="relative"
-          zIndex={1}
+          display="inline-flex" px={4} py={1.5}
+          bg="#E8F5E9" borderRadius="full" mb={2}
         >
-          {/* Mobile logo */}
-          <Flex display={{ base: "flex", lg: "none" }} align="center" gap={3} mb={6}>
-            <Image src="/logo.png" alt="Paradise Spices" boxSize="38px"
-              objectFit="contain" borderRadius="full"
-              fallback={<Text fontSize="22px">🌿</Text>} />
-            <Text fontWeight="800" fontSize="15px" color="#1E293B">Paradise Spices</Text>
-          </Flex>
-
-          {/* Header */}
-          <VStack align="center" spacing={1} mb={7}>
-            <HStack spacing={2} mb={1}>
-              <Text fontSize="15px">🌿</Text>
-              <Text fontSize="14px" fontWeight="700" color="#2E7D32">Create your account</Text>
-            </HStack>
-            <Heading fontSize="24px" fontWeight="800" color="#1E293B" letterSpacing="-0.5px">
-              Join the Operations Team
-            </Heading>
-            <Text color="#64748B" fontSize="13px" textAlign="center" mt={1}>
-              Fill in your details to request access to the system.
+          <HStack spacing={2}>
+            <Text fontSize="13px">🌿</Text>
+            <Text fontSize="12px" fontWeight="700" color="#2E7D32" letterSpacing="0.3px">
+              Create account
             </Text>
-          </VStack>
-
-          {serverError && (
-            <Alert status="error" borderRadius="xl" mb={5} fontSize="sm">
-              <AlertIcon />{serverError}
-            </Alert>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate autoComplete="on">
-            <VStack spacing={4}>
-              {/* Name row */}
-              <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3} w="full">
-                <FormControl isRequired isInvalid={!!errors.first_name}>
-                  <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                    textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                    First Name
-                  </FormLabel>
-                  <InputGroup>
-                    <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                      <Icon as={FiUser} color="#2E7D32" fontSize="15px" />
-                    </InputLeftElement>
-                    <Input name="first_name" value={form.first_name} onChange={handleChange}
-                      placeholder="First name" autoComplete="given-name"
-                      pl="36px" {...INPUT_STYLE} />
-                  </InputGroup>
-                  <FormErrorMessage fontSize="xs">{errors.first_name}</FormErrorMessage>
-                </FormControl>
-                <FormControl isRequired isInvalid={!!errors.last_name}>
-                  <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                    textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                    Last Name
-                  </FormLabel>
-                  <InputGroup>
-                    <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                      <Icon as={FiUser} color="#2E7D32" fontSize="15px" />
-                    </InputLeftElement>
-                    <Input name="last_name" value={form.last_name} onChange={handleChange}
-                      placeholder="Last name" autoComplete="family-name"
-                      pl="36px" {...INPUT_STYLE} />
-                  </InputGroup>
-                  <FormErrorMessage fontSize="xs">{errors.last_name}</FormErrorMessage>
-                </FormControl>
-              </SimpleGrid>
-
-              {/* Username */}
-              <FormControl isRequired isInvalid={!!errors.username}>
-                <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                  textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                  Username
-                </FormLabel>
-                <InputGroup>
-                  <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiUser} color="#2E7D32" fontSize="15px" />
-                  </InputLeftElement>
-                  <Input name="username" value={form.username} onChange={handleChange}
-                    placeholder="e.g. prabhani_j" autoComplete="username"
-                    pl="36px" {...INPUT_STYLE} />
-                </InputGroup>
-                <FormErrorMessage fontSize="xs">{errors.username}</FormErrorMessage>
-              </FormControl>
-
-              {/* Email */}
-              <FormControl isRequired isInvalid={!!errors.email}>
-                <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                  textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                  Email Address
-                </FormLabel>
-                <InputGroup>
-                  <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiMail} color="#2E7D32" fontSize="15px" />
-                  </InputLeftElement>
-                  <Input name="email" type="email" value={form.email} onChange={handleChange}
-                    placeholder="you@example.com" autoComplete="email"
-                    pl="36px" {...INPUT_STYLE} />
-                </InputGroup>
-                <FormErrorMessage fontSize="xs">{errors.email}</FormErrorMessage>
-              </FormControl>
-
-              {/* Role */}
-              <FormControl isRequired>
-                <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                  textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                  Role / Position
-                </FormLabel>
-                <Select name="role" value={form.role} onChange={handleChange}
-                  borderRadius="xl" borderColor="#D1E0F0" borderWidth="1.5px"
-                  bg="#F8FAFC" fontSize="14px" h="46px"
-                  _focus={{ borderColor: "#2E7D32", boxShadow: "0 0 0 3px rgba(76,175,26,0.12)" }}
-                  _hover={{ borderColor: "#2E7D32" }}>
-                  <option value="Production Staff">Production Staff</option>
-                  <option value="Order Manager">Order Manager</option>
-                </Select>
-                <Text fontSize="10px" color="#94A3B8" mt={1}>
-                  Admin accounts require IT department setup.
-                </Text>
-              </FormControl>
-
-              {/* Password */}
-              <FormControl isRequired isInvalid={!!errors.password}>
-                <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                  textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                  Password
-                </FormLabel>
-                <InputGroup>
-                  <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiLock} color="#2E7D32" fontSize="15px" />
-                  </InputLeftElement>
-                  <Input
-                    name="password"
-                    type={showPw ? "text" : "password"}
-                    value={form.password}
-                    onChange={handleChange}
-                    placeholder="Create a strong password"
-                    autoComplete="new-password"
-                    pl="36px"
-                    {...INPUT_STYLE}
-                  />
-                  <InputRightElement h="46px">
-                    <IconButton variant="ghost" size="sm"
-                      aria-label={showPw ? "Hide" : "Show"}
-                      icon={showPw ? <FiEyeOff /> : <FiEye />}
-                      color="#94A3B8" _hover={{ color: "#2E7D32", bg: "transparent" }}
-                      onClick={() => setShowPw((s) => !s)} />
-                  </InputRightElement>
-                </InputGroup>
-                <FormErrorMessage fontSize="xs">{errors.password}</FormErrorMessage>
-                <PasswordStrength password={form.password} />
-              </FormControl>
-
-              {/* Confirm password */}
-              <FormControl isRequired isInvalid={!!errors.confirm_password}>
-                <FormLabel color="#475569" fontSize="xs" fontWeight="700"
-                  textTransform="uppercase" letterSpacing="0.5px" mb={1}>
-                  Confirm Password
-                </FormLabel>
-                <InputGroup>
-                  <InputLeftElement pointerEvents="none" h="46px" pl={1}>
-                    <Icon as={FiLock} color="#2E7D32" fontSize="15px" />
-                  </InputLeftElement>
-                  <Input
-                    name="confirm_password"
-                    type={showConfirm ? "text" : "password"}
-                    value={form.confirm_password}
-                    onChange={handleChange}
-                    placeholder="Re-enter your password"
-                    autoComplete="new-password"
-                    pl="36px"
-                    {...INPUT_STYLE}
-                  />
-                  <InputRightElement h="46px">
-                    <IconButton variant="ghost" size="sm"
-                      aria-label={showConfirm ? "Hide" : "Show"}
-                      icon={showConfirm ? <FiEyeOff /> : <FiEye />}
-                      color="#94A3B8" _hover={{ color: "#2E7D32", bg: "transparent" }}
-                      onClick={() => setShowConfirm((s) => !s)} />
-                  </InputRightElement>
-                </InputGroup>
-                {form.confirm_password && (
-                  <HStack mt={1} spacing={1}>
-                    <Icon
-                      as={form.password === form.confirm_password ? FiCheck : FiX}
-                      boxSize={3}
-                      color={form.password === form.confirm_password ? "green.500" : "red.400"}
-                    />
-                    <Text fontSize="xs"
-                      color={form.password === form.confirm_password ? "green.500" : "red.400"}>
-                      {form.password === form.confirm_password ? "Passwords match" : "Passwords do not match"}
-                    </Text>
-                  </HStack>
-                )}
-                <FormErrorMessage fontSize="xs">{errors.confirm_password}</FormErrorMessage>
-              </FormControl>
-
-              {/* Agreement */}
-              <FormControl isInvalid={!!errors.agreed}>
-                <Checkbox
-                  isChecked={agreed}
-                  onChange={(e) => { setAgreed(e.target.checked); setErrors((p) => ({ ...p, agreed: "" })); }}
-                  colorScheme="green"
-                  borderColor="#CBD5E1"
-                  alignItems="flex-start"
-                >
-                  <Text fontSize="13px" color="#475569" lineHeight="1.5">
-                    I agree to use this system in accordance with Paradise Spices &amp;
-                    Herbs security and data policies.
-                  </Text>
-                </Checkbox>
-                <FormErrorMessage fontSize="xs">{errors.agreed}</FormErrorMessage>
-              </FormControl>
-
-              {/* Submit */}
-              <Button
-                type="submit"
-                w="full"
-                h="50px"
-                borderRadius="xl"
-                bg="#2E7D32"
-                color="white"
-                fontWeight="700"
-                fontSize="15px"
-                rightIcon={<FiArrowRight />}
-                isLoading={submitting}
-                loadingText="Creating account…"
-                _hover={{
-                  bg: "#388E3C",
-                  transform: "translateY(-1px)",
-                  boxShadow: "0 6px 20px rgba(76,175,26,0.4)",
-                }}
-                _active={{ bg: "#27692A", transform: "translateY(0)" }}
-                transition="all 0.2s"
-                mt={1}
-              >
-                Create Account
-              </Button>
-
-              {/* Divider */}
-              <Flex align="center" w="full" gap={3}>
-                <Box flex={1} h="1px" bg="#E2E8F0" />
-                <Text fontSize="12px" color="#94A3B8">or</Text>
-                <Box flex={1} h="1px" bg="#E2E8F0" />
-              </Flex>
-
-              {/* Security banner */}
-              <Box w="full" bg="#E8F5E9" border="1px solid" borderColor="#A5D6A7"
-                borderRadius="xl" p={3}>
-                <HStack spacing={3}>
-                  <Flex w="32px" h="32px" flexShrink={0} borderRadius="lg"
-                    bg="#2E7D32" align="center" justify="center">
-                    <Icon as={FiShield} color="white" fontSize="14px" />
-                  </Flex>
-                  <Box>
-                    <Text fontSize="12px" fontWeight="700" color="#1B5E20">
-                      Secure. Reliable. Efficient.
-                    </Text>
-                    <Text fontSize="11px" color="#2E7D32">
-                      Your data is protected with enterprise-grade security.
-                    </Text>
-                  </Box>
-                </HStack>
-              </Box>
-
-              <Text fontSize="14px" color="#64748B" textAlign="center">
-                Already have an account?{" "}
-                <Link as={RouterLink} to="/signin" color="#1E293B" fontWeight="700"
-                  _hover={{ color: "#2E7D32", textDecoration: "none" }}>
-                  Sign In
-                </Link>
-              </Text>
-            </VStack>
-          </form>
-
-          {/* Footer */}
-          <Box mt={6} pt={5} borderTopWidth="1px" borderColor="#F1F5F9" textAlign="center">
-            <HStack justify="center" spacing={1}>
-              <Text fontSize="12px">🌿</Text>
-              <Text fontSize="12px" color="#94A3B8">
-                Delivering{" "}
-                <Text as="span" color="#1E293B" fontWeight="700">Purity</Text>,{" "}
-                <Text as="span" color="#2E7D32" fontWeight="700">Flavor</Text>{" "}
-                &amp;{" "}
-                <Text as="span" color="#F4A300" fontWeight="700">Trust</Text>{" "}
-                in Every Spice.
-              </Text>
-            </HStack>
-          </Box>
+          </HStack>
         </Box>
-      </Flex>
-    </Grid>
+        <Heading fontSize="23px" fontWeight="800" color="#1E293B" letterSpacing="-0.5px">
+          Join the Operations Team
+        </Heading>
+        <Text color="#64748B" fontSize="13px" textAlign="center" mt={1}>
+          Fill in your details to request access to the system.
+        </Text>
+      </VStack>
+
+      {serverError && (
+        <Alert status="error" borderRadius="xl" mb={5} fontSize="sm">
+          <AlertIcon />{serverError}
+        </Alert>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate autoComplete="on">
+        <VStack spacing={4}>
+          {/* Name row */}
+          <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3} w="full">
+            <FormControl isRequired isInvalid={!!errors.first_name}>
+              <FormLabel {...LABEL_STYLE}>First Name</FormLabel>
+              <InputGroup>
+                <InputLeftElement pointerEvents="none" h="46px" pl={1}>
+                  <Icon as={FiUser} color="#2E7D32" fontSize="14px" />
+                </InputLeftElement>
+                <Input
+                  name="first_name" value={form.first_name} onChange={handleChange}
+                  placeholder="First name" autoComplete="given-name"
+                  pl="36px" {...INPUT_STYLE}
+                />
+              </InputGroup>
+              <FormErrorMessage fontSize="xs">{errors.first_name}</FormErrorMessage>
+            </FormControl>
+
+            <FormControl isRequired isInvalid={!!errors.last_name}>
+              <FormLabel {...LABEL_STYLE}>Last Name</FormLabel>
+              <InputGroup>
+                <InputLeftElement pointerEvents="none" h="46px" pl={1}>
+                  <Icon as={FiUser} color="#2E7D32" fontSize="14px" />
+                </InputLeftElement>
+                <Input
+                  name="last_name" value={form.last_name} onChange={handleChange}
+                  placeholder="Last name" autoComplete="family-name"
+                  pl="36px" {...INPUT_STYLE}
+                />
+              </InputGroup>
+              <FormErrorMessage fontSize="xs">{errors.last_name}</FormErrorMessage>
+            </FormControl>
+          </SimpleGrid>
+
+          {/* Username */}
+          <FormControl isRequired isInvalid={!!errors.username}>
+            <FormLabel {...LABEL_STYLE}>Username</FormLabel>
+            <InputGroup>
+              <InputLeftElement pointerEvents="none" h="46px" pl={1}>
+                <Icon as={FiUser} color="#2E7D32" fontSize="14px" />
+              </InputLeftElement>
+              <Input
+                name="username" value={form.username} onChange={handleChange}
+                placeholder="e.g. prabhani_j" autoComplete="username"
+                pl="36px" {...INPUT_STYLE}
+              />
+            </InputGroup>
+            <FormErrorMessage fontSize="xs">{errors.username}</FormErrorMessage>
+          </FormControl>
+
+          {/* Email */}
+          <FormControl isRequired isInvalid={!!errors.email}>
+            <FormLabel {...LABEL_STYLE}>Email Address</FormLabel>
+            <InputGroup>
+              <InputLeftElement pointerEvents="none" h="46px" pl={1}>
+                <Icon as={FiMail} color="#2E7D32" fontSize="14px" />
+              </InputLeftElement>
+              <Input
+                name="email" type="email" value={form.email} onChange={handleChange}
+                placeholder="you@example.com" autoComplete="email"
+                pl="36px" {...INPUT_STYLE}
+              />
+            </InputGroup>
+            <FormErrorMessage fontSize="xs">{errors.email}</FormErrorMessage>
+          </FormControl>
+
+          {/* Role */}
+          <FormControl isRequired>
+            <FormLabel {...LABEL_STYLE}>Role / Position</FormLabel>
+            <Select
+              name="role" value={form.role} onChange={handleChange}
+              borderRadius="xl" borderColor="#D1E0F0" borderWidth="1.5px"
+              bg="#F8FAFC" fontSize="14px" h="46px"
+              _focus={{ borderColor: "#2E7D32", boxShadow: "0 0 0 3px rgba(46,125,50,0.11)" }}
+              _hover={{ borderColor: "#2E7D32" }}
+            >
+              <option value="Production Staff">Production Staff</option>
+              <option value="Order Manager">Order Manager</option>
+            </Select>
+            <Text fontSize="10px" color="#94A3B8" mt={1}>
+              Admin accounts require IT department setup.
+            </Text>
+          </FormControl>
+
+          {/* Password */}
+          <FormControl isRequired isInvalid={!!errors.password}>
+            <FormLabel {...LABEL_STYLE}>Password</FormLabel>
+            <InputGroup>
+              <InputLeftElement pointerEvents="none" h="46px" pl={1}>
+                <Icon as={FiLock} color="#2E7D32" fontSize="14px" />
+              </InputLeftElement>
+              <Input
+                name="password"
+                type={showPw ? "text" : "password"}
+                value={form.password} onChange={handleChange}
+                placeholder="Create a strong password"
+                autoComplete="new-password"
+                pl="36px" {...INPUT_STYLE}
+              />
+              <InputRightElement h="46px">
+                <IconButton
+                  variant="ghost" size="sm"
+                  aria-label={showPw ? "Hide" : "Show"}
+                  icon={showPw ? <FiEyeOff /> : <FiEye />}
+                  color="#94A3B8"
+                  _hover={{ color: "#2E7D32", bg: "transparent" }}
+                  onClick={() => setShowPw((s) => !s)}
+                />
+              </InputRightElement>
+            </InputGroup>
+            <FormErrorMessage fontSize="xs">{errors.password}</FormErrorMessage>
+            <PasswordStrength password={form.password} />
+          </FormControl>
+
+          {/* Confirm password */}
+          <FormControl isRequired isInvalid={!!errors.confirm_password}>
+            <FormLabel {...LABEL_STYLE}>Confirm Password</FormLabel>
+            <InputGroup>
+              <InputLeftElement pointerEvents="none" h="46px" pl={1}>
+                <Icon as={FiLock} color="#2E7D32" fontSize="14px" />
+              </InputLeftElement>
+              <Input
+                name="confirm_password"
+                type={showConfirm ? "text" : "password"}
+                value={form.confirm_password} onChange={handleChange}
+                placeholder="Re-enter your password"
+                autoComplete="new-password"
+                pl="36px" {...INPUT_STYLE}
+              />
+              <InputRightElement h="46px">
+                <IconButton
+                  variant="ghost" size="sm"
+                  aria-label={showConfirm ? "Hide" : "Show"}
+                  icon={showConfirm ? <FiEyeOff /> : <FiEye />}
+                  color="#94A3B8"
+                  _hover={{ color: "#2E7D32", bg: "transparent" }}
+                  onClick={() => setShowConfirm((s) => !s)}
+                />
+              </InputRightElement>
+            </InputGroup>
+            {form.confirm_password && (
+              <HStack mt={1} spacing={1}>
+                <Icon
+                  as={form.password === form.confirm_password ? FiCheck : FiX}
+                  boxSize={3}
+                  color={form.password === form.confirm_password ? "green.500" : "red.400"}
+                />
+                <Text
+                  fontSize="xs"
+                  color={form.password === form.confirm_password ? "green.500" : "red.400"}
+                >
+                  {form.password === form.confirm_password ? "Passwords match" : "Passwords do not match"}
+                </Text>
+              </HStack>
+            )}
+            <FormErrorMessage fontSize="xs">{errors.confirm_password}</FormErrorMessage>
+          </FormControl>
+
+          {/* Security features list */}
+          <Box
+            w="full" bg="#F8FAFC"
+            border="1px solid" borderColor="#E2EAF4"
+            borderRadius="xl" p={4}
+          >
+            <HStack spacing={2} mb={2}>
+              <Flex w="28px" h="28px" borderRadius="md" bg="#2E7D32" align="center" justify="center" flexShrink={0}>
+                <Icon as={FiShield} color="white" fontSize="13px" />
+              </Flex>
+              <Text fontSize="12px" fontWeight="700" color="#1E293B">Security features enabled</Text>
+            </HStack>
+            <VStack align="stretch" spacing={1}>
+              {[
+                { icon: FiShield,   text: "Rate-limited endpoints (max 5 req/min)" },
+                { icon: FiLock,     text: "Strong password enforced client & server" },
+                { icon: FiUserPlus, text: "Admin roles require IT department approval" },
+              ].map(({ icon, text }) => (
+                <HStack key={text} spacing={2}>
+                  <Icon as={icon} color="#2E7D32" boxSize={3} />
+                  <Text fontSize="11px" color="#64748B">{text}</Text>
+                </HStack>
+              ))}
+            </VStack>
+          </Box>
+
+          {/* Agreement */}
+          <FormControl isInvalid={!!errors.agreed}>
+            <Checkbox
+              isChecked={agreed}
+              onChange={(e) => { setAgreed(e.target.checked); setErrors((p) => ({ ...p, agreed: "" })); }}
+              colorScheme="green" borderColor="#CBD5E1" alignItems="flex-start"
+            >
+              <Text fontSize="13px" color="#475569" lineHeight="1.5">
+                I agree to use this system in accordance with Paradise Spices &amp;
+                Herbs security and data policies.
+              </Text>
+            </Checkbox>
+            <FormErrorMessage fontSize="xs">{errors.agreed}</FormErrorMessage>
+          </FormControl>
+
+          {/* Submit */}
+          <Button
+            type="submit"
+            w="full" h="50px"
+            borderRadius="xl"
+            bg="#2E7D32" color="white"
+            fontWeight="700" fontSize="15px"
+            rightIcon={<FiArrowRight />}
+            isLoading={submitting}
+            loadingText="Creating account…"
+            _hover={{
+              bg: "#388E3C",
+              transform: "translateY(-1px)",
+              boxShadow: "0 6px 24px rgba(46,125,50,0.42)",
+            }}
+            _active={{ bg: "#27692A", transform: "translateY(0)" }}
+            transition="all 0.2s"
+            mt={1}
+          >
+            Create Account
+          </Button>
+
+          {/* Sign in link */}
+          <Text fontSize="13px" color="#64748B" textAlign="center">
+            Already have an account?{" "}
+            <Link
+              as={RouterLink} to="/signin"
+              color="#1E293B" fontWeight="700"
+              _hover={{ color: "#2E7D32", textDecoration: "none" }}
+            >
+              Sign In
+            </Link>
+          </Text>
+        </VStack>
+      </form>
+    </AuthLayout>
   );
 }
