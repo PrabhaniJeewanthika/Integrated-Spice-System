@@ -12,6 +12,7 @@ import {
   FiMessageSquare,
   FiPieChart,
   FiUsers,
+  FiShoppingCart,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -87,6 +88,13 @@ export const NAV_ITEMS = [
     label: "Supply Plan",
     path: "/supply",
     icon: FiTarget,
+    group: "Intelligence",
+    roles: ["Admin", "Production Staff"],
+  },
+  {
+    label: "Purchases",
+    path: "/purchases",
+    icon: FiShoppingCart,
     group: "Intelligence",
     roles: ["Admin", "Production Staff"],
   },

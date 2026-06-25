@@ -21,6 +21,7 @@ import NotificationsPage from "./features/notifications/NotificationsPage";
 import SMSPage from "./features/notifications/SMSPage";
 import SettingsPage from "./features/settings/SettingsPage";
 import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
+import SupplierRecommendationPage from "./features/supply/SupplierRecommendationPage";
 import BarcodesPage from "./features/barcodes/BarcodesPage";
 import AnalyticsPage from "./features/analytics/AnalyticsPage";
 import UserManagementPage from "./features/users/UserManagementPage";
@@ -85,6 +86,11 @@ export default function App() {
           <Route path="/supply"        element={
             <ProtectedRoute roles={["Admin", "Production Staff"]}>
               <SupplyPredictionPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/purchases"     element={
+            <ProtectedRoute roles={["Admin", "Production Staff"]}>
+              <SupplierRecommendationPage />
             </ProtectedRoute>
           } />
 
