@@ -1,9 +1,9 @@
 {
-  "best_model": "Random Forest",
-  "mape": 31.8,
-  "mae": 148.32,
+  "best_model": "LightGBM",
+  "mape": 27.72,
+  "mae": 153.54,
   "model_type": "tabular",
   "trained_on": "2026-05-01",
   "n_products": 22,
-  "n_months": 36
+  "n_months": 48
 }
