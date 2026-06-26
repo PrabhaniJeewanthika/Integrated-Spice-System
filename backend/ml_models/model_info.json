@@ -1,9 +1,9 @@
 {
-  "best_model": "XGBoost",
-  "mape": 48.44,
-  "mae": 62.15,
+  "best_model": "Random Forest",
+  "mape": 36.72,
+  "mae": 147.26,
   "model_type": "tabular",
   "trained_on": "2026-05-01",
-  "n_products": 12,
+  "n_products": 22,
   "n_months": 36
 }
