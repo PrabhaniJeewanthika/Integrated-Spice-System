@@ -1,9 +1,9 @@
 {
   "best_model": "XGBoost",
-  "mape": 30.17,
-  "mae": 83.65,
+  "mape": 46.44,
+  "mae": 80.4,
   "model_type": "tabular",
   "trained_on": "2026-05-01",
-  "n_products": 17,
+  "n_products": 12,
   "n_months": 36
 }
