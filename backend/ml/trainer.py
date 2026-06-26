@@ -247,22 +247,11 @@ class ModelTrainer:
         self.test_months = test_months
         self.results: list[dict] = []
 
-    # ── Feature columns (excludes product_encoded for Prophet/SARIMA) ──────
-    FEATURE_COLS = [
-        "product_encoded",
-        "month_sin", "month_cos",
-        "is_april", "is_dec", "is_nov", "is_aug", "is_feb",
-        "year_offset",
-        "lag_1", "lag_2", "lag_3", "lag_6", "lag_12",
-        "roll_3", "roll_6",
-        "mom_change",
-    ]
-
     def run(self) -> list[dict]:
         """
         Full training run. Returns list of result dicts sorted by MAPE.
         """
-        from ml.data import load_monthly_sales, add_features
+        from ml.data import load_monthly_sales, add_features, active_feature_cols
 
         print("Loading monthly sales data...")
         df_raw = load_monthly_sales(self.n_months)
@@ -274,12 +263,16 @@ class ModelTrainer:
         # Feature engineering
         df_feat, le = _encode_products(add_features(df_raw))
 
+        # Use all available feature columns (base + any rich features present)
+        feature_cols = active_feature_cols(df_feat)
+        print(f"  Feature columns  : {len(feature_cols)}  ({', '.join(feature_cols)})\n")
+
         # Train/test split
         train_df, test_df = _split(df_feat, self.test_months)
 
         # Tabular X, y (requires complete feature rows)
-        X_tr, y_tr, _ = _tabular_Xy(train_df, self.FEATURE_COLS)
-        X_te, y_te, test_clean = _tabular_Xy(test_df, self.FEATURE_COLS)
+        X_tr, y_tr, _ = _tabular_Xy(train_df, feature_cols)
+        X_te, y_te, test_clean = _tabular_Xy(test_df, feature_cols)
 
         print(f"  Train rows: {len(X_tr)}  |  Test rows: {len(X_te)}")
         print()
@@ -291,7 +284,8 @@ class ModelTrainer:
         try:
             model, m, m_mae, _ = _train_ridge(X_tr, y_tr, X_te, y_te)
             results.append({"name": "Ridge Regression", "mape": m, "mae": m_mae,
-                            "model": model, "type": "tabular", "le": le})
+                            "model": model, "type": "tabular", "le": le,
+                            "feature_cols": feature_cols})
         except Exception as e:
             print(f"  FAILED: {e}")
 
@@ -300,7 +294,8 @@ class ModelTrainer:
         try:
             model, m, m_mae, _ = _train_random_forest(X_tr, y_tr, X_te, y_te)
             results.append({"name": "Random Forest", "mape": m, "mae": m_mae,
-                            "model": model, "type": "tabular", "le": le})
+                            "model": model, "type": "tabular", "le": le,
+                            "feature_cols": feature_cols})
         except Exception as e:
             print(f"  FAILED: {e}")
 
@@ -309,7 +304,8 @@ class ModelTrainer:
         try:
             model, m, m_mae, _ = _train_xgboost(X_tr, y_tr, X_te, y_te)
             results.append({"name": "XGBoost", "mape": m, "mae": m_mae,
-                            "model": model, "type": "tabular", "le": le})
+                            "model": model, "type": "tabular", "le": le,
+                            "feature_cols": feature_cols})
         except Exception as e:
             print(f"  FAILED: {e}")
 
@@ -318,7 +314,8 @@ class ModelTrainer:
         try:
             model, m, m_mae, _ = _train_lightgbm(X_tr, y_tr, X_te, y_te)
             results.append({"name": "LightGBM", "mape": m, "mae": m_mae,
-                            "model": model, "type": "tabular", "le": le})
+                            "model": model, "type": "tabular", "le": le,
+                            "feature_cols": feature_cols})
         except Exception as e:
             print(f"  FAILED: {e}")
 
@@ -370,7 +367,7 @@ class ModelTrainer:
             "model": best["model"],
             "type":  best["type"],
             "le":    best.get("le"),
-            "feature_cols": self.FEATURE_COLS,
+            "feature_cols": best.get("feature_cols", []),
             "product_stats": product_stats,
         }
         joblib.dump(payload, model_path, compress=3)
