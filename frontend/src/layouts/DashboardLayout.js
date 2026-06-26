@@ -630,7 +630,7 @@ export default function DashboardLayout() {
                 fontSize={{ base: "15px", md: "18px" }}
                 color={titleColor}
                 letterSpacing="-0.5px"
-                fontVariantNumeric="tabular-nums"
+                sx={{ fontVariantNumeric: "tabular-nums" }}
                 lineHeight="1.2"
               >
                 {formatClock(now)}

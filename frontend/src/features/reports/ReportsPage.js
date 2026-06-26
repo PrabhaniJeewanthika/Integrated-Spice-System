@@ -6,8 +6,9 @@ import {
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Menu, MenuButton, MenuList, MenuItem,
   Stat, StatLabel, StatNumber, StatHelpText, StatArrow,
-  useToast, useColorModeValue,
+  useColorModeValue,
 } from "@chakra-ui/react";
+import { useToast } from "../../components/ToastSystem";
 import {
   FiDownload, FiFileText, FiGrid, FiRefreshCw, FiChevronDown,
   FiPackage, FiTruck, FiAlertTriangle, FiBarChart2, FiActivity,

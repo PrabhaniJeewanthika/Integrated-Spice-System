@@ -4,8 +4,9 @@ import {
   Spinner, Center, SimpleGrid, Progress,
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Stat, StatLabel, StatNumber, StatHelpText, StatArrow,
-  Tooltip, useToast, useColorModeValue,
+  Tooltip, useColorModeValue,
 } from "@chakra-ui/react";
+import { useToast } from "../../components/ToastSystem";
 import {
   FiTrendingUp, FiDollarSign, FiShoppingCart, FiPackage,
   FiActivity, FiTruck, FiTarget, FiBarChart2, FiRefreshCw,

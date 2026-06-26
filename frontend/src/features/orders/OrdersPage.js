@@ -8,11 +8,12 @@ import {
   AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
   FormControl, FormLabel, NumberInput, NumberInputField,
   Table, Thead, Tbody, Tr, Th, Td, TableContainer,
-  SimpleGrid, Tooltip, useDisclosure, useToast, useColorModeValue,
+  SimpleGrid, Tooltip, useDisclosure, useColorModeValue,
   Divider, Center,
   Tabs, TabList, Tab, TabPanels, TabPanel,
   Menu, MenuButton, MenuList, MenuItem,
 } from "@chakra-ui/react";
+import { useToast } from "../../components/ToastSystem";
 import {
   FiPlus, FiEdit2, FiFileText, FiTrendingUp,
   FiClock, FiX, FiBarChart2, FiChevronLeft, FiChevronRight,

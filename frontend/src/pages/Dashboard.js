@@ -510,9 +510,9 @@ function AdminDashboard({ data, loading }) {
               <Icon as={icon} color={color} boxSize={4} />
             </Flex>
             <Box>
-              <Text fontSize="18px" fontWeight="800" color={textColor} lineHeight="1">
+              <Box fontSize="18px" fontWeight="800" color={textColor} lineHeight="1">
                 {loading ? <Spinner size="xs" /> : value}
-              </Text>
+              </Box>
               <Text fontSize="10px" color={subColor} fontWeight="600"
                 textTransform="uppercase" letterSpacing="0.5px">
                 {label}
