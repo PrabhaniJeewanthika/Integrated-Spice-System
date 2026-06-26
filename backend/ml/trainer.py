@@ -197,7 +197,9 @@ def _train_sarima(df_full: pd.DataFrame, test_months: int):
     Train SARIMA(1,1,1)(1,0,1,12) per product.
     Returns dict of per-product fitted results + mean MAPE.
     """
+    import warnings
     from statsmodels.tsa.statespace.sarimax import SARIMAX
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning
 
     all_mape, all_mae = [], []
     per_product_results = {}
@@ -218,7 +220,10 @@ def _train_sarima(df_full: pd.DataFrame, test_months: int):
                 enforce_stationarity=False,
                 enforce_invertibility=False,
             )
-            result = model.fit(disp=False)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", ConvergenceWarning)
+                warnings.simplefilter("ignore", UserWarning)
+                result = model.fit(disp=False)
             preds = np.maximum(result.forecast(steps=test_months), 0)
 
             m_score = mape(test, preds)
