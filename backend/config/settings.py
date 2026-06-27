@@ -243,7 +243,8 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # 5 MB per upload
 # Get API key: https://aistudio.google.com  (no credit card required)
 # Leave blank to run in EWMA-only mode.
 # ---------------------------------------------------------------------------
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_API_KEY  = os.getenv("GEMINI_API_KEY", "")
+WEATHER_API_KEY = os.getenv("WEATHER_API_KEY", "")
 
 # ---------------------------------------------------------------------------
 # Celery (background tasks: SMS, predictions, report generation)

@@ -131,8 +131,15 @@ def predict_demand(product, year, month):
         if backend_dir not in sys.path:
             sys.path.insert(0, backend_dir)
 
+        # Fetch live weather and inject into predictor
+        try:
+            from apps.predictions.weather_service import get_weather_for_prediction
+            weather = get_weather_for_prediction(year, month)
+        except Exception:
+            weather = {}
+
         from ml.predictor import predict as ml_predict, model_info
-        ml_qty = ml_predict(product.name, history, year, month)
+        ml_qty = ml_predict(product.name, history, year, month, weather=weather)
 
         if ml_qty and ml_qty > 0:
             info = model_info() or {}
@@ -140,6 +147,9 @@ def predict_demand(product, year, month):
             # Blend: 70% ML + 30% EWMA
             final_qty = 0.70 * ml_qty + 0.30 * ewma_qty
             confidence = min(97, confidence + 8)
+            if weather.get("temperature"):
+                model_name += " + Weather"
+                confidence = min(98, confidence + 1)
             layers_used.append(model_name)
     except Exception:
         pass  # ML failure → fall through to EWMA

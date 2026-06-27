@@ -52,11 +52,12 @@ def model_info() -> dict | None:
 
 def _build_tabular_row(
     product_name: str,
-    history: list,     # 12-month list (oldest→newest)
+    history: list,
     year: int,
     month: int,
     le,
     feature_cols: list,
+    weather: dict | None = None,
 ) -> np.ndarray:
     """
     Build a single feature vector for tabular models
@@ -101,19 +102,48 @@ def _build_tabular_row(
     mom_change = ((lag_1 - lag_2) / lag_2) if lag_2 > 0 else 0.0
     mom_change = float(np.clip(mom_change, -2, 2))
 
-    row = [
-        prod_enc,
-        month_sin, month_cos,
+    # Extra feature columns — use live weather if provided, else 0
+    extra_cols = [
+        "avg_temperature", "avg_rainfall", "avg_competitor_price",
+        "avg_discount", "has_promotion", "has_festival", "has_holiday",
+    ]
+    weather = weather or {}
+    extra_defaults = {
+        "avg_temperature":      weather.get("temperature", 0.0),
+        "avg_rainfall":         weather.get("rainfall", 0.0),
+        "avg_competitor_price": 0.0,
+        "avg_discount":         0.0,
+        "has_promotion":        0,
+        "has_festival":         0,
+        "has_holiday":          0,
+    }
+
+    base_names = [
+        "product_encoded", "month_sin", "month_cos",
+        "is_april", "is_dec", "is_nov", "is_aug", "is_feb",
+        "year_offset", "lag_1", "lag_2", "lag_3", "lag_6", "lag_12",
+        "roll_3", "roll_6", "mom_change",
+    ]
+    base_vals = [
+        prod_enc, month_sin, month_cos,
         is_april, is_dec, is_nov, is_aug, is_feb,
         year_offset,
         lag_1, lag_2, lag_3, lag_6, lag_12,
-        roll_3, roll_6,
-        mom_change,
+        roll_3, roll_6, mom_change,
     ]
+
+    row = []
+    for col in feature_cols:
+        if col in base_names:
+            row.append(base_vals[base_names.index(col)])
+        else:
+            row.append(extra_defaults.get(col, 0.0))
+
     return np.array(row, dtype=float).reshape(1, -1)
 
 
-def predict(product_name: str, history: list, year: int, month: int) -> float | None:
+def predict(product_name: str, history: list, year: int, month: int,
+            weather: dict | None = None) -> float | None:
     """
     Run inference with the saved best model.
 
@@ -121,6 +151,8 @@ def predict(product_name: str, history: list, year: int, month: int) -> float | 
         product_name: e.g. "Chilli Powder"
         history:      12 monthly quantities (oldest → newest)
         year, month:  target period
+        weather:      optional dict with keys 'temperature' and 'rainfall'
+                      (from OpenWeatherMap) — injected into feature row
 
     Returns:
         Predicted quantity (float) or None if no model is saved.
@@ -136,7 +168,8 @@ def predict(product_name: str, history: list, year: int, month: int) -> float | 
     try:
         if model_type == "tabular":
             le = payload["le"]
-            X = _build_tabular_row(product_name, history, year, month, le, feature_cols)
+            X = _build_tabular_row(product_name, history, year, month, le,
+                                   feature_cols, weather=weather)
             pred = float(max(model.predict(X)[0], 0))
             return pred
 
