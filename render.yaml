@@ -61,13 +61,13 @@ services:
       # Gemini AI — leave blank to run EWMA-only predictions
       - key: GEMINI_API_KEY
         value: ""
-      # Twilio SMS — leave blank to simulate SMS in logs
-      - key: TWILIO_ACCOUNT_SID
+      # IdeaMart SMS — leave blank to simulate SMS in logs
+      - key: IDEAMART_APP_ID
         value: ""
-      - key: TWILIO_AUTH_TOKEN
+      - key: IDEAMART_PASSWORD
         value: ""
-      - key: TWILIO_FROM_NUMBER
-        value: ""
+      - key: IDEAMART_SERVER_URL
+        value: "https://api.ideamart.io/sms/send"
 
   # ── Frontend (React SPA) ────────────────────────────────────────────────────
   - type: web

@@ -258,11 +258,11 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 
 # ---------------------------------------------------------------------------
-# SMS — Twilio (leave blank to use console/simulation mode)
+# SMS — Dialog IdeaMart (leave blank to use console/simulation mode)
 # ---------------------------------------------------------------------------
-TWILIO_ACCOUNT_SID  = os.getenv("TWILIO_ACCOUNT_SID", "")
-TWILIO_AUTH_TOKEN   = os.getenv("TWILIO_AUTH_TOKEN", "")
-TWILIO_FROM_NUMBER  = os.getenv("TWILIO_FROM_NUMBER", "")
+IDEAMART_APP_ID     = os.getenv("IDEAMART_APP_ID", "")
+IDEAMART_PASSWORD   = os.getenv("IDEAMART_PASSWORD", "")
+IDEAMART_SERVER_URL = os.getenv("IDEAMART_SERVER_URL", "https://api.ideamart.io/sms/send")
 
 # ---------------------------------------------------------------------------
 # Email — Gmail SMTP (set credentials in .env; falls back to console in dev)

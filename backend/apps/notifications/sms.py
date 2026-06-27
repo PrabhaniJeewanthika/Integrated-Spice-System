@@ -1,9 +1,10 @@
 """
-SMS sending via Twilio.
-Falls back to console logging when TWILIO_* env vars are not set.
+SMS sending via Dialog IdeaMart.
+Falls back to console logging when IDEAMART_* env vars are not set.
 """
 import os
 import logging
+import requests
 
 logger = logging.getLogger(__name__)
 
@@ -12,21 +13,46 @@ CONTACT = "+94112345678 | orders@paradisespices.lk"
 
 
 def send_sms(to: str, body: str) -> bool:
-    account_sid = os.getenv("TWILIO_ACCOUNT_SID", "")
-    auth_token  = os.getenv("TWILIO_AUTH_TOKEN", "")
-    from_number = os.getenv("TWILIO_FROM_NUMBER", "")
+    app_id = os.getenv("IDEAMART_APP_ID", "")
+    password = os.getenv("IDEAMART_PASSWORD", "")
+    server_url = os.getenv("IDEAMART_SERVER_URL", "https://api.ideamart.io/sms/send")
 
-    if not all([account_sid, auth_token, from_number]):
+    if not all([app_id, password]):
         logger.info("[SMS-CONSOLE] To: %s | %s", to, body)
         print(f"\n[SMS SIMULATION]\nTo : {to}\nMsg: {body}\n")
         return True
 
     try:
-        from twilio.rest import Client
-        client = Client(account_sid, auth_token)
-        client.messages.create(body=body, from_=from_number, to=to)
-        logger.info("SMS sent to %s", to)
-        return True
+        # IdeaMart usually expects tel: prefix
+        if not to.startswith("tel:"):
+            to = f"tel:{to}"
+
+        payload = {
+            "message": body,
+            "destinationAddresses": [to],
+            "password": password,
+            "applicationId": app_id
+        }
+
+        response = requests.post(
+            server_url,
+            json=payload,
+            headers={"Content-Type": "application/json"},
+            timeout=10
+        )
+
+        if response.status_code in [200, 201]:
+            # Typical successful IdeaMart response has statusCode 'S1000'
+            data = response.json()
+            if data.get("statusCode") == "S1000":
+                logger.info("SMS sent to %s via IdeaMart", to)
+                return True
+            else:
+                logger.error("IdeaMart Error Response: %s", data)
+                return False
+        else:
+            logger.error("IdeaMart HTTP Error %s: %s", response.status_code, response.text)
+            return False
     except Exception as exc:
         logger.error("SMS failed to %s: %s", to, exc)
         return False
