@@ -1,8 +1,8 @@
 """
 Management command: train_models
 
-Trains 6 ML models on historical order data using an 80/20 temporal split,
-evaluates on 4 metrics (MAPE, MAE, RMSE, R²), and saves the best model.
+Trains 3 ML models (Random Forest, XGBoost, Prophet) using an 80/20 temporal
+split, evaluates on 4 metrics (MAPE, MAE, RMSE, R²), and saves the best model.
 
 Usage:
     python manage.py train_models
@@ -15,7 +15,7 @@ from django.core.management.base import BaseCommand
 
 
 class Command(BaseCommand):
-    help = "Train all ML models (80/20 split) and save the best one for demand prediction"
+    help = "Train 3 ML models (Random Forest, XGBoost, Prophet) and save the best one for demand prediction"
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -29,9 +29,10 @@ class Command(BaseCommand):
         if backend_dir not in sys.path:
             sys.path.insert(0, backend_dir)
 
-        self.stdout.write("\n================================================")
+        self.stdout.write("\n=======================================================")
         self.stdout.write("  Paradise Spices -- ML Model Training Pipeline")
-        self.stdout.write("================================================\n")
+        self.stdout.write("  Models: Random Forest | XGBoost | Prophet")
+        self.stdout.write("=======================================================\n")
 
         from ml.trainer import ModelTrainer
 

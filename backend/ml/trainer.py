@@ -1,16 +1,13 @@
 """
 ml/trainer.py — Full model training pipeline.
 
-Trains 6 models on monthly spice sales data, evaluates each on a 3-month
-holdout, and saves the best-performing model to disk.
+Trains 3 models on monthly spice sales data, evaluates each on an 80/20
+temporal split, and saves the best-performing model to disk.
 
 Models:
-  1. Ridge Regression (Linear baseline)
-  2. Random Forest
-  3. XGBoost
-  4. LightGBM
-  5. Prophet (per-product seasonal decomposition)
-  6. SARIMA (per-product ARIMA with seasonal component)
+  1. Random Forest (Ensemble decision trees)
+  2. XGBoost      (Gradient boosting)
+  3. Prophet      (Per-product seasonal time series)
 
 Metric: MAPE (Mean Absolute Percentage Error) — lower is better.
 """
@@ -306,13 +303,9 @@ class ModelTrainer:
             except Exception as e:
                 print(f"  FAILED: {e}")
 
-        _add("Ridge Regression", lambda: _train_ridge(X_tr, y_tr, X_te, y_te),
+        _add("Random Forest", lambda: _train_random_forest(X_tr, y_tr, X_te, y_te),
              "tabular", {"le": le})
-        _add("Random Forest",    lambda: _train_random_forest(X_tr, y_tr, X_te, y_te),
-             "tabular", {"le": le})
-        _add("XGBoost",          lambda: _train_xgboost(X_tr, y_tr, X_te, y_te),
-             "tabular", {"le": le})
-        _add("LightGBM",         lambda: _train_lightgbm(X_tr, y_tr, X_te, y_te),
+        _add("XGBoost",       lambda: _train_xgboost(X_tr, y_tr, X_te, y_te),
              "tabular", {"le": le})
 
         print("Training Prophet (per-product)...")
@@ -321,16 +314,6 @@ class ModelTrainer:
             results.append({"name": "Prophet", "mape": out[1], "mae": out[2],
                             "rmse": out[3], "r2": out[4],
                             "model": out[0], "type": "prophet",
-                            "feature_cols": feature_cols})
-        except Exception as e:
-            print(f"  FAILED: {e}")
-
-        print("Training SARIMA (per-product)...")
-        try:
-            out = _train_sarima(df_raw, n_test)
-            results.append({"name": "SARIMA", "mape": out[1], "mae": out[2],
-                            "rmse": out[3], "r2": out[4],
-                            "model": out[0], "type": "sarima",
                             "feature_cols": feature_cols})
         except Exception as e:
             print(f"  FAILED: {e}")
