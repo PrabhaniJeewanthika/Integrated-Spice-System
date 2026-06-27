@@ -1,8 +1,11 @@
 {
   "best_model": "Random Forest",
-  "mape": 31.8,
-  "mae": 148.32,
+  "mape": 46.44,
+  "mae": 157.29,
+  "rmse": 249.14,
+  "r2": 0.9756,
   "model_type": "tabular",
+  "train_split": "80/20",
   "trained_on": "2026-05-01",
   "n_products": 22,
   "n_months": 36
