@@ -363,7 +363,7 @@ integrated-spice-system/
 │   └── settings.json             # Editor and Python interpreter settings
 │
 ├── render.yaml                    # Render cloud deployment blueprint
-└── CLAUDE.md                      # Engineering standards
+└── DEVELOPER_GUIDELINES.md        # Engineering standards
 ```
 
 ---

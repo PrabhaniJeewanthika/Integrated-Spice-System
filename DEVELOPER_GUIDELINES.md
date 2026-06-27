@@ -1,4 +1,4 @@
-# Integrated Spice Operations System — Claude Guidelines
+# Integrated Spice Operations System — Developer Guidelines
 
 ## Project
 Paradise Spices & Herbs (Pvt) Ltd · IIT Group Project 21 · Sprint 5 (Final)
