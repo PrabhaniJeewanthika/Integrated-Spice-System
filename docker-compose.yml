@@ -59,7 +59,6 @@ services:
     volumes:
       - media_files:/app/media
       - static_files:/app/staticfiles
-      - ml_models:/app/ml_models
     ports:
       - "8000:8000"
     depends_on:
@@ -82,7 +81,6 @@ services:
       CELERY_ALWAYS_EAGER: "False"
     volumes:
       - media_files:/app/media
-      - ml_models:/app/ml_models
     depends_on:
       db:
         condition: service_healthy
@@ -104,4 +102,3 @@ volumes:
   postgres_data:
   media_files:
   static_files:
-  ml_models:
