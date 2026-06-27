@@ -218,7 +218,7 @@ else:
 # Internationalization
 # ---------------------------------------------------------------------------
 LANGUAGE_CODE = "en-us"
-TIME_ZONE = "Asia/Colombo"
+TIME_ZONE = os.getenv("TIME_ZONE", "Asia/Colombo")
 USE_I18N = True
 USE_TZ = True
 
@@ -250,8 +250,9 @@ WEATHER_API_KEY = os.getenv("WEATHER_API_KEY", "")
 # Celery (background tasks: SMS, predictions, report generation)
 # Requires Redis. Falls back gracefully when Redis is unavailable.
 # ---------------------------------------------------------------------------
-CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-CELERY_RESULT_BACKEND = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+_redis_url = os.getenv("CELERY_BROKER_URL") or os.getenv("REDIS_URL", "redis://localhost:6379/0")
+CELERY_BROKER_URL = _redis_url
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND") or os.getenv("REDIS_URL", _redis_url)
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_ALWAYS_EAGER", "True")  # sync in dev
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
