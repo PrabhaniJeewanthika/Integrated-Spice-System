@@ -51,9 +51,9 @@ import { notificationsApi } from "../api/notifications";
 const SIDEBAR_W = "210px";
 const TOPBAR_H = "62px";
 
-// Sidebar colours — original dark-slate palette
-const SB_BG = "linear-gradient(180deg, #1E293B 0%, #0F1B2D 100%)";
-const SB_TOP_COLOR = "#1E293B"; // top colour of gradient (for pseudo-element fades)
+// Sidebar colours — modern glassmorphism
+const SB_BG = "linear-gradient(180deg, rgba(30,41,59,0.85) 0%, rgba(15,27,45,0.9) 100%)";
+const SB_TOP_COLOR = "rgba(30,41,59,0.85)"; // top colour of gradient (for pseudo-element fades)
 const SB_HOVER = "rgba(255,255,255,0.07)";
 const SB_BORDER = "rgba(255,255,255,0.07)";
 
@@ -255,7 +255,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   }
 
   return (
-    <Flex direction="column" h="full" bg={SB_BG} overflow="hidden">
+    <Flex direction="column" h="full" bg={SB_BG} overflow="hidden" backdropFilter="blur(16px)">
       {/* ── Logo header ─────────────────────────────────────────── */}
       <Flex
         align="center"
@@ -505,8 +505,8 @@ export default function DashboardLayout() {
   const [unread, setUnread] = useState(0);
   const { colorMode, toggleColorMode } = useColorMode();
 
-  const mainBg = useColorModeValue("#F4F6F9", "#0F172A");
-  const topbarBg = useColorModeValue("#FFFFFF", "#1E293B");
+  const mainBg = useColorModeValue("#F4F7F4", "#0B1120");
+  const topbarBg = useColorModeValue("rgba(255, 255, 255, 0.8)", "rgba(30, 41, 59, 0.8)");
   const topbarBorder = useColorModeValue("#E2E8F0", "#334155");
   const titleColor = useColorModeValue("#1B3A78", "#F0F6FF");
   const subtitleColor = useColorModeValue("#94A3B8", "#94A3B8");
@@ -607,7 +607,8 @@ export default function DashboardLayout() {
           position="sticky"
           top={0}
           zIndex={20}
-          boxShadow="0 2px 12px rgba(0,0,0,0.06)"
+          backdropFilter="blur(12px)"
+          boxShadow="0 4px 20px rgba(0,0,0,0.03)"
         >
           {!isDesktop && (
             <IconButton

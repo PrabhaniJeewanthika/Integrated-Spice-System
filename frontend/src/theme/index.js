@@ -182,19 +182,20 @@ const theme = extendTheme({
   },
 
   fonts: {
-    heading: `"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
-    body: `"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
+    heading: `"Outfit", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
+    body: `"Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`,
   },
 
   styles: {
     global: {
-      "html, body, #root": { height: "100%" },
+      "html, body, #root": { height: "100%", scrollBehavior: "smooth" },
       body: {
-        bg: "#F8FAF5",
-        color: "#263238",
+        bg: "#F3F6F3",
+        color: "#1E293B",
+        transition: "background-color 0.3s ease",
         _dark: {
-          bg: "#0F172A",
-          color: "#D4E0F0",
+          bg: "#0B1120",
+          color: "#E2E8F0",
         },
       },
       // Refined scrollbar — thin track, brand-tinted thumb
@@ -220,37 +221,42 @@ const theme = extendTheme({
   components: {
     Button: {
       defaultProps: { colorScheme: "spice" },
+      baseStyle: {
+        fontWeight: "600",
+        borderRadius: "8px",
+        transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+      },
       variants: {
-        // Primary gradient button: #1B5E20 → #2E7D32
         gradient: {
-          bgGradient: "linear(90deg, #1B5E20, #2E7D32)",
+          bgGradient: "linear(135deg, #2E7D32 0%, #1B5E20 100%)",
           color: "white",
+          boxShadow: "0 4px 12px rgba(46, 125, 50, 0.2)",
           _hover: {
-            bgGradient: "linear(90deg, #143F17, #27692A)",
-            _disabled: { bgGradient: "linear(90deg, #1B5E20, #2E7D32)" },
+            bgGradient: "linear(135deg, #338937 0%, #1B5E20 100%)",
+            boxShadow: "0 6px 16px rgba(46, 125, 50, 0.3)",
+            transform: "translateY(-1px)",
+            _disabled: { bgGradient: "linear(135deg, #2E7D32 0%, #1B5E20 100%)", transform: "none", boxShadow: "none" },
           },
-          _active: { bgGradient: "linear(90deg, #0D2A0F, #1B5E20)" },
+          _active: { transform: "translateY(0)", boxShadow: "0 2px 8px rgba(46, 125, 50, 0.2)" },
         },
-        // Turmeric Gold solid (secondary actions)
         brand: {
           bg: "#F4A300",
           color: "white",
-          _hover: { bg: "#D68910" },
-          _active: { bg: "#B8730A" },
+          boxShadow: "0 4px 12px rgba(244, 163, 0, 0.2)",
+          _hover: { bg: "#FFB31A", transform: "translateY(-1px)", boxShadow: "0 6px 16px rgba(244, 163, 0, 0.3)" },
+          _active: { bg: "#D68910", transform: "translateY(0)" },
         },
-        // Cinnamon Brown solid (accent actions)
         accent: {
           bg: "#8B4513",
           color: "white",
-          _hover: { bg: "#5D4037" },
-          _active: { bg: "#4A2F18" },
+          _hover: { bg: "#A0522D", transform: "translateY(-1px)" },
+          _active: { bg: "#5D4037", transform: "translateY(0)" },
         },
-        // Dark Slate solid (neutral/secondary actions)
         dark: {
           bg: "#1E293B",
           color: "white",
-          _hover: { bg: "#334155" },
-          _active: { bg: "#0F172A" },
+          _hover: { bg: "#334155", transform: "translateY(-1px)" },
+          _active: { bg: "#0F172A", transform: "translateY(0)" },
         },
       },
     },
@@ -260,30 +266,34 @@ const theme = extendTheme({
         simple: {
           th: {
             bg: "#F1F5F9",
-            color: "#4A5568",
-            borderColor: "#E8EEF5",
-            fontSize: "xs",
+            color: "#475569",
+            borderColor: "#E2E8F0",
+            fontSize: "12px",
             textTransform: "uppercase",
-            letterSpacing: "wider",
+            letterSpacing: "0.05em",
             fontWeight: "700",
+            paddingY: "14px",
             _dark: {
-              bg: "rgba(255,255,255,0.04)",
-              color: "#4A6080",
-              borderColor: "rgba(255,255,255,0.06)",
+              bg: "rgba(255,255,255,0.03)",
+              color: "#94A3B8",
+              borderColor: "rgba(255,255,255,0.05)",
             },
           },
           td: {
-            borderColor: "#EEF2F7",
-            color: "#263238",
+            borderColor: "#F1F5F9",
+            color: "#1E293B",
+            paddingY: "16px",
+            fontSize: "14px",
             _dark: {
-              borderColor: "rgba(255,255,255,0.05)",
-              color: "#C0D0E0",
+              borderColor: "rgba(255,255,255,0.03)",
+              color: "#E2E8F0",
             },
           },
           tr: {
+            transition: "background-color 0.2s ease",
             _hover: {
-              bg: "rgba(0,0,0,0.02)",
-              _dark: { bg: "rgba(255,255,255,0.03)" },
+              bg: "#F8FAFC",
+              _dark: { bg: "rgba(255,255,255,0.02)" },
             },
           },
         },
@@ -294,11 +304,15 @@ const theme = extendTheme({
       variants: {
         outline: {
           field: {
-            borderColor: "#CBD5E1",
+            borderColor: "#E2E8F0",
+            bg: "white",
+            _hover: { borderColor: "#CBD5E1" },
+            _dark: { bg: "rgba(255,255,255,0.02)", borderColor: "rgba(255,255,255,0.1)" },
             _focus: {
               borderColor: "#2E7D32",
               boxShadow: "0 0 0 1px #2E7D32",
             },
+            transition: "all 0.2s",
           },
         },
       },
@@ -332,8 +346,10 @@ const theme = extendTheme({
 
     Heading: {
       baseStyle: {
-        color: "#263238",
-        _dark: { color: "#F1F5F9" },
+        color: "#0F172A",
+        fontWeight: "700",
+        letterSpacing: "-0.02em",
+        _dark: { color: "#F8FAFC" },
       },
     },
   },

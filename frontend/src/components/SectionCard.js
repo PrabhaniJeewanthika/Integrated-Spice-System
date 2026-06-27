@@ -34,9 +34,17 @@ export default function SectionCard({
       border="1px solid"
       borderColor={border}
       boxShadow={useColorModeValue(
-        "0 1px 12px rgba(0,0,0,0.05)",
-        "0 2px 20px rgba(0,0,0,0.2)"
+        "0 4px 20px rgba(0,0,0,0.03)",
+        "0 4px 20px rgba(0,0,0,0.2)"
       )}
+      transition="transform 0.2s ease, box-shadow 0.2s ease"
+      _hover={{
+        transform: "translateY(-2px)",
+        boxShadow: useColorModeValue(
+          "0 8px 30px rgba(0,0,0,0.06)",
+          "0 8px 30px rgba(0,0,0,0.3)"
+        )
+      }}
       overflow="hidden"
       {...rest}
     >

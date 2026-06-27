@@ -81,6 +81,7 @@ const INPUT_STYLE = {
     boxShadow: "0 0 0 3px rgba(46,125,50,0.11)",
   },
   _hover: { borderColor: "#2E7D32" },
+  transition: "all 0.2s ease",
 };
 
 const LABEL_STYLE = {

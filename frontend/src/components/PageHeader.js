@@ -1,4 +1,5 @@
 import { Flex, HStack, Text, useColorModeValue } from "@chakra-ui/react";
+import { motion } from "framer-motion";
 
 /**
  * PageHeader — slim inline title row at the top of each feature page.
@@ -10,7 +11,12 @@ export default function PageHeader({ title, description, children }) {
   const descColor  = useColorModeValue("#64748B", "#3D4F6B");
 
   return (
-    <Flex align="center" justify="space-between" mb={5} gap={3}>
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+    >
+      <Flex align="center" justify="space-between" mb={5} gap={3}>
       <Flex direction="column" minW={0}>
         <Text
           fontWeight="800"
@@ -32,6 +38,7 @@ export default function PageHeader({ title, description, children }) {
           {children}
         </HStack>
       )}
-    </Flex>
+      </Flex>
+    </motion.div>
   );
 }

@@ -2,6 +2,7 @@ import {
   Box, Flex, Grid, HStack, VStack, Text, Image, Icon,
 } from "@chakra-ui/react";
 import { keyframes } from "@emotion/react";
+import { motion } from "framer-motion";
 import { FiBox, FiTrendingUp, FiUsers } from "react-icons/fi";
 
 const blob1 = keyframes`
@@ -274,7 +275,13 @@ export default function AuthLayout({ children, maxW = "460px" }) {
               </Box>
             </Flex>
 
-            {children}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+            >
+              {children}
+            </motion.div>
 
             {/* Shared footer */}
             <Box mt={8} pt={5} borderTopWidth="1px" borderColor="#F1F5F9" textAlign="center">
