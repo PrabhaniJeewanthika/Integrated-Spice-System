@@ -1,0 +1,228 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="System Architecture" id="system">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="930" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- ═══ TITLE ═══════════════════════════════════════════════════════ -->
+        <mxCell id="2" value="Integrated Spice Operations System — Architecture Overview"
+          style="text;html=1;align=center;fontStyle=1;fontSize=17;strokeColor=none;fillColor=none;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="8" width="1840" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="3" value="Paradise Spices &amp; Herbs (Pvt) Ltd  ·  React 18  ·  Django 5  ·  DRF  ·  SimpleJWT  ·  PostgreSQL  ·  Redis  ·  LightGBM / XGBoost  ·  Twilio  ·  Google Gemini AI"
+          style="text;html=1;align=center;fontSize=10;strokeColor=none;fillColor=none;fontColor=#666666;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="36" width="1840" height="18" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ LAYER 1 — CLIENT / BROWSER ══════════════════════════════════ -->
+        <mxCell id="l1bg" value="LAYER 1 — CLIENT / BROWSER"
+          style="text;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=11;fontStyle=1;rounded=1;arcSize=3;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="60" width="1840" height="210" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="f1" value="&lt;b&gt;React 18&lt;/b&gt;&lt;br/&gt;Single Page Application"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="75" y="115" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f2" value="&lt;b&gt;Chakra UI v2&lt;/b&gt;&lt;br/&gt;Design System + Dark Mode"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="320" y="115" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f3" value="&lt;b&gt;Recharts&lt;/b&gt;&lt;br/&gt;Charts + Data Visualisation"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="565" y="115" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f4" value="&lt;b&gt;React Router v6&lt;/b&gt;&lt;br/&gt;Protected Client-Side Routes"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="810" y="115" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f5" value="&lt;b&gt;Axios&lt;/b&gt;&lt;br/&gt;HTTP REST API Client"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1055" y="115" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f6" value="&lt;b&gt;15 Feature Modules&lt;/b&gt;&lt;br/&gt;Dashboard · Orders · Predictions · BOM ···"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1300" y="115" width="245" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="f7" value="&lt;b&gt;Auth Context + JWT&lt;/b&gt;&lt;br/&gt;Role State · Token Storage"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1585" y="115" width="245" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ LAYER 2 — API SERVER ══════════════════════════════════════ -->
+        <mxCell id="l2bg" value="LAYER 2 — API SERVER  (Django 5 + Django REST Framework)"
+          style="text;html=1;strokeColor=#82b366;fillColor=#d5e8d4;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=11;fontStyle=1;rounded=1;arcSize=3;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="325" width="1840" height="210" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="b1" value="&lt;b&gt;Django 5&lt;/b&gt;&lt;br/&gt;Web Framework Core"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="75" y="380" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="&lt;b&gt;Django REST Framework&lt;/b&gt;&lt;br/&gt;ViewSets · Serializers · Routers"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="320" y="380" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b3" value="&lt;b&gt;SimpleJWT&lt;/b&gt;&lt;br/&gt;Access + Refresh + Blacklist"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="565" y="380" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b4" value="&lt;b&gt;Role-Based Access Control&lt;/b&gt;&lt;br/&gt;Admin · Production Staff · Order Mgr"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="810" y="380" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b5" value="&lt;b&gt;Celery Workers&lt;/b&gt;&lt;br/&gt;Async SMS · Background Tasks"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1055" y="380" width="205" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b6" value="&lt;b&gt;CORS + Security Headers&lt;/b&gt;&lt;br/&gt;HTTPS · HSTS · bcrypt · Throttle"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1300" y="380" width="245" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="b7" value="&lt;b&gt;WhiteNoise&lt;/b&gt;&lt;br/&gt;Compressed Static Files"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;arcSize=20;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1585" y="380" width="245" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ LAYER 3 — DATA STORAGE ════════════════════════════════════ -->
+        <mxCell id="l3bg" value="LAYER 3 — DATA STORAGE"
+          style="text;html=1;strokeColor=#d6b656;fillColor=#fff2cc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=11;fontStyle=1;rounded=1;arcSize=3;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="594" width="490" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br/&gt;Production DB  (spice_db)&lt;br/&gt;12 tables · Django ORM"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="65" y="660" width="195" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="d2" value="&lt;b&gt;Redis&lt;/b&gt;&lt;br/&gt;Celery Message Broker&lt;br/&gt;+ Task Result Cache"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="290" y="660" width="195" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="d3" value="SQLite — dev fallback when DB_NAME not set"
+          style="text;html=1;fontSize=9;fontColor=#888888;strokeColor=none;fillColor=none;align=center;"
+          vertex="1" parent="1">
+          <mxGeometry x="65" y="770" width="420" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ LAYER 4 — ML ENGINE ══════════════════════════════════════ -->
+        <mxCell id="l4bg" value="LAYER 4 — ML PREDICTION ENGINE"
+          style="text;html=1;strokeColor=#9673a6;fillColor=#e1d5e7;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=11;fontStyle=1;rounded=1;arcSize=3;"
+          vertex="1" parent="1">
+          <mxGeometry x="540" y="594" width="870" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="m1" value="&lt;b&gt;6-Model Tournament&lt;/b&gt;&lt;br/&gt;Ridge · Random Forest&lt;br/&gt;XGBoost · LightGBM&lt;br/&gt;Prophet · SARIMA"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="575" y="655" width="235" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="m2" value="&lt;b&gt;EWMA + Seasonal Layer&lt;/b&gt;&lt;br/&gt;α=0.3 Smoothing&lt;br/&gt;Festival Boosts (Apr +35%···)&lt;br/&gt;3-Year Same-Month Avg"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="850" y="655" width="235" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="m3" value="&lt;b&gt;Hybrid Predictor&lt;/b&gt;&lt;br/&gt;70% ML + 30% EWMA&lt;br/&gt;+ Gemini AI Fine-Tune&lt;br/&gt;→ BOM Supply Plan"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1125" y="655" width="245" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ LAYER 5 — EXTERNAL SERVICES ═════════════════════════════ -->
+        <mxCell id="l5bg" value="LAYER 5 — EXTERNAL SERVICES"
+          style="text;html=1;strokeColor=#b85450;fillColor=#f8cecc;align=left;verticalAlign=top;spacingLeft=14;spacingTop=8;fontSize=11;fontStyle=1;rounded=1;arcSize=3;"
+          vertex="1" parent="1">
+          <mxGeometry x="1430" y="594" width="440" height="220" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="&lt;b&gt;Twilio&lt;/b&gt;&lt;br/&gt;SMS Notifications&lt;br/&gt;Supplier Alerts · Stock Warnings"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1460" y="660" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="&lt;b&gt;Google Gemini AI&lt;/b&gt;&lt;br/&gt;LLM Demand Fine-Tuning&lt;br/&gt;Gemini 1.5 Flash (free tier)"
+          style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;arcSize=15;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1670" y="660" width="190" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- ═══ CONNECTIONS ════════════════════════════════════════════════ -->
+
+        <!-- Axios → DRF: main API call -->
+        <mxCell id="c1" value="REST API / HTTPS + JWT Bearer Token"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#6c8ebf;strokeWidth=2.5;fontStyle=1;fontSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;"
+          edge="1" source="f5" target="b2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- DRF → PostgreSQL: ORM -->
+        <mxCell id="c2" value="Django ORM"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=2;fontStyle=1;fontSize=10;"
+          edge="1" source="b2" target="d1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Celery → Redis: broker -->
+        <mxCell id="c3" value="task queue"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d6b656;strokeWidth=2;fontStyle=1;fontSize=10;"
+          edge="1" source="b5" target="d2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- DRF → ML Predictor -->
+        <mxCell id="c4" value="predict_demand()"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=2;fontStyle=1;fontSize=10;"
+          edge="1" source="b2" target="m3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- 6 Models → Predictor -->
+        <mxCell id="c5" value="best_model.pkl"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;dashed=1;"
+          edge="1" source="m1" target="m3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- EWMA → Predictor -->
+        <mxCell id="c6" value="30% blend"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;strokeWidth=1.5;fontSize=10;dashed=1;"
+          edge="1" source="m2" target="m3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Celery → Twilio -->
+        <mxCell id="c7" value="HTTPS API"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b85450;strokeWidth=2;fontStyle=1;fontSize=10;"
+          edge="1" source="b5" target="e1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Predictor → Gemini -->
+        <mxCell id="c8" value="Gemini 1.5 Flash API"
+          style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b85450;strokeWidth=2;fontStyle=1;fontSize=10;"
+          edge="1" source="m3" target="e2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

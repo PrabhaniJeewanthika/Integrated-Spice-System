@@ -1,0 +1,40 @@
+# ===== Node / React (frontend) =====
+node_modules/
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+.npm/
+.eslintcache
+
+# ===== Python / Django (backend, Sprint 2+) =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+
+# ===== Environment & secrets =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Logs =====
+*.log
+npm-debug.log*
+
+# ===== IDE / OS =====
+# .vscode/ is intentionally tracked — it holds shared launch, task, and
+# extension configs that help all team members run the project in VS Code.
+.idea/
+.DS_Store
+Thumbs.db
+
+# ===== Root pip freeze (venv dump — not the real requirements) =====
+/requirements.txt

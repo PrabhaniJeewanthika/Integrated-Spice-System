@@ -1,0 +1,240 @@
+erDiagram
+    USER ||--o{ ACTIVITY_LOG : logs
+    USER ||--o{ RAW_MATERIAL_MOVEMENT : records
+    USER ||--o{ PRODUCTION_BATCH : creates
+    USER ||--o{ QUALITY_CHECK : inspects
+    USER ||--o{ ORDER : creates
+    USER ||--o{ PURCHASE_ORDER : creates
+    USER ||--o{ BARCODE_LOG : scans
+    
+    RAW_MATERIAL ||--o{ RAW_MATERIAL_MOVEMENT : tracks
+    RAW_MATERIAL ||--o{ RECIPE : "used in"
+    RAW_MATERIAL ||--o{ SUPPLIER_MATERIAL_PRICE : priced_by
+    RAW_MATERIAL ||--o{ PURCHASE_ORDER_ITEM : ordered
+    RAW_MATERIAL ||--o{ SUPPLY_PREDICTION : predicts
+    RAW_MATERIAL ||--o{ SMS_LOG : notifies
+    RAW_MATERIAL ||--o{ NOTIFICATION : alerts
+    RAW_MATERIAL ||--o{ BARCODE_LOG : scanned
+    
+    PRODUCT ||--o{ RECIPE : requires
+    PRODUCT ||--o{ PRODUCTION_BATCH : produced_in
+    PRODUCT ||--o{ ORDER : sold
+    PRODUCT ||--o{ DEMAND_PREDICTION : forecasts
+    PRODUCT ||--o{ BARCODE_LOG : scanned
+    
+    SUPPLIER ||--o{ SUPPLIER_MATERIAL_PRICE : offers
+    SUPPLIER ||--o{ SMS_LOG : receives
+    SUPPLIER ||--o{ PURCHASE_ORDER : fulfills
+    SUPPLIER ||--o{ SUPPLY_PREDICTION : recommended
+    SUPPLIER ||--o{ NOTIFICATION : notified
+    
+    PRODUCTION_BATCH ||--|| QUALITY_CHECK : undergoes
+    
+    DEMAND_PREDICTION ||--o{ SUPPLY_PREDICTION : generates
+    
+    PURCHASE_ORDER ||--o{ PURCHASE_ORDER_ITEM : contains
+    
+    USER {
+        bigint id PK
+        varchar username UK
+        varchar password
+        varchar email
+        varchar role
+        boolean mfa_enabled
+        boolean is_active
+        timestamp date_joined
+    }
+    
+    RAW_MATERIAL {
+        bigint id PK
+        varchar name UK
+        varchar barcode UK
+        varchar unit
+        varchar category
+        decimal current_stock
+        decimal reorder_level
+        decimal safety_stock
+        date expiry_date
+        timestamp created_at
+    }
+    
+    RAW_MATERIAL_MOVEMENT {
+        bigint id PK
+        bigint material_id FK
+        varchar movement_type
+        decimal quantity
+        date date
+        varchar reason
+        bigint recorded_by_id FK
+    }
+    
+    PRODUCT {
+        bigint id PK
+        varchar name UK
+        varchar barcode UK
+        varchar category
+        varchar unit
+        decimal selling_price
+        decimal cost_price
+        decimal current_stock
+        decimal min_stock_level
+        timestamp created_at
+    }
+    
+    RECIPE {
+        bigint id PK
+        bigint product_id FK
+        bigint material_id FK
+        decimal quantity_per_unit
+    }
+    
+    SUPPLIER {
+        bigint id PK
+        varchar name UK
+        varchar phone
+        varchar email
+        text address
+        decimal reliability_score
+        boolean is_active
+        timestamp created_at
+    }
+    
+    SUPPLIER_MATERIAL_PRICE {
+        bigint id PK
+        bigint supplier_id FK
+        bigint material_id FK
+        decimal unit_price
+        varchar availability
+        int lead_time_days
+        timestamp updated_at
+    }
+    
+    PRODUCTION_BATCH {
+        bigint id PK
+        bigint product_id FK
+        decimal planned_qty
+        decimal actual_qty
+        varchar stage
+        date schedule_date
+        timestamp started_at
+        timestamp completed_at
+        bigint created_by_id FK
+    }
+    
+    QUALITY_CHECK {
+        bigint id PK
+        bigint batch_id FK
+        bigint inspector_id FK
+        varchar result
+        varchar color_grade
+        varchar aroma_grade
+        varchar texture_grade
+        decimal moisture_pct
+        boolean foreign_matter
+        timestamp checked_at
+    }
+    
+    ORDER {
+        bigint id PK
+        varchar customer_name
+        varchar customer_phone
+        bigint product_id FK
+        decimal quantity
+        decimal unit_price
+        decimal total_amount
+        varchar status
+        varchar payment_status
+        date order_date
+        date delivery_date
+        bigint created_by_id FK
+    }
+    
+    PURCHASE_ORDER {
+        bigint id PK
+        bigint supplier_id FK
+        varchar status
+        date order_date
+        date expected_delivery
+        date actual_delivery
+        decimal total_amount
+        bigint created_by_id FK
+    }
+    
+    PURCHASE_ORDER_ITEM {
+        bigint id PK
+        bigint purchase_order_id FK
+        bigint material_id FK
+        decimal quantity
+        decimal unit_price
+        decimal received_qty
+    }
+    
+    DEMAND_PREDICTION {
+        bigint id PK
+        bigint product_id FK
+        int year
+        int month
+        decimal predicted_qty
+        decimal actual_qty
+        int confidence
+        varchar model_used
+        jsonb history_used
+        timestamp created_at
+    }
+    
+    SUPPLY_PREDICTION {
+        bigint id PK
+        bigint demand_prediction_id FK
+        bigint material_id FK
+        decimal required_qty
+        decimal current_stock
+        decimal shortfall
+        bigint recommended_supplier_id FK
+        timestamp created_at
+    }
+    
+    SMS_LOG {
+        bigint id PK
+        bigint supplier_id FK
+        bigint material_id FK
+        varchar phone
+        text message
+        varchar status
+        timestamp sent_at
+    }
+    
+    NOTIFICATION {
+        bigint id PK
+        varchar type
+        varchar status
+        varchar category
+        varchar title
+        text message
+        bigint material_id FK
+        bigint supplier_id FK
+        timestamp sent_at
+        timestamp created_at
+    }
+    
+    BARCODE_LOG {
+        bigint id PK
+        varchar barcode_value
+        varchar scan_type
+        varchar action
+        varchar status
+        bigint product_id FK
+        bigint raw_material_id FK
+        decimal quantity
+        bigint scanned_by_id FK
+        timestamp scanned_at
+    }
+    
+    ACTIVITY_LOG {
+        bigint id PK
+        bigint user_id FK
+        varchar username
+        varchar action
+        varchar detail
+        inet ip_address
+        timestamp created_at
+    }

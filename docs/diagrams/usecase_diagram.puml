@@ -1,0 +1,213 @@
+@startuml Integrated_Spice_System_Use_Cases
+
+left to right direction
+skinparam packageStyle rectangle
+
+' ============= Actors =============
+actor "Admin" as admin
+actor "Production Staff" as staff
+actor "Order Manager" as manager
+actor "External Supplier" as supplier
+actor "System Scheduler" as scheduler
+
+' ============= System Boundary =============
+rectangle "Integrated Spice Operations System" {
+    
+    ' ============= Authentication =============
+    package "Authentication & User Management" {
+        usecase "Login with MFA" as UC1
+        usecase "Manage User Accounts" as UC2
+        usecase "Configure System Settings" as UC3
+        usecase "View Activity Logs" as UC4
+    }
+    
+    ' ============= Raw Materials =============
+    package "Raw Material Management" {
+        usecase "Add Raw Material" as UC5
+        usecase "Update Stock Levels" as UC6
+        usecase "Record Material Movement" as UC7
+        usecase "View Low Stock Alerts" as UC8
+        usecase "Scan Material Barcode" as UC9
+        usecase "Track Material Expiry" as UC10
+    }
+    
+    ' ============= Products =============
+    package "Product Management" {
+        usecase "Create Product" as UC11
+        usecase "Define Recipe (BOM)" as UC12
+        usecase "Update Product Stock" as UC13
+        usecase "Scan Product Barcode" as UC14
+        usecase "Set Pricing" as UC15
+    }
+    
+    ' ============= Production =============
+    package "Production Management" {
+        usecase "Create Production Batch" as UC16
+        usecase "Advance Production Stage" as UC17
+        usecase "Perform Quality Check" as UC18
+        usecase "Complete Production" as UC19
+        usecase "View Production Schedule" as UC20
+        usecase "Auto-deduct Raw Materials" as UC21
+    }
+    
+    ' ============= Suppliers =============
+    package "Supplier Management" {
+        usecase "Add/Edit Supplier" as UC22
+        usecase "Update Material Prices" as UC23
+        usecase "Rank Suppliers" as UC24
+        usecase "Send SMS to Supplier" as UC25
+        usecase "View SMS History" as UC26
+    }
+    
+    ' ============= Orders =============
+    package "Order Management" {
+        usecase "Create Customer Order" as UC27
+        usecase "Confirm Order" as UC28
+        usecase "Track Order Status" as UC29
+        usecase "Process Payment" as UC30
+        usecase "Mark as Fulfilled" as UC31
+    }
+    
+    ' ============= Purchasing =============
+    package "Purchase Management" {
+        usecase "Create Purchase Order" as UC32
+        usecase "Send PO to Supplier" as UC33
+        usecase "Record Receipt" as UC34
+        usecase "Update Inventory on Receipt" as UC35
+    }
+    
+    ' ============= Predictions (NOVELTY FEATURE) =============
+    package "Demand & Supply Prediction" #LightBlue {
+        usecase "Predict Product Demand" as UC36
+        usecase "Calculate Supply Requirements" as UC37
+        usecase "Select Best Supplier" as UC38
+        usecase "Auto-notify Suppliers" as UC39
+        usecase "Track Prediction Accuracy" as UC40
+    }
+    
+    ' ============= Reports =============
+    package "Reporting & Analytics" {
+        usecase "View Inventory Dashboard" as UC41
+        usecase "Generate Production Reports" as UC42
+        usecase "Analyze Supplier Performance" as UC43
+        usecase "View Prediction Analytics" as UC44
+        usecase "Export Reports" as UC45
+    }
+    
+    ' ============= Notifications =============
+    package "Notifications" {
+        usecase "Receive Low Stock Alert" as UC46
+        usecase "Receive Production Alert" as UC47
+        usecase "View All Notifications" as UC48
+    }
+}
+
+' ============= Admin Relationships =============
+admin --> UC1
+admin --> UC2
+admin --> UC3
+admin --> UC4
+admin --> UC5
+admin --> UC11
+admin --> UC12
+admin --> UC15
+admin --> UC22
+admin --> UC23
+admin --> UC24
+admin --> UC25
+admin --> UC26
+admin --> UC32
+admin --> UC33
+admin --> UC36
+admin --> UC37
+admin --> UC38
+admin --> UC39
+admin --> UC40
+admin --> UC41
+admin --> UC42
+admin --> UC43
+admin --> UC44
+admin --> UC45
+
+' ============= Production Staff Relationships =============
+staff --> UC1
+staff --> UC6
+staff --> UC7
+staff --> UC8
+staff --> UC9
+staff --> UC10
+staff --> UC13
+staff --> UC14
+staff --> UC16
+staff --> UC17
+staff --> UC18
+staff --> UC19
+staff --> UC20
+staff --> UC34
+staff --> UC35
+staff --> UC46
+staff --> UC47
+staff --> UC48
+
+' ============= Order Manager Relationships =============
+manager --> UC1
+manager --> UC8
+manager --> UC27
+manager --> UC28
+manager --> UC29
+manager --> UC30
+manager --> UC31
+manager --> UC41
+manager --> UC46
+manager --> UC48
+
+' ============= External Actor Relationships =============
+supplier ..> UC25 : receives
+supplier ..> UC33 : receives
+
+scheduler --> UC36 : triggers monthly
+scheduler --> UC37 : triggers monthly
+scheduler --> UC38 : triggers monthly
+scheduler --> UC39 : triggers monthly
+scheduler --> UC46 : monitors
+scheduler --> UC47 : monitors
+
+' ============= Relationships Between Use Cases =============
+UC16 ..> UC21 : <<includes>>
+UC17 ..> UC18 : <<extends>>
+UC19 ..> UC13 : <<includes>>
+UC34 ..> UC35 : <<includes>>
+UC36 ..> UC37 : <<includes>>
+UC37 ..> UC38 : <<includes>>
+UC38 ..> UC39 : <<includes>>
+UC32 ..> UC24 : <<uses>>
+
+note right of UC36
+  **NOVELTY FEATURE**
+  ML-based demand forecasting
+  considering seasonal patterns,
+  climate, and economic factors
+end note
+
+note right of UC37
+  **NOVELTY FEATURE**
+  Automated supply calculation
+  based on recipes (BOM) and
+  current inventory levels
+end note
+
+note right of UC38
+  **NOVELTY FEATURE**
+  Intelligent supplier ranking
+  algorithm (price, availability,
+  reliability, lead time)
+end note
+
+note right of UC39
+  **NOVELTY FEATURE**
+  Automated SMS notification
+  to selected suppliers via
+  Celery background tasks
+end note
+
+@enduml
