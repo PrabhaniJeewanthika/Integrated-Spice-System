@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "batisteo.vscode-django",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "rangav.vscode-thunder-client",
+    "eamodio.gitlens",
+    "pkief.material-icon-theme",
+    "aaron-bond.better-comments",
+    "christian-kohler.path-intellisense"
+  ]
+}
