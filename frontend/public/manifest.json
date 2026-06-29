@@ -1,0 +1,48 @@
+{
+  "short_name": "SpiceOps",
+  "name": "Paradise Spices Operations System",
+  "description": "Integrated operations platform for Paradise Spices & Herbs — inventory, production, orders, and AI forecasting.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#002B6B",
+  "background_color": "#F5F7FA",
+  "categories": ["business", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/dashboard"
+    },
+    {
+      "name": "Production",
+      "short_name": "Production",
+      "url": "/production"
+    },
+    {
+      "name": "Orders",
+      "short_name": "Orders",
+      "url": "/orders"
+    }
+  ]
+}
