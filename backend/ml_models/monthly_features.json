@@ -1,0 +1,4322 @@
+{
+  "Turmeric Powder 100g|2025|5": {
+    "avg_temperature": 29.6227,
+    "avg_rainfall": 29.4364,
+    "avg_competitor_price": 416.1877,
+    "avg_discount": 11.1364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|4": {
+    "avg_temperature": 29.76,
+    "avg_rainfall": 34.5933,
+    "avg_competitor_price": 484.7553,
+    "avg_discount": 11.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|4": {
+    "avg_temperature": 29.8286,
+    "avg_rainfall": 45.25,
+    "avg_competitor_price": 526.6271,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|3": {
+    "avg_temperature": 29.1905,
+    "avg_rainfall": 33.619,
+    "avg_competitor_price": 1148.681,
+    "avg_discount": 10.2381,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|11": {
+    "avg_temperature": 29.25,
+    "avg_rainfall": 31.3,
+    "avg_competitor_price": 515.1131,
+    "avg_discount": 7.1875,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|9": {
+    "avg_temperature": 29.8864,
+    "avg_rainfall": 43.8909,
+    "avg_competitor_price": 528.9668,
+    "avg_discount": 9.3182,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|12": {
+    "avg_temperature": 29.6059,
+    "avg_rainfall": 32.5235,
+    "avg_competitor_price": 777.4029,
+    "avg_discount": 9.1176,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|1": {
+    "avg_temperature": 28.9875,
+    "avg_rainfall": 40.4875,
+    "avg_competitor_price": 1146.9575,
+    "avg_discount": 11.5625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|2": {
+    "avg_temperature": 29.616,
+    "avg_rainfall": 35.472,
+    "avg_competitor_price": 422.1388,
+    "avg_discount": 10.4,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|4": {
+    "avg_temperature": 29.4038,
+    "avg_rainfall": 34.55,
+    "avg_competitor_price": 646.6831,
+    "avg_discount": 8.6538,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|10": {
+    "avg_temperature": 29.6278,
+    "avg_rainfall": 29.2889,
+    "avg_competitor_price": 650.6372,
+    "avg_discount": 8.0556,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|9": {
+    "avg_temperature": 30.3864,
+    "avg_rainfall": 42.2136,
+    "avg_competitor_price": 584.1641,
+    "avg_discount": 8.1818,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|8": {
+    "avg_temperature": 29.375,
+    "avg_rainfall": 37.4,
+    "avg_competitor_price": 575.194,
+    "avg_discount": 9.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|10": {
+    "avg_temperature": 29.2476,
+    "avg_rainfall": 46.5095,
+    "avg_competitor_price": 982.7038,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|11": {
+    "avg_temperature": 29.2,
+    "avg_rainfall": 44.0593,
+    "avg_competitor_price": 781.7181,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|8": {
+    "avg_temperature": 28.6382,
+    "avg_rainfall": 45.3206,
+    "avg_competitor_price": 416.2659,
+    "avg_discount": 8.0882,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|6": {
+    "avg_temperature": 28.9857,
+    "avg_rainfall": 35.7667,
+    "avg_competitor_price": 983.439,
+    "avg_discount": 13.8095,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|12": {
+    "avg_temperature": 28.8875,
+    "avg_rainfall": 37.7542,
+    "avg_competitor_price": 1148.8879,
+    "avg_discount": 12.2917,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|8": {
+    "avg_temperature": 29.3765,
+    "avg_rainfall": 46.0118,
+    "avg_competitor_price": 419.0671,
+    "avg_discount": 10.5882,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|4": {
+    "avg_temperature": 28.7722,
+    "avg_rainfall": 35.9611,
+    "avg_competitor_price": 1148.1522,
+    "avg_discount": 8.0556,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|5": {
+    "avg_temperature": 29.5733,
+    "avg_rainfall": 30.4533,
+    "avg_competitor_price": 785.312,
+    "avg_discount": 11.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|2": {
+    "avg_temperature": 29.981,
+    "avg_rainfall": 35.5381,
+    "avg_competitor_price": 582.1867,
+    "avg_discount": 11.4286,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|11": {
+    "avg_temperature": 30.1437,
+    "avg_rainfall": 29.1562,
+    "avg_competitor_price": 649.1569,
+    "avg_discount": 9.375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|11": {
+    "avg_temperature": 29.7333,
+    "avg_rainfall": 36.8667,
+    "avg_competitor_price": 654.075,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|8": {
+    "avg_temperature": 28.48,
+    "avg_rainfall": 38.12,
+    "avg_competitor_price": 644.2927,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|2": {
+    "avg_temperature": 28.6769,
+    "avg_rainfall": 41.7231,
+    "avg_competitor_price": 317.6823,
+    "avg_discount": 7.3077,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|11": {
+    "avg_temperature": 29.2762,
+    "avg_rainfall": 40.181,
+    "avg_competitor_price": 654.4938,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|8": {
+    "avg_temperature": 29.784,
+    "avg_rainfall": 41.012,
+    "avg_competitor_price": 394.5892,
+    "avg_discount": 10.4,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|10": {
+    "avg_temperature": 29.6238,
+    "avg_rainfall": 37.0381,
+    "avg_competitor_price": 650.1014,
+    "avg_discount": 9.7619,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|10": {
+    "avg_temperature": 28.424,
+    "avg_rainfall": 39.688,
+    "avg_competitor_price": 318.7096,
+    "avg_discount": 10.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|7": {
+    "avg_temperature": 30.1316,
+    "avg_rainfall": 40.4842,
+    "avg_competitor_price": 412.3868,
+    "avg_discount": 8.9474,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|1": {
+    "avg_temperature": 30.7176,
+    "avg_rainfall": 37.1941,
+    "avg_competitor_price": 584.8529,
+    "avg_discount": 8.5294,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|10": {
+    "avg_temperature": 29.2222,
+    "avg_rainfall": 39.3778,
+    "avg_competitor_price": 475.3148,
+    "avg_discount": 8.7037,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|8": {
+    "avg_temperature": 30.645,
+    "avg_rainfall": 43.065,
+    "avg_competitor_price": 485.1455,
+    "avg_discount": 8.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|8": {
+    "avg_temperature": 28.296,
+    "avg_rainfall": 47.368,
+    "avg_competitor_price": 520.5144,
+    "avg_discount": 11.4,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|12": {
+    "avg_temperature": 29.4267,
+    "avg_rainfall": 41.3333,
+    "avg_competitor_price": 649.6113,
+    "avg_discount": 10.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|1": {
+    "avg_temperature": 29.0143,
+    "avg_rainfall": 33.6143,
+    "avg_competitor_price": 653.5929,
+    "avg_discount": 12.8571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|1": {
+    "avg_temperature": 30.4348,
+    "avg_rainfall": 32.1435,
+    "avg_competitor_price": 779.7513,
+    "avg_discount": 11.3043,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|11": {
+    "avg_temperature": 29.3937,
+    "avg_rainfall": 42.2375,
+    "avg_competitor_price": 392.84,
+    "avg_discount": 13.125,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|12": {
+    "avg_temperature": 29.9923,
+    "avg_rainfall": 47.8423,
+    "avg_competitor_price": 416.5158,
+    "avg_discount": 9.4231,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|9": {
+    "avg_temperature": 30.1571,
+    "avg_rainfall": 41.1619,
+    "avg_competitor_price": 490.4229,
+    "avg_discount": 7.8571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|1": {
+    "avg_temperature": 28.3846,
+    "avg_rainfall": 38.4769,
+    "avg_competitor_price": 982.4885,
+    "avg_discount": 10.3846,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|11": {
+    "avg_temperature": 29.9519,
+    "avg_rainfall": 42.1037,
+    "avg_competitor_price": 320.7896,
+    "avg_discount": 10.1852,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|11": {
+    "avg_temperature": 29.4476,
+    "avg_rainfall": 33.9,
+    "avg_competitor_price": 317.5181,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|3": {
+    "avg_temperature": 29.3381,
+    "avg_rainfall": 33.5952,
+    "avg_competitor_price": 649.5243,
+    "avg_discount": 12.381,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|2": {
+    "avg_temperature": 29.05,
+    "avg_rainfall": 39.3556,
+    "avg_competitor_price": 524.6678,
+    "avg_discount": 9.7222,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|1": {
+    "avg_temperature": 30.115,
+    "avg_rainfall": 36.255,
+    "avg_competitor_price": 386.8505,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|10": {
+    "avg_temperature": 29.3619,
+    "avg_rainfall": 48.3429,
+    "avg_competitor_price": 522.1214,
+    "avg_discount": 10.4762,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|9": {
+    "avg_temperature": 29.7292,
+    "avg_rainfall": 33.6917,
+    "avg_competitor_price": 651.9963,
+    "avg_discount": 9.7917,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|5": {
+    "avg_temperature": 30.3567,
+    "avg_rainfall": 31.8733,
+    "avg_competitor_price": 982.554,
+    "avg_discount": 11.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|6": {
+    "avg_temperature": 29.88,
+    "avg_rainfall": 30.875,
+    "avg_competitor_price": 314.9195,
+    "avg_discount": 12.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|7": {
+    "avg_temperature": 29.2143,
+    "avg_rainfall": 41.7179,
+    "avg_competitor_price": 776.3939,
+    "avg_discount": 8.3929,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|8": {
+    "avg_temperature": 29.168,
+    "avg_rainfall": 40.712,
+    "avg_competitor_price": 782.2416,
+    "avg_discount": 8.4,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|6": {
+    "avg_temperature": 29.5783,
+    "avg_rainfall": 36.6174,
+    "avg_competitor_price": 587.6426,
+    "avg_discount": 9.3478,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|8": {
+    "avg_temperature": 30.4562,
+    "avg_rainfall": 38.5187,
+    "avg_competitor_price": 1143.5988,
+    "avg_discount": 11.5625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|9": {
+    "avg_temperature": 28.9182,
+    "avg_rainfall": 40.2682,
+    "avg_competitor_price": 574.4568,
+    "avg_discount": 10.2273,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|11": {
+    "avg_temperature": 29.5231,
+    "avg_rainfall": 41.9462,
+    "avg_competitor_price": 579.905,
+    "avg_discount": 9.4231,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|3": {
+    "avg_temperature": 29.04,
+    "avg_rainfall": 37.405,
+    "avg_competitor_price": 977.327,
+    "avg_discount": 12.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|5": {
+    "avg_temperature": 28.9682,
+    "avg_rainfall": 41.75,
+    "avg_competitor_price": 321.3705,
+    "avg_discount": 14.3182,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|9": {
+    "avg_temperature": 28.6682,
+    "avg_rainfall": 44.3636,
+    "avg_competitor_price": 389.2818,
+    "avg_discount": 8.8636,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|10": {
+    "avg_temperature": 29.5824,
+    "avg_rainfall": 37.0588,
+    "avg_competitor_price": 648.1247,
+    "avg_discount": 9.4118,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|4": {
+    "avg_temperature": 29.9308,
+    "avg_rainfall": 38.1692,
+    "avg_competitor_price": 783.09,
+    "avg_discount": 9.6154,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|1": {
+    "avg_temperature": 29.8211,
+    "avg_rainfall": 38.3421,
+    "avg_competitor_price": 987.6953,
+    "avg_discount": 9.4737,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|9": {
+    "avg_temperature": 29.62,
+    "avg_rainfall": 42.688,
+    "avg_competitor_price": 419.3092,
+    "avg_discount": 9.8,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|5": {
+    "avg_temperature": 28.7895,
+    "avg_rainfall": 41.7316,
+    "avg_competitor_price": 649.5263,
+    "avg_discount": 7.8947,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|7": {
+    "avg_temperature": 29.5839,
+    "avg_rainfall": 43.4548,
+    "avg_competitor_price": 784.4806,
+    "avg_discount": 9.3548,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|9": {
+    "avg_temperature": 28.3667,
+    "avg_rainfall": 36.6667,
+    "avg_competitor_price": 653.8578,
+    "avg_discount": 11.9444,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|5": {
+    "avg_temperature": 28.9211,
+    "avg_rainfall": 35.0842,
+    "avg_competitor_price": 385.11,
+    "avg_discount": 9.4737,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|10": {
+    "avg_temperature": 29.6115,
+    "avg_rainfall": 37.65,
+    "avg_competitor_price": 1150.855,
+    "avg_discount": 10.7692,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|10": {
+    "avg_temperature": 30.2,
+    "avg_rainfall": 39.0952,
+    "avg_competitor_price": 645.4838,
+    "avg_discount": 12.1429,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|8": {
+    "avg_temperature": 29.4389,
+    "avg_rainfall": 38.2722,
+    "avg_competitor_price": 319.0606,
+    "avg_discount": 9.1667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|7": {
+    "avg_temperature": 30.4182,
+    "avg_rainfall": 34.0364,
+    "avg_competitor_price": 423.71,
+    "avg_discount": 11.1364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|8": {
+    "avg_temperature": 28.7565,
+    "avg_rainfall": 35.3391,
+    "avg_competitor_price": 982.3139,
+    "avg_discount": 12.6087,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|12": {
+    "avg_temperature": 29.2259,
+    "avg_rainfall": 50.963,
+    "avg_competitor_price": 479.9504,
+    "avg_discount": 11.4815,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|8": {
+    "avg_temperature": 29.0762,
+    "avg_rainfall": 47.6,
+    "avg_competitor_price": 519.5719,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|1": {
+    "avg_temperature": 28.8227,
+    "avg_rainfall": 38.2409,
+    "avg_competitor_price": 314.5559,
+    "avg_discount": 8.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|9": {
+    "avg_temperature": 28.885,
+    "avg_rainfall": 40.955,
+    "avg_competitor_price": 648.9425,
+    "avg_discount": 9.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|6": {
+    "avg_temperature": 30.0182,
+    "avg_rainfall": 32.7864,
+    "avg_competitor_price": 316.4668,
+    "avg_discount": 10.2273,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|5": {
+    "avg_temperature": 29.1292,
+    "avg_rainfall": 38.3208,
+    "avg_competitor_price": 584.3525,
+    "avg_discount": 9.375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|10": {
+    "avg_temperature": 29.7636,
+    "avg_rainfall": 45.3227,
+    "avg_competitor_price": 481.1536,
+    "avg_discount": 12.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|2": {
+    "avg_temperature": 30.0538,
+    "avg_rainfall": 39.3077,
+    "avg_competitor_price": 652.1408,
+    "avg_discount": 11.5385,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|2": {
+    "avg_temperature": 30.4,
+    "avg_rainfall": 42.3762,
+    "avg_competitor_price": 388.2233,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|7": {
+    "avg_temperature": 29.6591,
+    "avg_rainfall": 48.05,
+    "avg_competitor_price": 980.6514,
+    "avg_discount": 10.6818,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|8": {
+    "avg_temperature": 28.8063,
+    "avg_rainfall": 41.3437,
+    "avg_competitor_price": 582.3194,
+    "avg_discount": 8.4375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|12": {
+    "avg_temperature": 29.4429,
+    "avg_rainfall": 44.019,
+    "avg_competitor_price": 582.8824,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|2": {
+    "avg_temperature": 29.3,
+    "avg_rainfall": 41.0565,
+    "avg_competitor_price": 485.0052,
+    "avg_discount": 8.913,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|2": {
+    "avg_temperature": 29.69,
+    "avg_rainfall": 45.7233,
+    "avg_competitor_price": 575.3103,
+    "avg_discount": 10.1667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|11": {
+    "avg_temperature": 29.7885,
+    "avg_rainfall": 41.5577,
+    "avg_competitor_price": 419.3792,
+    "avg_discount": 9.6154,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|7": {
+    "avg_temperature": 30.275,
+    "avg_rainfall": 36.2875,
+    "avg_competitor_price": 572.6275,
+    "avg_discount": 9.5833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|5": {
+    "avg_temperature": 29.1625,
+    "avg_rainfall": 40.5187,
+    "avg_competitor_price": 979.1156,
+    "avg_discount": 8.125,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|7": {
+    "avg_temperature": 29.3333,
+    "avg_rainfall": 39.0667,
+    "avg_competitor_price": 578.8576,
+    "avg_discount": 10.4762,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|7": {
+    "avg_temperature": 30.1682,
+    "avg_rainfall": 37.7227,
+    "avg_competitor_price": 980.3877,
+    "avg_discount": 10.4545,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|1": {
+    "avg_temperature": 30.4,
+    "avg_rainfall": 40.1588,
+    "avg_competitor_price": 774.85,
+    "avg_discount": 10.2941,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|5": {
+    "avg_temperature": 29.2476,
+    "avg_rainfall": 48.4762,
+    "avg_competitor_price": 478.9781,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|2": {
+    "avg_temperature": 29.0867,
+    "avg_rainfall": 38.5533,
+    "avg_competitor_price": 1143.1773,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|9": {
+    "avg_temperature": 30.205,
+    "avg_rainfall": 33.085,
+    "avg_competitor_price": 516.3705,
+    "avg_discount": 13.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|9": {
+    "avg_temperature": 29.3344,
+    "avg_rainfall": 38.4937,
+    "avg_competitor_price": 1151.2228,
+    "avg_discount": 10.625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|8": {
+    "avg_temperature": 29.2667,
+    "avg_rainfall": 50.5875,
+    "avg_competitor_price": 522.6654,
+    "avg_discount": 9.7917,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|7": {
+    "avg_temperature": 28.5955,
+    "avg_rainfall": 37.5455,
+    "avg_competitor_price": 1154.1136,
+    "avg_discount": 9.7727,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|1": {
+    "avg_temperature": 28.95,
+    "avg_rainfall": 30.2333,
+    "avg_competitor_price": 644.3413,
+    "avg_discount": 10.4167,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|5": {
+    "avg_temperature": 29.05,
+    "avg_rainfall": 39.575,
+    "avg_competitor_price": 420.1579,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|12": {
+    "avg_temperature": 28.54,
+    "avg_rainfall": 41.292,
+    "avg_competitor_price": 390.8268,
+    "avg_discount": 10.8,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|5": {
+    "avg_temperature": 28.9125,
+    "avg_rainfall": 42.2833,
+    "avg_competitor_price": 315.5663,
+    "avg_discount": 10.625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|11": {
+    "avg_temperature": 29.1957,
+    "avg_rainfall": 40.7913,
+    "avg_competitor_price": 1152.78,
+    "avg_discount": 8.913,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|4": {
+    "avg_temperature": 29.2889,
+    "avg_rainfall": 37.8167,
+    "avg_competitor_price": 578.0667,
+    "avg_discount": 9.1667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|1": {
+    "avg_temperature": 29.2478,
+    "avg_rainfall": 34.7957,
+    "avg_competitor_price": 577.3565,
+    "avg_discount": 10.4348,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|9": {
+    "avg_temperature": 28.7385,
+    "avg_rainfall": 47.4808,
+    "avg_competitor_price": 521.0038,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|1": {
+    "avg_temperature": 28.1211,
+    "avg_rainfall": 37.7632,
+    "avg_competitor_price": 1145.68,
+    "avg_discount": 9.2105,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|4": {
+    "avg_temperature": 28.9895,
+    "avg_rainfall": 47.0158,
+    "avg_competitor_price": 1153.37,
+    "avg_discount": 8.9474,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|4": {
+    "avg_temperature": 29.3619,
+    "avg_rainfall": 35.6714,
+    "avg_competitor_price": 417.1457,
+    "avg_discount": 8.8095,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|2": {
+    "avg_temperature": 28.9652,
+    "avg_rainfall": 39.413,
+    "avg_competitor_price": 515.0187,
+    "avg_discount": 10.4348,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|5": {
+    "avg_temperature": 29.4,
+    "avg_rainfall": 42.8517,
+    "avg_competitor_price": 482.6934,
+    "avg_discount": 10.8621,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|11": {
+    "avg_temperature": 29.6652,
+    "avg_rainfall": 36.6174,
+    "avg_competitor_price": 519.7109,
+    "avg_discount": 10.6522,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|11": {
+    "avg_temperature": 28.5731,
+    "avg_rainfall": 49.6115,
+    "avg_competitor_price": 392.3985,
+    "avg_discount": 9.2308,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|10": {
+    "avg_temperature": 28.824,
+    "avg_rainfall": 38.18,
+    "avg_competitor_price": 318.414,
+    "avg_discount": 11.2,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|8": {
+    "avg_temperature": 29.9706,
+    "avg_rainfall": 39.6765,
+    "avg_competitor_price": 318.3653,
+    "avg_discount": 8.8235,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|9": {
+    "avg_temperature": 28.7556,
+    "avg_rainfall": 37.2,
+    "avg_competitor_price": 1149.1504,
+    "avg_discount": 9.8148,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|10": {
+    "avg_temperature": 28.813,
+    "avg_rainfall": 35.5696,
+    "avg_competitor_price": 980.6652,
+    "avg_discount": 8.2609,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|12": {
+    "avg_temperature": 29.7522,
+    "avg_rainfall": 33.7652,
+    "avg_competitor_price": 975.3487,
+    "avg_discount": 6.7391,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|6": {
+    "avg_temperature": 30.6333,
+    "avg_rainfall": 40.781,
+    "avg_competitor_price": 777.139,
+    "avg_discount": 10.9524,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|9": {
+    "avg_temperature": 29.675,
+    "avg_rainfall": 49.0125,
+    "avg_competitor_price": 320.745,
+    "avg_discount": 9.5833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|1": {
+    "avg_temperature": 29.05,
+    "avg_rainfall": 45.6429,
+    "avg_competitor_price": 325.9675,
+    "avg_discount": 7.6786,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|1": {
+    "avg_temperature": 29.656,
+    "avg_rainfall": 43.624,
+    "avg_competitor_price": 388.7564,
+    "avg_discount": 7.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|2": {
+    "avg_temperature": 29.8727,
+    "avg_rainfall": 42.7045,
+    "avg_competitor_price": 783.8732,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|7": {
+    "avg_temperature": 30.5722,
+    "avg_rainfall": 40.8278,
+    "avg_competitor_price": 646.3072,
+    "avg_discount": 8.8889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|4": {
+    "avg_temperature": 30.1,
+    "avg_rainfall": 42.6455,
+    "avg_competitor_price": 475.1009,
+    "avg_discount": 10.6818,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|12": {
+    "avg_temperature": 30.385,
+    "avg_rainfall": 29.525,
+    "avg_competitor_price": 783.039,
+    "avg_discount": 9.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|3": {
+    "avg_temperature": 29.2111,
+    "avg_rainfall": 42.4407,
+    "avg_competitor_price": 975.3511,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|11": {
+    "avg_temperature": 30.7667,
+    "avg_rainfall": 34.681,
+    "avg_competitor_price": 515.7852,
+    "avg_discount": 13.0952,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|6": {
+    "avg_temperature": 28.785,
+    "avg_rainfall": 39.255,
+    "avg_competitor_price": 322.9655,
+    "avg_discount": 9.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|7": {
+    "avg_temperature": 29.2857,
+    "avg_rainfall": 43.0536,
+    "avg_competitor_price": 483.465,
+    "avg_discount": 10.3571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|6": {
+    "avg_temperature": 30.5652,
+    "avg_rainfall": 38.6565,
+    "avg_competitor_price": 979.7904,
+    "avg_discount": 8.0435,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|12": {
+    "avg_temperature": 29.4478,
+    "avg_rainfall": 38.5783,
+    "avg_competitor_price": 656.5826,
+    "avg_discount": 4.7826,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|6": {
+    "avg_temperature": 27.4176,
+    "avg_rainfall": 54.2941,
+    "avg_competitor_price": 1154.7553,
+    "avg_discount": 9.7059,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|3": {
+    "avg_temperature": 30.588,
+    "avg_rainfall": 34.32,
+    "avg_competitor_price": 522.1472,
+    "avg_discount": 10.2,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|3": {
+    "avg_temperature": 29.576,
+    "avg_rainfall": 39.992,
+    "avg_competitor_price": 651.5,
+    "avg_discount": 8.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|6": {
+    "avg_temperature": 28.6111,
+    "avg_rainfall": 40.1074,
+    "avg_competitor_price": 526.557,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|5": {
+    "avg_temperature": 29.15,
+    "avg_rainfall": 44.8958,
+    "avg_competitor_price": 476.0108,
+    "avg_discount": 8.5417,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|11": {
+    "avg_temperature": 29.3852,
+    "avg_rainfall": 40.8,
+    "avg_competitor_price": 388.6796,
+    "avg_discount": 10.1852,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|11": {
+    "avg_temperature": 28.8765,
+    "avg_rainfall": 35.5647,
+    "avg_competitor_price": 1146.8935,
+    "avg_discount": 9.7059,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|5": {
+    "avg_temperature": 28.756,
+    "avg_rainfall": 35.136,
+    "avg_competitor_price": 981.3204,
+    "avg_discount": 11.8,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|3": {
+    "avg_temperature": 29.1333,
+    "avg_rainfall": 49.2762,
+    "avg_competitor_price": 518.6538,
+    "avg_discount": 11.1905,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|3": {
+    "avg_temperature": 29.4133,
+    "avg_rainfall": 41.7133,
+    "avg_competitor_price": 415.5253,
+    "avg_discount": 12.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|10": {
+    "avg_temperature": 30.1462,
+    "avg_rainfall": 40.1462,
+    "avg_competitor_price": 475.6215,
+    "avg_discount": 10.7692,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|2": {
+    "avg_temperature": 28.6,
+    "avg_rainfall": 34.6833,
+    "avg_competitor_price": 977.0683,
+    "avg_discount": 8.8889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|1": {
+    "avg_temperature": 30.0778,
+    "avg_rainfall": 35.5333,
+    "avg_competitor_price": 420.6956,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|9": {
+    "avg_temperature": 29.6905,
+    "avg_rainfall": 39.8429,
+    "avg_competitor_price": 424.3576,
+    "avg_discount": 6.9048,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|2": {
+    "avg_temperature": 29.8348,
+    "avg_rainfall": 37.0261,
+    "avg_competitor_price": 421.1139,
+    "avg_discount": 10.4348,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|10": {
+    "avg_temperature": 28.113,
+    "avg_rainfall": 44.3957,
+    "avg_competitor_price": 314.287,
+    "avg_discount": 9.7826,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|5": {
+    "avg_temperature": 30.05,
+    "avg_rainfall": 37.0071,
+    "avg_competitor_price": 515.8186,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|1": {
+    "avg_temperature": 29.2087,
+    "avg_rainfall": 40.4435,
+    "avg_competitor_price": 1154.763,
+    "avg_discount": 9.7826,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|6": {
+    "avg_temperature": 29.3455,
+    "avg_rainfall": 30.8909,
+    "avg_competitor_price": 416.0373,
+    "avg_discount": 13.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|1": {
+    "avg_temperature": 29.3357,
+    "avg_rainfall": 38.1857,
+    "avg_competitor_price": 415.5293,
+    "avg_discount": 12.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|9": {
+    "avg_temperature": 28.7714,
+    "avg_rainfall": 40.2381,
+    "avg_competitor_price": 974.5919,
+    "avg_discount": 9.7619,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|11": {
+    "avg_temperature": 28.5538,
+    "avg_rainfall": 40.3808,
+    "avg_competitor_price": 320.3023,
+    "avg_discount": 10.5769,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|12": {
+    "avg_temperature": 28.6952,
+    "avg_rainfall": 42.1762,
+    "avg_competitor_price": 584.0429,
+    "avg_discount": 8.5714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|4": {
+    "avg_temperature": 30.7312,
+    "avg_rainfall": 36.05,
+    "avg_competitor_price": 773.5362,
+    "avg_discount": 10.9375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|7": {
+    "avg_temperature": 29.1556,
+    "avg_rainfall": 47.4056,
+    "avg_competitor_price": 779.3828,
+    "avg_discount": 12.7778,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|5": {
+    "avg_temperature": 28.9826,
+    "avg_rainfall": 43.4391,
+    "avg_competitor_price": 421.4748,
+    "avg_discount": 9.3478,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|9": {
+    "avg_temperature": 29.276,
+    "avg_rainfall": 42.608,
+    "avg_competitor_price": 392.37,
+    "avg_discount": 7.4,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|10": {
+    "avg_temperature": 28.2545,
+    "avg_rainfall": 35.9909,
+    "avg_competitor_price": 422.7677,
+    "avg_discount": 11.3636,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|12": {
+    "avg_temperature": 30.4353,
+    "avg_rainfall": 40.6353,
+    "avg_competitor_price": 512.7065,
+    "avg_discount": 7.9412,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|10": {
+    "avg_temperature": 29.5737,
+    "avg_rainfall": 42.4842,
+    "avg_competitor_price": 579.9126,
+    "avg_discount": 8.6842,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|6": {
+    "avg_temperature": 28.8316,
+    "avg_rainfall": 32.2474,
+    "avg_competitor_price": 313.0332,
+    "avg_discount": 11.3158,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|4": {
+    "avg_temperature": 28.9913,
+    "avg_rainfall": 42.0304,
+    "avg_competitor_price": 578.6904,
+    "avg_discount": 9.5652,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|4": {
+    "avg_temperature": 29.5762,
+    "avg_rainfall": 30.9333,
+    "avg_competitor_price": 581.4538,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|8": {
+    "avg_temperature": 29.3136,
+    "avg_rainfall": 43.1045,
+    "avg_competitor_price": 985.6209,
+    "avg_discount": 6.5909,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|12": {
+    "avg_temperature": 29.0958,
+    "avg_rainfall": 43.6375,
+    "avg_competitor_price": 581.2175,
+    "avg_discount": 8.9583,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|4": {
+    "avg_temperature": 29.365,
+    "avg_rainfall": 40.41,
+    "avg_competitor_price": 390.441,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|3": {
+    "avg_temperature": 29.8793,
+    "avg_rainfall": 38.0931,
+    "avg_competitor_price": 576.3997,
+    "avg_discount": 9.3103,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|2": {
+    "avg_temperature": 30.0882,
+    "avg_rainfall": 40.7824,
+    "avg_competitor_price": 785.0194,
+    "avg_discount": 12.0588,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|6": {
+    "avg_temperature": 29.2182,
+    "avg_rainfall": 40.2182,
+    "avg_competitor_price": 522.2741,
+    "avg_discount": 9.5455,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|1": {
+    "avg_temperature": 28.181,
+    "avg_rainfall": 50.5524,
+    "avg_competitor_price": 649.7557,
+    "avg_discount": 7.8571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|10": {
+    "avg_temperature": 29.2714,
+    "avg_rainfall": 37.319,
+    "avg_competitor_price": 585.4619,
+    "avg_discount": 9.5238,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|8": {
+    "avg_temperature": 28.0294,
+    "avg_rainfall": 54.3647,
+    "avg_competitor_price": 1148.6688,
+    "avg_discount": 8.5294,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|11": {
+    "avg_temperature": 30.4357,
+    "avg_rainfall": 47.7143,
+    "avg_competitor_price": 1139.8443,
+    "avg_discount": 12.1429,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|5": {
+    "avg_temperature": 29.8235,
+    "avg_rainfall": 34.9618,
+    "avg_competitor_price": 777.6962,
+    "avg_discount": 9.1176,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|4": {
+    "avg_temperature": 30.7412,
+    "avg_rainfall": 49.1941,
+    "avg_competitor_price": 1147.9553,
+    "avg_discount": 7.0588,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|3": {
+    "avg_temperature": 27.8158,
+    "avg_rainfall": 40.4474,
+    "avg_competitor_price": 1156.3768,
+    "avg_discount": 12.6316,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|10": {
+    "avg_temperature": 28.875,
+    "avg_rainfall": 42.63,
+    "avg_competitor_price": 519.474,
+    "avg_discount": 9.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|1": {
+    "avg_temperature": 28.8048,
+    "avg_rainfall": 30.4381,
+    "avg_competitor_price": 422.7681,
+    "avg_discount": 10.9524,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|11": {
+    "avg_temperature": 29.4706,
+    "avg_rainfall": 42.7941,
+    "avg_competitor_price": 976.3741,
+    "avg_discount": 10.5882,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|10": {
+    "avg_temperature": 29.8839,
+    "avg_rainfall": 35.971,
+    "avg_competitor_price": 389.0206,
+    "avg_discount": 9.3548,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|5": {
+    "avg_temperature": 28.5852,
+    "avg_rainfall": 34.5444,
+    "avg_competitor_price": 483.62,
+    "avg_discount": 8.5185,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|4": {
+    "avg_temperature": 30.6037,
+    "avg_rainfall": 41.9704,
+    "avg_competitor_price": 315.1859,
+    "avg_discount": 11.4815,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|10": {
+    "avg_temperature": 29.0667,
+    "avg_rainfall": 40.2067,
+    "avg_competitor_price": 785.3227,
+    "avg_discount": 7.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|12": {
+    "avg_temperature": 30.4962,
+    "avg_rainfall": 44.0385,
+    "avg_competitor_price": 419.9081,
+    "avg_discount": 7.6923,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|8": {
+    "avg_temperature": 29.1969,
+    "avg_rainfall": 38.6281,
+    "avg_competitor_price": 418.2141,
+    "avg_discount": 7.6562,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|10": {
+    "avg_temperature": 29.4857,
+    "avg_rainfall": 33.719,
+    "avg_competitor_price": 980.3195,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|8": {
+    "avg_temperature": 28.9333,
+    "avg_rainfall": 40.36,
+    "avg_competitor_price": 323.96,
+    "avg_discount": 9.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|6": {
+    "avg_temperature": 29.2913,
+    "avg_rainfall": 35.9348,
+    "avg_competitor_price": 478.8865,
+    "avg_discount": 8.4783,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|3": {
+    "avg_temperature": 28.6158,
+    "avg_rainfall": 48.8737,
+    "avg_competitor_price": 317.6337,
+    "avg_discount": 12.8947,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|2": {
+    "avg_temperature": 29.8318,
+    "avg_rainfall": 38.3318,
+    "avg_competitor_price": 523.6759,
+    "avg_discount": 11.8182,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|2": {
+    "avg_temperature": 28.0931,
+    "avg_rainfall": 31.6448,
+    "avg_competitor_price": 577.881,
+    "avg_discount": 10.6897,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|12": {
+    "avg_temperature": 29.3,
+    "avg_rainfall": 40.9545,
+    "avg_competitor_price": 319.2355,
+    "avg_discount": 9.0909,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|3": {
+    "avg_temperature": 28.7187,
+    "avg_rainfall": 44.5312,
+    "avg_competitor_price": 396.7962,
+    "avg_discount": 13.4375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|10": {
+    "avg_temperature": 28.7333,
+    "avg_rainfall": 40.2286,
+    "avg_competitor_price": 323.3771,
+    "avg_discount": 10.9524,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|6": {
+    "avg_temperature": 29.3667,
+    "avg_rainfall": 42.9167,
+    "avg_competitor_price": 1148.2483,
+    "avg_discount": 11.1111,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|12": {
+    "avg_temperature": 30.82,
+    "avg_rainfall": 32.72,
+    "avg_competitor_price": 321.1625,
+    "avg_discount": 9.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|6": {
+    "avg_temperature": 29.8095,
+    "avg_rainfall": 44.1095,
+    "avg_competitor_price": 387.9567,
+    "avg_discount": 8.8095,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|10": {
+    "avg_temperature": 28.5516,
+    "avg_rainfall": 37.1548,
+    "avg_competitor_price": 582.491,
+    "avg_discount": 10.9677,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|2": {
+    "avg_temperature": 29.9889,
+    "avg_rainfall": 40.6333,
+    "avg_competitor_price": 472.8294,
+    "avg_discount": 9.7222,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|6": {
+    "avg_temperature": 30.5,
+    "avg_rainfall": 36.705,
+    "avg_competitor_price": 1146.047,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|8": {
+    "avg_temperature": 30.9091,
+    "avg_rainfall": 46.9455,
+    "avg_competitor_price": 569.9427,
+    "avg_discount": 5.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|2": {
+    "avg_temperature": 31.42,
+    "avg_rainfall": 41.9667,
+    "avg_competitor_price": 646.22,
+    "avg_discount": 13.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|5": {
+    "avg_temperature": 29.2667,
+    "avg_rainfall": 42.1852,
+    "avg_competitor_price": 319.3548,
+    "avg_discount": 7.037,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|2": {
+    "avg_temperature": 29.59,
+    "avg_rainfall": 33.575,
+    "avg_competitor_price": 1150.1315,
+    "avg_discount": 7.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|9": {
+    "avg_temperature": 29.2154,
+    "avg_rainfall": 38.1538,
+    "avg_competitor_price": 780.4796,
+    "avg_discount": 10.3846,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|5": {
+    "avg_temperature": 29.5583,
+    "avg_rainfall": 40.0917,
+    "avg_competitor_price": 388.6562,
+    "avg_discount": 10.8333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|9": {
+    "avg_temperature": 28.7636,
+    "avg_rainfall": 38.3682,
+    "avg_competitor_price": 489.1577,
+    "avg_discount": 8.8636,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|8": {
+    "avg_temperature": 30.0583,
+    "avg_rainfall": 32.9792,
+    "avg_competitor_price": 481.1217,
+    "avg_discount": 10.2083,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|4": {
+    "avg_temperature": 30.204,
+    "avg_rainfall": 39.936,
+    "avg_competitor_price": 1144.6008,
+    "avg_discount": 6.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|6": {
+    "avg_temperature": 29.005,
+    "avg_rainfall": 31.64,
+    "avg_competitor_price": 976.1965,
+    "avg_discount": 11.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|12": {
+    "avg_temperature": 28.5905,
+    "avg_rainfall": 32.2143,
+    "avg_competitor_price": 392.2305,
+    "avg_discount": 8.8095,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|2": {
+    "avg_temperature": 28.6286,
+    "avg_rainfall": 44.3381,
+    "avg_competitor_price": 777.9995,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|10": {
+    "avg_temperature": 29.7957,
+    "avg_rainfall": 42.4957,
+    "avg_competitor_price": 1149.0474,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|7": {
+    "avg_temperature": 29.4042,
+    "avg_rainfall": 47.0875,
+    "avg_competitor_price": 1145.1896,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|3": {
+    "avg_temperature": 29.7973,
+    "avg_rainfall": 40.5432,
+    "avg_competitor_price": 1145.1368,
+    "avg_discount": 10.2703,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|6": {
+    "avg_temperature": 29.005,
+    "avg_rainfall": 33.21,
+    "avg_competitor_price": 479.0365,
+    "avg_discount": 9.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|11": {
+    "avg_temperature": 30.04,
+    "avg_rainfall": 39.64,
+    "avg_competitor_price": 574.1547,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|5": {
+    "avg_temperature": 30.0286,
+    "avg_rainfall": 44.6,
+    "avg_competitor_price": 1144.3514,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|4": {
+    "avg_temperature": 29.2571,
+    "avg_rainfall": 37.2357,
+    "avg_competitor_price": 979.5996,
+    "avg_discount": 9.1071,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|1": {
+    "avg_temperature": 29.25,
+    "avg_rainfall": 41.7333,
+    "avg_competitor_price": 320.8371,
+    "avg_discount": 12.2917,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|10": {
+    "avg_temperature": 29.475,
+    "avg_rainfall": 48.0187,
+    "avg_competitor_price": 519.975,
+    "avg_discount": 9.0625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|2": {
+    "avg_temperature": 29.8708,
+    "avg_rainfall": 34.1917,
+    "avg_competitor_price": 575.0021,
+    "avg_discount": 7.7083,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|9": {
+    "avg_temperature": 29.9,
+    "avg_rainfall": 51.6056,
+    "avg_competitor_price": 652.0222,
+    "avg_discount": 8.8889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|6": {
+    "avg_temperature": 29.5579,
+    "avg_rainfall": 44.3632,
+    "avg_competitor_price": 518.1247,
+    "avg_discount": 8.1579,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|2": {
+    "avg_temperature": 29.2952,
+    "avg_rainfall": 43.0714,
+    "avg_competitor_price": 984.2186,
+    "avg_discount": 11.1905,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|7": {
+    "avg_temperature": 30.0864,
+    "avg_rainfall": 25.9091,
+    "avg_competitor_price": 382.7286,
+    "avg_discount": 5.9091,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|5": {
+    "avg_temperature": 29.2548,
+    "avg_rainfall": 45.5839,
+    "avg_competitor_price": 579.3384,
+    "avg_discount": 10.8065,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|8": {
+    "avg_temperature": 28.7852,
+    "avg_rainfall": 44.4,
+    "avg_competitor_price": 653.757,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|6": {
+    "avg_temperature": 31.0533,
+    "avg_rainfall": 46.0333,
+    "avg_competitor_price": 393.6253,
+    "avg_discount": 11.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|11": {
+    "avg_temperature": 30.1,
+    "avg_rainfall": 35.25,
+    "avg_competitor_price": 414.5429,
+    "avg_discount": 8.5714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|9": {
+    "avg_temperature": 29.1091,
+    "avg_rainfall": 39.3,
+    "avg_competitor_price": 1149.5845,
+    "avg_discount": 10.4545,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|9": {
+    "avg_temperature": 29.3813,
+    "avg_rainfall": 37.0063,
+    "avg_competitor_price": 576.5119,
+    "avg_discount": 10.625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|6": {
+    "avg_temperature": 28.6882,
+    "avg_rainfall": 31.8471,
+    "avg_competitor_price": 650.0712,
+    "avg_discount": 9.4118,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|4": {
+    "avg_temperature": 29.78,
+    "avg_rainfall": 31.8,
+    "avg_competitor_price": 982.3765,
+    "avg_discount": 10.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|11": {
+    "avg_temperature": 30.0304,
+    "avg_rainfall": 43.0652,
+    "avg_competitor_price": 479.0896,
+    "avg_discount": 11.087,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|12": {
+    "avg_temperature": 29.72,
+    "avg_rainfall": 31.884,
+    "avg_competitor_price": 388.2928,
+    "avg_discount": 7.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|10": {
+    "avg_temperature": 30.1958,
+    "avg_rainfall": 37.55,
+    "avg_competitor_price": 389.2267,
+    "avg_discount": 9.1667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|12": {
+    "avg_temperature": 30.3476,
+    "avg_rainfall": 37.0524,
+    "avg_competitor_price": 777.709,
+    "avg_discount": 7.619,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|3": {
+    "avg_temperature": 29.8917,
+    "avg_rainfall": 32.9167,
+    "avg_competitor_price": 580.2458,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|2": {
+    "avg_temperature": 29.7409,
+    "avg_rainfall": 41.3727,
+    "avg_competitor_price": 518.5927,
+    "avg_discount": 8.8636,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|5": {
+    "avg_temperature": 30.6118,
+    "avg_rainfall": 45.3353,
+    "avg_competitor_price": 525.8953,
+    "avg_discount": 8.8235,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|9": {
+    "avg_temperature": 30.4864,
+    "avg_rainfall": 45.9955,
+    "avg_competitor_price": 577.6491,
+    "avg_discount": 10.9091,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|8": {
+    "avg_temperature": 28.155,
+    "avg_rainfall": 43.295,
+    "avg_competitor_price": 386.087,
+    "avg_discount": 8.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|10": {
+    "avg_temperature": 28.61,
+    "avg_rainfall": 42.57,
+    "avg_competitor_price": 779.9585,
+    "avg_discount": 11.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|7": {
+    "avg_temperature": 30.0889,
+    "avg_rainfall": 47.2667,
+    "avg_competitor_price": 521.1172,
+    "avg_discount": 11.3889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|8": {
+    "avg_temperature": 28.8462,
+    "avg_rainfall": 43.2269,
+    "avg_competitor_price": 478.7777,
+    "avg_discount": 9.8077,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|11": {
+    "avg_temperature": 28.7,
+    "avg_rainfall": 42.055,
+    "avg_competitor_price": 422.459,
+    "avg_discount": 9.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|4": {
+    "avg_temperature": 30.325,
+    "avg_rainfall": 36.095,
+    "avg_competitor_price": 650.235,
+    "avg_discount": 9.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|6": {
+    "avg_temperature": 28.3105,
+    "avg_rainfall": 50.9737,
+    "avg_competitor_price": 582.7905,
+    "avg_discount": 8.6842,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|12": {
+    "avg_temperature": 28.9926,
+    "avg_rainfall": 36.8407,
+    "avg_competitor_price": 1152.0174,
+    "avg_discount": 10.1852,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|2": {
+    "avg_temperature": 30.187,
+    "avg_rainfall": 41.1652,
+    "avg_competitor_price": 478.9861,
+    "avg_discount": 12.6087,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|11": {
+    "avg_temperature": 29.8517,
+    "avg_rainfall": 36.4724,
+    "avg_competitor_price": 580.7424,
+    "avg_discount": 6.2069,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|6": {
+    "avg_temperature": 30.72,
+    "avg_rainfall": 37.0667,
+    "avg_competitor_price": 521.622,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|6": {
+    "avg_temperature": 29.6818,
+    "avg_rainfall": 37.2091,
+    "avg_competitor_price": 419.9691,
+    "avg_discount": 10.9091,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|10": {
+    "avg_temperature": 29.9435,
+    "avg_rainfall": 36.1261,
+    "avg_competitor_price": 984.2583,
+    "avg_discount": 11.3043,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|8": {
+    "avg_temperature": 28.7476,
+    "avg_rainfall": 45.7762,
+    "avg_competitor_price": 318.0519,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|8": {
+    "avg_temperature": 30.0467,
+    "avg_rainfall": 43.9867,
+    "avg_competitor_price": 978.668,
+    "avg_discount": 8.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|3": {
+    "avg_temperature": 29.8176,
+    "avg_rainfall": 46.4882,
+    "avg_competitor_price": 969.5112,
+    "avg_discount": 11.1765,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|6": {
+    "avg_temperature": 28.2905,
+    "avg_rainfall": 40.9952,
+    "avg_competitor_price": 643.9014,
+    "avg_discount": 9.5238,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|11": {
+    "avg_temperature": 29.3773,
+    "avg_rainfall": 40.1818,
+    "avg_competitor_price": 779.4218,
+    "avg_discount": 9.7727,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|9": {
+    "avg_temperature": 30.3,
+    "avg_rainfall": 46.904,
+    "avg_competitor_price": 779.6092,
+    "avg_discount": 12.2,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|6": {
+    "avg_temperature": 29.7533,
+    "avg_rainfall": 50.1133,
+    "avg_competitor_price": 382.0333,
+    "avg_discount": 8.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|3": {
+    "avg_temperature": 28.6368,
+    "avg_rainfall": 44.5842,
+    "avg_competitor_price": 518.4495,
+    "avg_discount": 10.2632,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|7": {
+    "avg_temperature": 28.68,
+    "avg_rainfall": 42.4,
+    "avg_competitor_price": 310.4236,
+    "avg_discount": 10.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|7": {
+    "avg_temperature": 30.8125,
+    "avg_rainfall": 47.6042,
+    "avg_competitor_price": 394.0217,
+    "avg_discount": 12.0833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|10": {
+    "avg_temperature": 29.06,
+    "avg_rainfall": 45.1,
+    "avg_competitor_price": 777.6495,
+    "avg_discount": 11.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|3": {
+    "avg_temperature": 28.3667,
+    "avg_rainfall": 44.1611,
+    "avg_competitor_price": 421.0544,
+    "avg_discount": 12.2222,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|12": {
+    "avg_temperature": 30.12,
+    "avg_rainfall": 38.615,
+    "avg_competitor_price": 782.004,
+    "avg_discount": 12.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|6": {
+    "avg_temperature": 28.216,
+    "avg_rainfall": 39.38,
+    "avg_competitor_price": 779.966,
+    "avg_discount": 9.6,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|4": {
+    "avg_temperature": 29.06,
+    "avg_rainfall": 27.36,
+    "avg_competitor_price": 781.891,
+    "avg_discount": 11.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|8": {
+    "avg_temperature": 30.2091,
+    "avg_rainfall": 46.4227,
+    "avg_competitor_price": 483.0373,
+    "avg_discount": 10.9091,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|1": {
+    "avg_temperature": 28.6429,
+    "avg_rainfall": 40.2952,
+    "avg_competitor_price": 779.1924,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|6": {
+    "avg_temperature": 29.8739,
+    "avg_rainfall": 36.887,
+    "avg_competitor_price": 479.3196,
+    "avg_discount": 10.8696,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|3": {
+    "avg_temperature": 30.987,
+    "avg_rainfall": 32.3217,
+    "avg_competitor_price": 486.2239,
+    "avg_discount": 12.1739,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|12": {
+    "avg_temperature": 29.27,
+    "avg_rainfall": 32.015,
+    "avg_competitor_price": 485.5615,
+    "avg_discount": 7.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|5": {
+    "avg_temperature": 29.895,
+    "avg_rainfall": 37.765,
+    "avg_competitor_price": 645.3365,
+    "avg_discount": 6.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|7": {
+    "avg_temperature": 30.8125,
+    "avg_rainfall": 49.7062,
+    "avg_competitor_price": 384.6406,
+    "avg_discount": 9.0625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|5": {
+    "avg_temperature": 28.7917,
+    "avg_rainfall": 40.4833,
+    "avg_competitor_price": 387.4137,
+    "avg_discount": 9.5833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|4": {
+    "avg_temperature": 29.8167,
+    "avg_rainfall": 42.85,
+    "avg_competitor_price": 652.8467,
+    "avg_discount": 7.0833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|9": {
+    "avg_temperature": 30.5722,
+    "avg_rainfall": 41.7167,
+    "avg_competitor_price": 330.3322,
+    "avg_discount": 8.0556,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|9": {
+    "avg_temperature": 30.1444,
+    "avg_rainfall": 36.8167,
+    "avg_competitor_price": 1141.7733,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|6": {
+    "avg_temperature": 30.25,
+    "avg_rainfall": 37.0389,
+    "avg_competitor_price": 575.1694,
+    "avg_discount": 8.8889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|7": {
+    "avg_temperature": 29.1808,
+    "avg_rainfall": 43.3115,
+    "avg_competitor_price": 977.1096,
+    "avg_discount": 11.1538,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|3": {
+    "avg_temperature": 28.0455,
+    "avg_rainfall": 43.0227,
+    "avg_competitor_price": 395.5923,
+    "avg_discount": 10.2273,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|9": {
+    "avg_temperature": 30.2333,
+    "avg_rainfall": 42.2056,
+    "avg_competitor_price": 390.6361,
+    "avg_discount": 7.7778,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|8": {
+    "avg_temperature": 29.455,
+    "avg_rainfall": 37.71,
+    "avg_competitor_price": 1147.478,
+    "avg_discount": 11.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|6": {
+    "avg_temperature": 29.7038,
+    "avg_rainfall": 41.1192,
+    "avg_competitor_price": 777.2273,
+    "avg_discount": 10.9615,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|1": {
+    "avg_temperature": 30.405,
+    "avg_rainfall": 46.065,
+    "avg_competitor_price": 485.4335,
+    "avg_discount": 9.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|1": {
+    "avg_temperature": 29.725,
+    "avg_rainfall": 31.6813,
+    "avg_competitor_price": 523.1813,
+    "avg_discount": 8.4375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|3": {
+    "avg_temperature": 29.2455,
+    "avg_rainfall": 42.4091,
+    "avg_competitor_price": 780.0464,
+    "avg_discount": 8.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|2": {
+    "avg_temperature": 29.7391,
+    "avg_rainfall": 40.6565,
+    "avg_competitor_price": 420.8087,
+    "avg_discount": 11.9565,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|5": {
+    "avg_temperature": 30.0048,
+    "avg_rainfall": 43.5952,
+    "avg_competitor_price": 1149.0819,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|9": {
+    "avg_temperature": 29.825,
+    "avg_rainfall": 47.075,
+    "avg_competitor_price": 389.4095,
+    "avg_discount": 13.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|7": {
+    "avg_temperature": 29.4783,
+    "avg_rainfall": 44.4,
+    "avg_competitor_price": 474.303,
+    "avg_discount": 8.913,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|10": {
+    "avg_temperature": 30.4278,
+    "avg_rainfall": 38.4333,
+    "avg_competitor_price": 781.9894,
+    "avg_discount": 10.8333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|3": {
+    "avg_temperature": 30.4864,
+    "avg_rainfall": 38.9864,
+    "avg_competitor_price": 1153.9918,
+    "avg_discount": 11.8182,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|6": {
+    "avg_temperature": 30.5214,
+    "avg_rainfall": 37.5107,
+    "avg_competitor_price": 584.1746,
+    "avg_discount": 9.1071,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|5": {
+    "avg_temperature": 29.8083,
+    "avg_rainfall": 38.8542,
+    "avg_competitor_price": 517.0437,
+    "avg_discount": 9.5833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|8": {
+    "avg_temperature": 30.6824,
+    "avg_rainfall": 41.6647,
+    "avg_competitor_price": 648.7741,
+    "avg_discount": 8.5294,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|12": {
+    "avg_temperature": 30.0273,
+    "avg_rainfall": 28.4682,
+    "avg_competitor_price": 387.9032,
+    "avg_discount": 9.5455,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|9": {
+    "avg_temperature": 28.2125,
+    "avg_rainfall": 45.9687,
+    "avg_competitor_price": 427.9125,
+    "avg_discount": 12.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|7": {
+    "avg_temperature": 29.3125,
+    "avg_rainfall": 47.1125,
+    "avg_competitor_price": 575.9019,
+    "avg_discount": 11.5625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|6": {
+    "avg_temperature": 28.595,
+    "avg_rainfall": 46.515,
+    "avg_competitor_price": 647.18,
+    "avg_discount": 10.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|12": {
+    "avg_temperature": 29.5864,
+    "avg_rainfall": 45.1636,
+    "avg_competitor_price": 420.6582,
+    "avg_discount": 8.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|10": {
+    "avg_temperature": 28.6333,
+    "avg_rainfall": 32.2583,
+    "avg_competitor_price": 415.3908,
+    "avg_discount": 9.375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|5": {
+    "avg_temperature": 30.575,
+    "avg_rainfall": 35.0812,
+    "avg_competitor_price": 323.9062,
+    "avg_discount": 10.625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|12": {
+    "avg_temperature": 30.2043,
+    "avg_rainfall": 40.7174,
+    "avg_competitor_price": 515.85,
+    "avg_discount": 9.1304,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|2": {
+    "avg_temperature": 29.7941,
+    "avg_rainfall": 40.4529,
+    "avg_competitor_price": 387.3324,
+    "avg_discount": 10.8824,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|11": {
+    "avg_temperature": 30.1111,
+    "avg_rainfall": 39.7556,
+    "avg_competitor_price": 784.1017,
+    "avg_discount": 10.2778,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|7": {
+    "avg_temperature": 29.485,
+    "avg_rainfall": 37.005,
+    "avg_competitor_price": 647.4375,
+    "avg_discount": 11.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|1": {
+    "avg_temperature": 30.6952,
+    "avg_rainfall": 46.5143,
+    "avg_competitor_price": 319.2867,
+    "avg_discount": 11.1905,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|1": {
+    "avg_temperature": 30.2519,
+    "avg_rainfall": 39.3889,
+    "avg_competitor_price": 577.84,
+    "avg_discount": 10.5556,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|5": {
+    "avg_temperature": 29.5,
+    "avg_rainfall": 46.1208,
+    "avg_competitor_price": 981.6104,
+    "avg_discount": 10.4167,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|7": {
+    "avg_temperature": 29.1091,
+    "avg_rainfall": 44.5864,
+    "avg_competitor_price": 786.3259,
+    "avg_discount": 12.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|1": {
+    "avg_temperature": 29.2375,
+    "avg_rainfall": 36.9875,
+    "avg_competitor_price": 474.4369,
+    "avg_discount": 11.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|1": {
+    "avg_temperature": 30.4929,
+    "avg_rainfall": 35.2714,
+    "avg_competitor_price": 388.245,
+    "avg_discount": 11.4286,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|2": {
+    "avg_temperature": 28.8286,
+    "avg_rainfall": 30.8286,
+    "avg_competitor_price": 648.5871,
+    "avg_discount": 11.4286,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|12": {
+    "avg_temperature": 29.456,
+    "avg_rainfall": 44.048,
+    "avg_competitor_price": 977.2032,
+    "avg_discount": 11.8,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|7": {
+    "avg_temperature": 28.463,
+    "avg_rainfall": 34.4519,
+    "avg_competitor_price": 647.2041,
+    "avg_discount": 11.4815,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|4": {
+    "avg_temperature": 29.1348,
+    "avg_rainfall": 41.4565,
+    "avg_competitor_price": 324.4604,
+    "avg_discount": 11.3043,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|3": {
+    "avg_temperature": 29.2105,
+    "avg_rainfall": 44.5684,
+    "avg_competitor_price": 427.1,
+    "avg_discount": 10.2632,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2026|6": {
+    "avg_temperature": 28.7833,
+    "avg_rainfall": 43.1,
+    "avg_competitor_price": 389.54,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|2": {
+    "avg_temperature": 28.6273,
+    "avg_rainfall": 38.5682,
+    "avg_competitor_price": 975.3464,
+    "avg_discount": 10.4545,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|7": {
+    "avg_temperature": 29.4833,
+    "avg_rainfall": 41.7333,
+    "avg_competitor_price": 655.2317,
+    "avg_discount": 10.4167,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|4": {
+    "avg_temperature": 28.63,
+    "avg_rainfall": 43.3567,
+    "avg_competitor_price": 321.958,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|3": {
+    "avg_temperature": 28.875,
+    "avg_rainfall": 34.6875,
+    "avg_competitor_price": 576.0696,
+    "avg_discount": 8.125,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|4": {
+    "avg_temperature": 29.0192,
+    "avg_rainfall": 45.0538,
+    "avg_competitor_price": 522.6012,
+    "avg_discount": 9.2308,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|2": {
+    "avg_temperature": 29.9059,
+    "avg_rainfall": 35.6235,
+    "avg_competitor_price": 323.7741,
+    "avg_discount": 8.2353,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|1": {
+    "avg_temperature": 29.655,
+    "avg_rainfall": 41.485,
+    "avg_competitor_price": 979.44,
+    "avg_discount": 8.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|7": {
+    "avg_temperature": 30.25,
+    "avg_rainfall": 41.6375,
+    "avg_competitor_price": 314.4756,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|11": {
+    "avg_temperature": 29.3208,
+    "avg_rainfall": 38.0875,
+    "avg_competitor_price": 419.4442,
+    "avg_discount": 11.875,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|3": {
+    "avg_temperature": 29.7708,
+    "avg_rainfall": 41.1875,
+    "avg_competitor_price": 773.7337,
+    "avg_discount": 10.4167,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|7": {
+    "avg_temperature": 29.3789,
+    "avg_rainfall": 39.5421,
+    "avg_competitor_price": 318.7711,
+    "avg_discount": 11.0526,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|7": {
+    "avg_temperature": 29.9333,
+    "avg_rainfall": 42.3556,
+    "avg_competitor_price": 480.7328,
+    "avg_discount": 10.2778,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|7": {
+    "avg_temperature": 29.444,
+    "avg_rainfall": 43.476,
+    "avg_competitor_price": 413.79,
+    "avg_discount": 12.8,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|3": {
+    "avg_temperature": 30.12,
+    "avg_rainfall": 38.52,
+    "avg_competitor_price": 315.9828,
+    "avg_discount": 10.2,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|5": {
+    "avg_temperature": 30.5625,
+    "avg_rainfall": 38.575,
+    "avg_competitor_price": 429.41,
+    "avg_discount": 7.1875,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|6": {
+    "avg_temperature": 29.2077,
+    "avg_rainfall": 41.4692,
+    "avg_competitor_price": 783.7731,
+    "avg_discount": 9.6154,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|3": {
+    "avg_temperature": 30.165,
+    "avg_rainfall": 48.495,
+    "avg_competitor_price": 475.613,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|12": {
+    "avg_temperature": 29.6588,
+    "avg_rainfall": 57.3765,
+    "avg_competitor_price": 648.1347,
+    "avg_discount": 9.7059,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|6": {
+    "avg_temperature": 29.3182,
+    "avg_rainfall": 41.2727,
+    "avg_competitor_price": 645.3777,
+    "avg_discount": 10.4545,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|2": {
+    "avg_temperature": 29.075,
+    "avg_rainfall": 42.495,
+    "avg_competitor_price": 1142.684,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|9": {
+    "avg_temperature": 29.275,
+    "avg_rainfall": 56.2,
+    "avg_competitor_price": 322.865,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|5": {
+    "avg_temperature": 29.2346,
+    "avg_rainfall": 38.0,
+    "avg_competitor_price": 1152.5773,
+    "avg_discount": 11.7308,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2026|12": {
+    "avg_temperature": 29.85,
+    "avg_rainfall": 34.35,
+    "avg_competitor_price": 316.2733,
+    "avg_discount": 9.4444,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|6": {
+    "avg_temperature": 29.9462,
+    "avg_rainfall": 35.2654,
+    "avg_competitor_price": 978.9031,
+    "avg_discount": 9.4231,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|12": {
+    "avg_temperature": 29.0,
+    "avg_rainfall": 47.3875,
+    "avg_competitor_price": 1152.6606,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2026|4": {
+    "avg_temperature": 28.945,
+    "avg_rainfall": 31.65,
+    "avg_competitor_price": 582.1695,
+    "avg_discount": 9.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|7": {
+    "avg_temperature": 29.2588,
+    "avg_rainfall": 35.7059,
+    "avg_competitor_price": 385.0124,
+    "avg_discount": 8.5294,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|4": {
+    "avg_temperature": 29.8,
+    "avg_rainfall": 39.9294,
+    "avg_competitor_price": 985.7747,
+    "avg_discount": 9.7059,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|3": {
+    "avg_temperature": 29.6895,
+    "avg_rainfall": 24.2,
+    "avg_competitor_price": 487.9495,
+    "avg_discount": 9.7368,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|10": {
+    "avg_temperature": 28.7706,
+    "avg_rainfall": 44.2882,
+    "avg_competitor_price": 390.5547,
+    "avg_discount": 11.1765,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|3": {
+    "avg_temperature": 29.3333,
+    "avg_rainfall": 41.6238,
+    "avg_competitor_price": 399.3838,
+    "avg_discount": 10.9524,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|3": {
+    "avg_temperature": 29.5682,
+    "avg_rainfall": 39.1227,
+    "avg_competitor_price": 650.4968,
+    "avg_discount": 7.0455,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|12": {
+    "avg_temperature": 29.0654,
+    "avg_rainfall": 42.0154,
+    "avg_competitor_price": 523.9085,
+    "avg_discount": 11.1538,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|2": {
+    "avg_temperature": 29.6333,
+    "avg_rainfall": 43.5619,
+    "avg_competitor_price": 331.2476,
+    "avg_discount": 13.5714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|10": {
+    "avg_temperature": 29.2208,
+    "avg_rainfall": 39.0083,
+    "avg_competitor_price": 484.7404,
+    "avg_discount": 10.625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|1": {
+    "avg_temperature": 29.3103,
+    "avg_rainfall": 40.3379,
+    "avg_competitor_price": 781.451,
+    "avg_discount": 5.6897,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|4": {
+    "avg_temperature": 30.4053,
+    "avg_rainfall": 45.2947,
+    "avg_competitor_price": 779.2368,
+    "avg_discount": 11.8421,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|4": {
+    "avg_temperature": 29.7074,
+    "avg_rainfall": 41.937,
+    "avg_competitor_price": 424.3589,
+    "avg_discount": 8.7037,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|10": {
+    "avg_temperature": 30.8158,
+    "avg_rainfall": 33.4263,
+    "avg_competitor_price": 579.6053,
+    "avg_discount": 9.2105,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|7": {
+    "avg_temperature": 30.0435,
+    "avg_rainfall": 47.2739,
+    "avg_competitor_price": 1154.2713,
+    "avg_discount": 10.8696,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|8": {
+    "avg_temperature": 29.435,
+    "avg_rainfall": 36.98,
+    "avg_competitor_price": 388.0505,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|5": {
+    "avg_temperature": 29.9114,
+    "avg_rainfall": 38.0629,
+    "avg_competitor_price": 1150.7589,
+    "avg_discount": 9.8571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|11": {
+    "avg_temperature": 29.5409,
+    "avg_rainfall": 39.5773,
+    "avg_competitor_price": 776.0055,
+    "avg_discount": 9.3182,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|4": {
+    "avg_temperature": 28.6045,
+    "avg_rainfall": 37.6045,
+    "avg_competitor_price": 480.7373,
+    "avg_discount": 9.5455,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|6": {
+    "avg_temperature": 29.9,
+    "avg_rainfall": 41.7571,
+    "avg_competitor_price": 421.4738,
+    "avg_discount": 9.7619,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|7": {
+    "avg_temperature": 30.9929,
+    "avg_rainfall": 43.7857,
+    "avg_competitor_price": 478.6907,
+    "avg_discount": 10.3571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|1": {
+    "avg_temperature": 29.8917,
+    "avg_rainfall": 40.875,
+    "avg_competitor_price": 652.9021,
+    "avg_discount": 10.4167,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|1": {
+    "avg_temperature": 29.685,
+    "avg_rainfall": 41.295,
+    "avg_competitor_price": 417.258,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|3": {
+    "avg_temperature": 29.44,
+    "avg_rainfall": 37.968,
+    "avg_competitor_price": 646.3268,
+    "avg_discount": 9.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|12": {
+    "avg_temperature": 30.1375,
+    "avg_rainfall": 34.3833,
+    "avg_competitor_price": 484.4521,
+    "avg_discount": 8.5417,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|2": {
+    "avg_temperature": 30.4187,
+    "avg_rainfall": 36.6687,
+    "avg_competitor_price": 417.3894,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|5": {
+    "avg_temperature": 29.2808,
+    "avg_rainfall": 43.9846,
+    "avg_competitor_price": 583.4527,
+    "avg_discount": 9.2308,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|9": {
+    "avg_temperature": 30.45,
+    "avg_rainfall": 46.775,
+    "avg_competitor_price": 982.4771,
+    "avg_discount": 9.5833,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|12": {
+    "avg_temperature": 29.5652,
+    "avg_rainfall": 39.9043,
+    "avg_competitor_price": 424.2539,
+    "avg_discount": 8.0435,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|8": {
+    "avg_temperature": 28.2133,
+    "avg_rainfall": 40.4,
+    "avg_competitor_price": 521.016,
+    "avg_discount": 8.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|5": {
+    "avg_temperature": 29.6143,
+    "avg_rainfall": 29.6286,
+    "avg_competitor_price": 522.4143,
+    "avg_discount": 8.2143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|2": {
+    "avg_temperature": 30.3045,
+    "avg_rainfall": 34.7182,
+    "avg_competitor_price": 322.6118,
+    "avg_discount": 12.9545,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|10": {
+    "avg_temperature": 28.4556,
+    "avg_rainfall": 41.9333,
+    "avg_competitor_price": 417.6228,
+    "avg_discount": 8.6111,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|2": {
+    "avg_temperature": 29.9609,
+    "avg_rainfall": 36.6435,
+    "avg_competitor_price": 386.6378,
+    "avg_discount": 8.2609,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|3": {
+    "avg_temperature": 29.2538,
+    "avg_rainfall": 46.1731,
+    "avg_competitor_price": 781.1323,
+    "avg_discount": 9.0385,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|10": {
+    "avg_temperature": 28.9333,
+    "avg_rainfall": 33.4333,
+    "avg_competitor_price": 1153.06,
+    "avg_discount": 11.1111,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|9": {
+    "avg_temperature": 29.5545,
+    "avg_rainfall": 40.2227,
+    "avg_competitor_price": 321.3445,
+    "avg_discount": 11.3636,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|6": {
+    "avg_temperature": 29.0548,
+    "avg_rainfall": 38.429,
+    "avg_competitor_price": 485.8803,
+    "avg_discount": 8.7097,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|12": {
+    "avg_temperature": 29.6842,
+    "avg_rainfall": 47.2368,
+    "avg_competitor_price": 1150.9837,
+    "avg_discount": 10.7895,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|4": {
+    "avg_temperature": 30.3824,
+    "avg_rainfall": 32.6706,
+    "avg_competitor_price": 394.7829,
+    "avg_discount": 6.1765,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|5": {
+    "avg_temperature": 29.2615,
+    "avg_rainfall": 39.8538,
+    "avg_competitor_price": 577.1108,
+    "avg_discount": 8.6538,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|4": {
+    "avg_temperature": 30.356,
+    "avg_rainfall": 34.108,
+    "avg_competitor_price": 518.926,
+    "avg_discount": 9.4,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|12": {
+    "avg_temperature": 29.4947,
+    "avg_rainfall": 38.8947,
+    "avg_competitor_price": 981.2347,
+    "avg_discount": 10.2632,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|12": {
+    "avg_temperature": 29.1667,
+    "avg_rainfall": 42.6667,
+    "avg_competitor_price": 581.4024,
+    "avg_discount": 6.9048,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|8": {
+    "avg_temperature": 30.7538,
+    "avg_rainfall": 46.0154,
+    "avg_competitor_price": 648.1938,
+    "avg_discount": 13.0769,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2026|7": {
+    "avg_temperature": 31.0739,
+    "avg_rainfall": 37.2478,
+    "avg_competitor_price": 521.4517,
+    "avg_discount": 8.913,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|8": {
+    "avg_temperature": 28.8148,
+    "avg_rainfall": 37.3667,
+    "avg_competitor_price": 391.3574,
+    "avg_discount": 11.4815,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|4": {
+    "avg_temperature": 27.945,
+    "avg_rainfall": 41.19,
+    "avg_competitor_price": 517.7425,
+    "avg_discount": 10.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|1": {
+    "avg_temperature": 29.9625,
+    "avg_rainfall": 32.2083,
+    "avg_competitor_price": 580.8308,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|4": {
+    "avg_temperature": 29.4824,
+    "avg_rainfall": 44.1353,
+    "avg_competitor_price": 419.4441,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|7": {
+    "avg_temperature": 29.4,
+    "avg_rainfall": 43.0471,
+    "avg_competitor_price": 417.9618,
+    "avg_discount": 12.3529,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|11": {
+    "avg_temperature": 29.4812,
+    "avg_rainfall": 32.35,
+    "avg_competitor_price": 976.6287,
+    "avg_discount": 8.4375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|12": {
+    "avg_temperature": 30.7778,
+    "avg_rainfall": 46.7333,
+    "avg_competitor_price": 479.8833,
+    "avg_discount": 8.8889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|4": {
+    "avg_temperature": 29.5563,
+    "avg_rainfall": 42.6938,
+    "avg_competitor_price": 317.1563,
+    "avg_discount": 10.9375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|4": {
+    "avg_temperature": 28.7952,
+    "avg_rainfall": 42.1952,
+    "avg_competitor_price": 480.0205,
+    "avg_discount": 13.5714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|7": {
+    "avg_temperature": 28.8182,
+    "avg_rainfall": 43.8818,
+    "avg_competitor_price": 1150.9132,
+    "avg_discount": 9.3182,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|4": {
+    "avg_temperature": 28.8,
+    "avg_rainfall": 37.1571,
+    "avg_competitor_price": 423.7048,
+    "avg_discount": 12.1429,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|9": {
+    "avg_temperature": 29.5238,
+    "avg_rainfall": 35.4571,
+    "avg_competitor_price": 480.5943,
+    "avg_discount": 12.8571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|3": {
+    "avg_temperature": 29.9381,
+    "avg_rainfall": 43.2429,
+    "avg_competitor_price": 784.6248,
+    "avg_discount": 8.5714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|1": {
+    "avg_temperature": 28.308,
+    "avg_rainfall": 38.86,
+    "avg_competitor_price": 488.7744,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|10": {
+    "avg_temperature": 30.575,
+    "avg_rainfall": 36.47,
+    "avg_competitor_price": 1158.125,
+    "avg_discount": 10.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2024|4": {
+    "avg_temperature": 30.0036,
+    "avg_rainfall": 38.7286,
+    "avg_competitor_price": 394.4811,
+    "avg_discount": 9.1071,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2025|3": {
+    "avg_temperature": 28.9833,
+    "avg_rainfall": 37.8222,
+    "avg_competitor_price": 480.9494,
+    "avg_discount": 8.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|12": {
+    "avg_temperature": 30.1636,
+    "avg_rainfall": 34.9227,
+    "avg_competitor_price": 523.3468,
+    "avg_discount": 8.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|2": {
+    "avg_temperature": 29.7077,
+    "avg_rainfall": 40.1462,
+    "avg_competitor_price": 482.9554,
+    "avg_discount": 10.7692,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2025|3": {
+    "avg_temperature": 29.1789,
+    "avg_rainfall": 45.5895,
+    "avg_competitor_price": 325.6789,
+    "avg_discount": 7.6316,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|9": {
+    "avg_temperature": 29.6571,
+    "avg_rainfall": 40.6071,
+    "avg_competitor_price": 476.9593,
+    "avg_discount": 9.6429,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|4": {
+    "avg_temperature": 29.5292,
+    "avg_rainfall": 42.375,
+    "avg_competitor_price": 647.8521,
+    "avg_discount": 11.0417,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|11": {
+    "avg_temperature": 30.8273,
+    "avg_rainfall": 41.9,
+    "avg_competitor_price": 389.5568,
+    "avg_discount": 12.0455,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|3": {
+    "avg_temperature": 29.5812,
+    "avg_rainfall": 42.525,
+    "avg_competitor_price": 981.2887,
+    "avg_discount": 7.8125,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|1": {
+    "avg_temperature": 29.5476,
+    "avg_rainfall": 46.4048,
+    "avg_competitor_price": 978.1267,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|2": {
+    "avg_temperature": 29.4533,
+    "avg_rainfall": 35.7733,
+    "avg_competitor_price": 651.988,
+    "avg_discount": 11.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|3": {
+    "avg_temperature": 29.4214,
+    "avg_rainfall": 47.1357,
+    "avg_competitor_price": 392.7157,
+    "avg_discount": 10.7143,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2026|11": {
+    "avg_temperature": 29.38,
+    "avg_rainfall": 33.0533,
+    "avg_competitor_price": 647.3527,
+    "avg_discount": 9.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|8": {
+    "avg_temperature": 29.5875,
+    "avg_rainfall": 38.525,
+    "avg_competitor_price": 422.2462,
+    "avg_discount": 9.6875,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|7": {
+    "avg_temperature": 30.5909,
+    "avg_rainfall": 36.4227,
+    "avg_competitor_price": 583.0923,
+    "avg_discount": 8.8636,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|7": {
+    "avg_temperature": 30.0571,
+    "avg_rainfall": 38.7929,
+    "avg_competitor_price": 985.3357,
+    "avg_discount": 11.0714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|12": {
+    "avg_temperature": 31.6263,
+    "avg_rainfall": 40.1263,
+    "avg_competitor_price": 318.2547,
+    "avg_discount": 9.7368,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2024|1": {
+    "avg_temperature": 30.5087,
+    "avg_rainfall": 48.4043,
+    "avg_competitor_price": 517.3639,
+    "avg_discount": 8.913,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|6": {
+    "avg_temperature": 28.4522,
+    "avg_rainfall": 49.4261,
+    "avg_competitor_price": 1152.1039,
+    "avg_discount": 7.8261,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2026|6": {
+    "avg_temperature": 29.93,
+    "avg_rainfall": 28.39,
+    "avg_competitor_price": 421.441,
+    "avg_discount": 12.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2024|8": {
+    "avg_temperature": 30.28,
+    "avg_rainfall": 30.9,
+    "avg_competitor_price": 574.3953,
+    "avg_discount": 12.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2023|3": {
+    "avg_temperature": 28.8727,
+    "avg_rainfall": 40.6909,
+    "avg_competitor_price": 587.3618,
+    "avg_discount": 8.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|7": {
+    "avg_temperature": 28.8941,
+    "avg_rainfall": 37.1,
+    "avg_competitor_price": 520.9941,
+    "avg_discount": 9.1176,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|2": {
+    "avg_temperature": 29.6187,
+    "avg_rainfall": 44.0563,
+    "avg_competitor_price": 783.095,
+    "avg_discount": 8.4375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 100g|2025|11": {
+    "avg_temperature": 30.2739,
+    "avg_rainfall": 44.8261,
+    "avg_competitor_price": 581.1743,
+    "avg_discount": 9.3478,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2024|10": {
+    "avg_temperature": 30.025,
+    "avg_rainfall": 38.4,
+    "avg_competitor_price": 426.9187,
+    "avg_discount": 11.5625,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|11": {
+    "avg_temperature": 29.4143,
+    "avg_rainfall": 40.1476,
+    "avg_competitor_price": 318.5952,
+    "avg_discount": 10.4762,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|1": {
+    "avg_temperature": 30.4174,
+    "avg_rainfall": 35.8217,
+    "avg_competitor_price": 393.5078,
+    "avg_discount": 8.0435,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|9": {
+    "avg_temperature": 29.6862,
+    "avg_rainfall": 33.3241,
+    "avg_competitor_price": 977.9617,
+    "avg_discount": 8.9655,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|11": {
+    "avg_temperature": 29.5455,
+    "avg_rainfall": 32.9909,
+    "avg_competitor_price": 973.0905,
+    "avg_discount": 9.5455,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|8": {
+    "avg_temperature": 29.3318,
+    "avg_rainfall": 41.6955,
+    "avg_competitor_price": 775.1364,
+    "avg_discount": 7.5,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|9": {
+    "avg_temperature": 28.9786,
+    "avg_rainfall": 34.1643,
+    "avg_competitor_price": 513.2793,
+    "avg_discount": 10.3571,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|8": {
+    "avg_temperature": 29.2455,
+    "avg_rainfall": 44.9227,
+    "avg_competitor_price": 782.9732,
+    "avg_discount": 10.9091,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2023|9": {
+    "avg_temperature": 29.5,
+    "avg_rainfall": 36.0952,
+    "avg_competitor_price": 774.451,
+    "avg_discount": 11.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|1": {
+    "avg_temperature": 29.9556,
+    "avg_rainfall": 48.2056,
+    "avg_competitor_price": 515.1056,
+    "avg_discount": 11.3889,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2026|5": {
+    "avg_temperature": 29.2111,
+    "avg_rainfall": 37.0278,
+    "avg_competitor_price": 774.4861,
+    "avg_discount": 9.7222,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|11": {
+    "avg_temperature": 30.2133,
+    "avg_rainfall": 27.5,
+    "avg_competitor_price": 506.1593,
+    "avg_discount": 12.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|1": {
+    "avg_temperature": 28.8412,
+    "avg_rainfall": 46.1294,
+    "avg_competitor_price": 478.3665,
+    "avg_discount": 10.8824,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|4": {
+    "avg_temperature": 29.8737,
+    "avg_rainfall": 42.5579,
+    "avg_competitor_price": 392.2826,
+    "avg_discount": 11.0526,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|5": {
+    "avg_temperature": 29.1696,
+    "avg_rainfall": 33.387,
+    "avg_competitor_price": 780.993,
+    "avg_discount": 8.6957,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2023|11": {
+    "avg_temperature": 28.4667,
+    "avg_rainfall": 41.7857,
+    "avg_competitor_price": 483.5948,
+    "avg_discount": 8.5714,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|3": {
+    "avg_temperature": 30.2909,
+    "avg_rainfall": 45.4182,
+    "avg_competitor_price": 520.6132,
+    "avg_discount": 8.6364,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2023|8": {
+    "avg_temperature": 30.9133,
+    "avg_rainfall": 39.5933,
+    "avg_competitor_price": 1141.0913,
+    "avg_discount": 12.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2024|7": {
+    "avg_temperature": 29.93,
+    "avg_rainfall": 33.71,
+    "avg_competitor_price": 315.004,
+    "avg_discount": 9.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2025|11": {
+    "avg_temperature": 29.1667,
+    "avg_rainfall": 40.0333,
+    "avg_competitor_price": 979.455,
+    "avg_discount": 6.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|2": {
+    "avg_temperature": 28.4957,
+    "avg_rainfall": 44.5043,
+    "avg_competitor_price": 974.0357,
+    "avg_discount": 10.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2026|1": {
+    "avg_temperature": 30.0056,
+    "avg_rainfall": 36.8389,
+    "avg_competitor_price": 1150.7411,
+    "avg_discount": 8.6111,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|5": {
+    "avg_temperature": 32.01,
+    "avg_rainfall": 52.61,
+    "avg_competitor_price": 391.004,
+    "avg_discount": 9.0,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2023|10": {
+    "avg_temperature": 29.8421,
+    "avg_rainfall": 39.6842,
+    "avg_competitor_price": 522.6174,
+    "avg_discount": 11.5789,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2025|11": {
+    "avg_temperature": 29.1824,
+    "avg_rainfall": 44.4294,
+    "avg_competitor_price": 1150.2341,
+    "avg_discount": 10.2941,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2025|5": {
+    "avg_temperature": 29.6316,
+    "avg_rainfall": 37.8579,
+    "avg_competitor_price": 653.7211,
+    "avg_discount": 7.6316,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2024|9": {
+    "avg_temperature": 28.587,
+    "avg_rainfall": 38.2,
+    "avg_competitor_price": 982.6448,
+    "avg_discount": 9.7826,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|8": {
+    "avg_temperature": 29.8129,
+    "avg_rainfall": 42.2258,
+    "avg_competitor_price": 982.5613,
+    "avg_discount": 9.3548,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2024|11": {
+    "avg_temperature": 29.1722,
+    "avg_rainfall": 33.4667,
+    "avg_competitor_price": 481.4711,
+    "avg_discount": 9.4444,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|1": {
+    "avg_temperature": 30.0176,
+    "avg_rainfall": 44.5235,
+    "avg_competitor_price": 519.2329,
+    "avg_discount": 7.3529,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Chili Powder 100g|2026|11": {
+    "avg_temperature": 29.3857,
+    "avg_rainfall": 31.8929,
+    "avg_competitor_price": 481.5657,
+    "avg_discount": 12.1429,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2023|4": {
+    "avg_temperature": 29.32,
+    "avg_rainfall": 37.8733,
+    "avg_competitor_price": 979.7947,
+    "avg_discount": 11.3333,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2025|10": {
+    "avg_temperature": 30.7667,
+    "avg_rainfall": 47.9733,
+    "avg_competitor_price": 383.7633,
+    "avg_discount": 7.6667,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2024|9": {
+    "avg_temperature": 30.6313,
+    "avg_rainfall": 40.825,
+    "avg_competitor_price": 774.7462,
+    "avg_discount": 6.25,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cloves 50g|2026|12": {
+    "avg_temperature": 29.05,
+    "avg_rainfall": 34.6813,
+    "avg_competitor_price": 976.7869,
+    "avg_discount": 10.9375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Coriander Powder|2023|2": {
+    "avg_temperature": 29.0045,
+    "avg_rainfall": 39.7045,
+    "avg_competitor_price": 387.51,
+    "avg_discount": 8.1818,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Curry Powder 50g|2023|3": {
+    "avg_temperature": 28.9826,
+    "avg_rainfall": 28.8913,
+    "avg_competitor_price": 322.2313,
+    "avg_discount": 8.6957,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2025|9": {
+    "avg_temperature": 28.2063,
+    "avg_rainfall": 42.9438,
+    "avg_competitor_price": 423.1325,
+    "avg_discount": 13.125,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2023|12": {
+    "avg_temperature": 30.5471,
+    "avg_rainfall": 42.2765,
+    "avg_competitor_price": 655.6824,
+    "avg_discount": 11.4706,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cardamom 50g|2024|2": {
+    "avg_temperature": 30.5455,
+    "avg_rainfall": 38.8727,
+    "avg_competitor_price": 1152.9518,
+    "avg_discount": 9.0909,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Cinnamon Powder|2025|7": {
+    "avg_temperature": 31.0375,
+    "avg_rainfall": 42.0,
+    "avg_competitor_price": 520.3769,
+    "avg_discount": 8.75,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Turmeric Powder 100g|2023|3": {
+    "avg_temperature": 29.5421,
+    "avg_rainfall": 49.3632,
+    "avg_competitor_price": 418.9589,
+    "avg_discount": 14.2105,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Pepper Powder 100g|2025|8": {
+    "avg_temperature": 28.7647,
+    "avg_rainfall": 38.3941,
+    "avg_competitor_price": 782.75,
+    "avg_discount": 12.6471,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  },
+  "Meat Curry Powder|2024|5": {
+    "avg_temperature": 29.8125,
+    "avg_rainfall": 36.2313,
+    "avg_competitor_price": 642.6825,
+    "avg_discount": 10.9375,
+    "has_promotion": 1,
+    "has_holiday": 1,
+    "has_festival": 0
+  }
+}
