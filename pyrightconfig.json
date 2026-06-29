@@ -1,0 +1,7 @@
+{
+  "venvPath": "c:/xampp/htdocs/integrated-spice-system/backend",
+  "venv": ".venv",
+  "extraPaths": [
+    "backend"
+  ]
+}
