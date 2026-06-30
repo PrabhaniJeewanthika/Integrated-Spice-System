@@ -127,7 +127,7 @@ def send_sms(supplier, material, required_qty, phone_override=None):
         phone=recipient,
         message=message,
     )
-    ok = _twilio_send(recipient, message)
+    ok, err = _twilio_send(recipient, message)
     log.status = SMSLog.Status.SENT if ok else SMSLog.Status.FAILED
     log.save()
     return log

@@ -320,7 +320,7 @@ def send_custom_sms(
 ) -> dict:
     """Generic SMS sender used by the SMS module endpoints."""
     normalized = _normalize_phone(phone)
-    ok         = send_sms(normalized, message)
+    ok, err    = send_sms(normalized, message)
     status_val = Notification.Status.SENT if ok else Notification.Status.FAILED
 
     notif = Notification.objects.create(
@@ -340,4 +340,5 @@ def send_custom_sms(
         "phone":           normalized,
         "notification_id": notif.id,
         "message":         message,
+        "error":           err,
     }

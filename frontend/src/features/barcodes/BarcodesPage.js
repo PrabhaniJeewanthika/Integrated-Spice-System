@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Button, Input,
+  Box, Flex, HStack, VStack, Text, Button, Input, InputGroup, InputLeftElement,
   Icon, IconButton, Badge, Spinner, Select,
   FormControl, FormLabel, NumberInput, NumberInputField, Textarea,
   Table, Thead, Tbody, Tr, Th, Td, TableContainer,
@@ -602,9 +602,14 @@ export default function BarcodesPage() {
                   ))}
                 </HStack>
 
-                <Input value={genSearch} onChange={(e) => setGenSearch(e.target.value)}
-                  placeholder="Search by name or barcode…" borderRadius="10px" mb={3}
-                  bg={inputBg} fontSize="sm" leftElement={<Icon as={FiSearch} color="gray.400" />} />
+                <InputGroup mb={3}>
+                  <InputLeftElement pointerEvents="none">
+                    <Icon as={FiSearch} color="gray.400" />
+                  </InputLeftElement>
+                  <Input value={genSearch} onChange={(e) => setGenSearch(e.target.value)}
+                    placeholder="Search by name or barcode…" borderRadius="10px"
+                    bg={inputBg} fontSize="sm" />
+                </InputGroup>
 
                 {/* Entity list */}
                 <Box maxH="440px" overflowY="auto" borderRadius="14px"

@@ -12,7 +12,7 @@ COMPANY = "Paradise Spices & Herbs"
 CONTACT = "+94112345678 | orders@paradisespices.lk"
 
 
-def send_sms(to: str, body: str) -> bool:
+def send_sms(to: str, body: str) -> tuple[bool, str]:
     user_id = os.getenv("NOTIFY_USER_ID", "")
     api_key = os.getenv("NOTIFY_API_KEY", "")
     sender_id = os.getenv("NOTIFY_SENDER_ID", "NotifyDEMO")
@@ -21,7 +21,7 @@ def send_sms(to: str, body: str) -> bool:
     if not all([user_id, api_key]):
         logger.info("[SMS-CONSOLE] To: %s | %s", to, body)
         print(f"\n[SMS SIMULATION]\nTo : {to}\nMsg: {body}\n")
-        return True
+        return True, ""
 
     try:
         # Notify.lk expects the number to start with country code (e.g., 94) and no '+'
@@ -44,16 +44,26 @@ def send_sms(to: str, body: str) -> bool:
             data = response.json()
             if data.get("status") == "success":
                 logger.info("SMS sent to %s via Notify.lk", to)
-                return True
+                return True, ""
             else:
+                err = data.get("errors", "Unknown API error")
+                if isinstance(err, list):
+                    err = ", ".join(err)
                 logger.error("Notify.lk Error Response: %s", data)
-                return False
+                return False, str(err)
         else:
+            try:
+                data = response.json()
+                err = data.get("errors", response.text)
+                if isinstance(err, list):
+                    err = ", ".join(err)
+            except:
+                err = response.text
             logger.error("Notify.lk HTTP Error %s: %s", response.status_code, response.text)
-            return False
+            return False, str(err)
     except Exception as exc:
         logger.error("SMS failed to %s: %s", to, exc)
-        return False
+        return False, str(exc)
 
 
 # ── SMS Template Builders ──────────────────────────────────────────────────────

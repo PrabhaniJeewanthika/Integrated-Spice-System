@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
-  Box, Flex, HStack, VStack, Text, Button, Input,
+  Box, Flex, HStack, VStack, Text, Button, Input, InputGroup, InputLeftElement,
   Icon, IconButton, Badge, Spinner, Select, Textarea,
   Modal, ModalOverlay, ModalContent, ModalHeader, ModalBody,
   ModalFooter, ModalCloseButton,
@@ -690,13 +690,17 @@ export default function OrdersPage() {
                 );
               })}
               <HStack ml="auto" spacing={2}>
-                <Input
-                  value={searchDraft}
-                  onChange={(e) => setSearchDraft(e.target.value)}
-                  placeholder="Search customer / phone…"
-                  borderRadius="10px" maxW="220px" bg={inputBg} fontSize="sm"
-                  leftElement={<Icon as={FiSearch} color="gray.400" ml={3} />}
-                />
+                <InputGroup maxW="220px">
+                  <InputLeftElement pointerEvents="none" pl={1} pt={1}>
+                    <Icon as={FiSearch} color="gray.400" ml={3} />
+                  </InputLeftElement>
+                  <Input
+                    value={searchDraft}
+                    onChange={(e) => setSearchDraft(e.target.value)}
+                    placeholder="Search customer / phone…"
+                    borderRadius="10px" bg={inputBg} fontSize="sm" pl="40px"
+                  />
+                </InputGroup>
                 <IconButton icon={<FiRefreshCw />} variant="ghost" size="sm"
                   onClick={loadOrders} aria-label="Refresh"
                   isLoading={loading} />
