@@ -31,16 +31,16 @@ class User(AbstractUser):
         return bool(self.locked_until and self.locked_until > timezone.now())
 
     def record_failed_login(self):
-        self.failed_login_count += 1
-        if self.failed_login_count >= 5:
+        self.failed_login_count += 1  # type: ignore
+        if self.failed_login_count >= 5:  # type: ignore
             from datetime import timedelta
-            self.locked_until = timezone.now() + timedelta(minutes=15)
+            self.locked_until = timezone.now() + timedelta(minutes=15)  # type: ignore
         self.save(update_fields=["failed_login_count", "locked_until"])
 
     def clear_login_failures(self):
-        if self.failed_login_count or self.locked_until:
-            self.failed_login_count = 0
-            self.locked_until = None
+        if self.failed_login_count or self.locked_until:  # type: ignore
+            self.failed_login_count = 0  # type: ignore
+            self.locked_until = None  # type: ignore
             self.save(update_fields=["failed_login_count", "locked_until"])
 
 

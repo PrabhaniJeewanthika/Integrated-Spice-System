@@ -114,7 +114,7 @@ def _normalize_phone(phone: str) -> str:
 
 def send_sms(supplier, material, required_qty, phone_override=None):
     """Send an SMS via Notify.lk and persist the log."""
-    from apps.notifications.models import Notification
+    from .models import SMSLog
     from apps.notifications.sms import send_sms
 
     message = build_sms_message(supplier, material, required_qty)
