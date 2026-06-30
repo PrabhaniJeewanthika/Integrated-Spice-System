@@ -254,134 +254,12 @@ const ACTION_META = {
   PASSWORD_RESET:  { label: "Password Reset",    color: "teal",   icon: FiKey         },
 };
 
-// ── MFA Setup component ───────────────────────────────────────────────────────
+// ── MFA Setup component (Temporarily Disabled) ──────────────────────────────
+/*
 function MFASection({ user, onMFAChange }) {
-  const toast  = useToast();
-  const [setup, setSetup]   = useState(null);   // { secret, uri, mfa_enabled }
-  const [step, setStep]     = useState("idle"); // idle | qr | verify | disable
-  const [otp, setOtp]       = useState("");
-  const [busy, setBusy]     = useState(false);
-
-  const startSetup = async () => {
-    setBusy(true);
-    try {
-      const data = await getMFASetup();
-      setSetup(data);
-      setStep(data.mfa_enabled ? "disable" : "qr");
-    } catch { toast({ title: "Failed to load MFA setup", status: "error", duration: 3000 }); }
-    finally { setBusy(false); }
-  };
-
-  const confirmEnable = async () => {
-    if (otp.length < 6) return;
-    setBusy(true);
-    try {
-      await verifyMFASetup(otp);
-      toast({ title: "MFA enabled", description: "Your account is now protected with 2FA.", status: "success", duration: 4000, isClosable: true });
-      setStep("idle"); setOtp(""); onMFAChange(true);
-    } catch (err) {
-      toast({ title: err?.response?.data?.error || "Invalid code", status: "error", duration: 3000 });
-      setOtp("");
-    } finally { setBusy(false); }
-  };
-
-  const confirmDisable = async () => {
-    if (otp.length < 6) return;
-    setBusy(true);
-    try {
-      await disableMFA(otp);
-      toast({ title: "MFA disabled", status: "info", duration: 3000, isClosable: true });
-      setStep("idle"); setOtp(""); onMFAChange(false);
-    } catch (err) {
-      toast({ title: err?.response?.data?.error || "Invalid code", status: "error", duration: 3000 });
-      setOtp("");
-    } finally { setBusy(false); }
-  };
-
-  if (step === "qr" && setup) {
-    return (
-      <VStack spacing={5} align="stretch">
-        <Alert status="info" borderRadius="10px" fontSize="sm">
-          <AlertIcon />
-          <AlertDescription>Scan this QR code with Google Authenticator, Authy, or any TOTP app.</AlertDescription>
-        </Alert>
-        <Flex justify="center">
-          <Box p={4} bg="white" borderRadius="12px" border="1px solid" borderColor="gray.200">
-            <QRCodeSVG value={setup.uri} size={180} />
-          </Box>
-        </Flex>
-        <Box bg="gray.50" borderRadius="10px" p={4} fontSize="xs" color="gray.500" textAlign="center">
-          Manual key: <Text as="span" fontWeight="700" fontFamily="mono" color="#1E293B">{setup.secret}</Text>
-        </Box>
-        <Text fontSize="sm" color="#475569" textAlign="center">Enter the 6-digit code from your app to confirm:</Text>
-        <HStack justify="center">
-          <PinInput otp size="md" value={otp} onChange={setOtp} onComplete={confirmEnable}>
-            {[0,1,2,3,4,5].map((i) => (
-              <PinInputField key={i} borderColor="#D1D5DB" focusBorderColor="#75B841" borderRadius="8px" fontWeight="700" />
-            ))}
-          </PinInput>
-        </HStack>
-        <HStack>
-          <Button variant="ghost" size="sm" onClick={() => { setStep("idle"); setOtp(""); }}>Cancel</Button>
-          <Button colorScheme="spice" size="sm" leftIcon={<FiLock />}
-            onClick={confirmEnable} isLoading={busy} isDisabled={otp.length < 6} flex={1}>
-            Enable MFA
-          </Button>
-        </HStack>
-      </VStack>
-    );
-  }
-
-  if (step === "disable") {
-    return (
-      <VStack spacing={4} align="stretch">
-        <Alert status="warning" borderRadius="10px" fontSize="sm">
-          <AlertIcon />
-          <AlertDescription>Enter your current authenticator code to disable MFA.</AlertDescription>
-        </Alert>
-        <HStack justify="center">
-          <PinInput otp size="md" value={otp} onChange={setOtp} onComplete={confirmDisable}>
-            {[0,1,2,3,4,5].map((i) => (
-              <PinInputField key={i} borderColor="#D1D5DB" focusBorderColor="red.400" borderRadius="8px" fontWeight="700" />
-            ))}
-          </PinInput>
-        </HStack>
-        <HStack>
-          <Button variant="ghost" size="sm" onClick={() => { setStep("idle"); setOtp(""); }}>Cancel</Button>
-          <Button colorScheme="red" size="sm" leftIcon={<FiUnlock />}
-            onClick={confirmDisable} isLoading={busy} isDisabled={otp.length < 6} flex={1}>
-            Disable MFA
-          </Button>
-        </HStack>
-      </VStack>
-    );
-  }
-
-  // Idle state
-  return (
-    <Flex align="center" justify="space-between" p={4}
-      bg={user.mfa_enabled ? "green.50" : "orange.50"} borderRadius="12px"
-      border="1px solid" borderColor={user.mfa_enabled ? "green.100" : "orange.100"}>
-      <HStack spacing={3}>
-        <Icon as={user.mfa_enabled ? FiLock : FiUnlock}
-          color={user.mfa_enabled ? "green.500" : "orange.400"} boxSize={5} />
-        <Box>
-          <Text fontSize="sm" fontWeight="700" color="#1E293B">
-            {user.mfa_enabled ? "MFA is Enabled" : "MFA is Disabled"}
-          </Text>
-          <Text fontSize="xs" color="gray.500">
-            {user.mfa_enabled ? "Your account is protected with TOTP authentication." : "Enable for extra login security."}
-          </Text>
-        </Box>
-      </HStack>
-      <Button size="sm" colorScheme={user.mfa_enabled ? "red" : "spice"}
-        variant={user.mfa_enabled ? "outline" : "solid"}
-        isLoading={busy} onClick={startSetup}>
-        {user.mfa_enabled ? "Disable" : "Enable MFA"}
-      </Button>
-    </Flex>
-  );
+...
 }
+*/
 
 // ── Security tab ──────────────────────────────────────────────────────────────
 function SecurityTab() {
@@ -392,7 +270,7 @@ function SecurityTab() {
   const [form, setForm]     = useState({ current: "", next: "", confirm: "" });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [mfaEnabled, setMfaEnabled] = useState(user?.mfa_enabled ?? false);
+  // const [mfaEnabled, setMfaEnabled] = useState(user?.mfa_enabled ?? false);
   const [logs, setLogs]     = useState([]);
   const [logsLoading, setLogsLoading] = useState(true);
 
