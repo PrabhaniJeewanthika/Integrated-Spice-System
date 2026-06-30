@@ -49,6 +49,18 @@ def _ewma_seasonal(product, year, month) -> tuple:
         history.append(_get_monthly_qty(product, y, m))
 
     non_zero = [v for v in history if v > 0]
+    
+    # If no data found, shift exactly 1 year back at a time (up to 5 years)
+    # to find the most recent 12-month history for this exact same month.
+    shift_years = 0
+    while not non_zero and shift_years < 5:
+        shift_years += 1
+        history = []
+        for i in range(12, 0, -1):
+            y, m = _subtract_months(year - shift_years, month, i)
+            history.append(_get_monthly_qty(product, y, m))
+        non_zero = [v for v in history if v > 0]
+
     if not non_zero:
         return 0.0, history
 
