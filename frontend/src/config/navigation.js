@@ -7,12 +7,10 @@ import {
   FiBarChart2,
   FiBell,
   FiSettings,
-  FiTarget,
   FiZap,
   FiMessageSquare,
   FiPieChart,
   FiUsers,
-  FiShoppingCart,
 } from "react-icons/fi";
 import { GiHerbsBundle, GiFactory } from "react-icons/gi";
 
@@ -78,26 +76,13 @@ export const NAV_ITEMS = [
   },
   // ── Intelligence ──────────────────────────────────────────────────────────
   {
-    label: "Predictions",
-    path: "/predictions",
+    label: "AI Planning",
+    path: "/planning",
     icon: FiTrendingUp,
     group: "Intelligence",
     roles: ["Admin", "Production Staff"],
   },
-  {
-    label: "Supply Plan",
-    path: "/supply",
-    icon: FiTarget,
-    group: "Intelligence",
-    roles: ["Admin", "Production Staff"],
-  },
-  {
-    label: "Purchases",
-    path: "/purchases",
-    icon: FiShoppingCart,
-    group: "Intelligence",
-    roles: ["Admin", "Production Staff"],
-  },
+
   {
     label: "Reports",
     path: "/reports",

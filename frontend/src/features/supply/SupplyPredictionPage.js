@@ -9,20 +9,22 @@ import {
   Input,
   Accordion, AccordionItem, AccordionButton, AccordionPanel,
   AccordionIcon,
+  Modal, ModalOverlay, ModalContent, ModalHeader, ModalCloseButton, ModalBody, ModalFooter,
+  useDisclosure,
 } from "@chakra-ui/react";
 import { useToast } from "../../components/ToastSystem";
 import {
   FiAlertTriangle, FiAlertCircle, FiCheckCircle, FiPackage,
   FiRefreshCw, FiDownload, FiPlay, FiTruck,
   FiBarChart2, FiClock, FiArrowDown, FiArrowUp,
-  FiTarget, FiInfo, FiZap,
+  FiTarget, FiInfo, FiZap, FiSend, FiMessageSquare,
 } from "react-icons/fi";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip as RTooltip,
   CartesianGrid, Cell, LabelList,
 } from "recharts";
 import { predictionsApi } from "../../api/predictions";
-import PageHeader from "../../components/PageHeader";
+import { notificationsApi } from "../../api/notifications";
 import SectionCard from "../../components/SectionCard";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -31,7 +33,7 @@ const MONTHS = [
   "July","August","September","October","November","December",
 ];
 const CURRENT_YEAR  = new Date().getFullYear();
-const YEARS         = [CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1];
+const YEARS         = [CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1, CURRENT_YEAR + 2, CURRENT_YEAR + 3, CURRENT_YEAR + 4, CURRENT_YEAR + 5];
 const CATEGORY_COLORS = {
   whole_spice: "#8B5CF6", ground_spice: "#F97316", herb: "#22C55E",
   seed: "#06B6D4", blend: "#06B6D4", additive: "#F59E0B",
@@ -39,6 +41,12 @@ const CATEGORY_COLORS = {
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+function fmt(val) { return Number(val).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+function defaultDelivery() {
+  const d = new Date(); d.setDate(d.getDate() + 5);
+  return d.toISOString().split("T")[0];
+}
+
 function coverageColor(pct) {
   if (pct >= 100) return "green";
   if (pct >= 60)  return "orange";
@@ -93,6 +101,14 @@ export default function SupplyPredictionPage() {
   const [tabIndex, setTabIndex] = useState(0);
   const toast = useToast();
 
+  // SMS state
+  const smsDisc = useDisclosure();
+  const [smsItem,     setSmsItem]     = useState(null);
+  const [smsPhone,    setSmsPhone]    = useState("");
+  const [smsDelivery, setSmsDelivery] = useState(defaultDelivery());
+  const [smsSending,  setSmsSending]  = useState(false);
+  const [smsSentIds,  setSmsSentIds]  = useState(new Set());
+
   // Colors
   const bg        = useColorModeValue("white", "#1E293B");
   const panelBg   = useColorModeValue("gray.50", "#0F172A");
@@ -137,6 +153,7 @@ export default function SupplyPredictionPage() {
   // ── Supply Plan ───────────────────────────────────────────────────────────
   async function runSupplyPlan() {
     setLoadingPlan(true); setPlan(null);
+    setSmsSentIds(new Set());
     try {
       const { data } = await predictionsApi.supplyPlan(planForm.year, planForm.month);
       setPlan(data);
@@ -150,6 +167,56 @@ export default function SupplyPredictionPage() {
     } catch {
       toast({ title: "Supply plan failed", status: "error", duration: 3000 });
     } finally { setLoadingPlan(false); }
+  }
+
+  function openSmsFor(item) {
+    if (!item.recommended_supplier_name) return;
+    setSmsItem({ 
+      item, 
+      supplier: { 
+        name: item.recommended_supplier_name, 
+        phone: item.recommended_supplier_phone || "",
+        unit_price: item.unit_price 
+      }
+    });
+    setSmsPhone(item.recommended_supplier_phone || "");
+    setSmsDelivery(defaultDelivery());
+    smsDisc.onOpen();
+  }
+
+  async function sendSms() {
+    if (!smsItem) return;
+    if (!smsPhone.trim()) {
+      toast({ title: "Enter supplier phone number", status: "warning", duration: 2500 });
+      return;
+    }
+    const { item, supplier } = smsItem;
+    const shortfall = Number(item.shortfall);
+    setSmsSending(true);
+    try {
+      await notificationsApi.sendSupplierSms({
+        sms_type:      "PURCHASE_REQUEST",
+        supplier_name: supplier.name,
+        phone:         smsPhone.trim(),
+        items:         [{ name: item.material_name, qty: shortfall, unit: item.material_unit }],
+        delivery_date: smsDelivery,
+      });
+      setSmsSentIds(prev => new Set([...prev, item.material_id]));
+      toast({
+        title: `SMS sent to ${supplier.name}`,
+        description: `Purchase request for ${fmt(shortfall)} ${item.material_unit} of ${item.material_name}`,
+        status: "success", duration: 4000,
+      });
+      smsDisc.onClose();
+    } catch (err) {
+      toast({
+        title: "SMS failed",
+        description: err?.response?.data?.detail || "Could not send SMS",
+        status: "error", duration: 4000,
+      });
+    } finally {
+      setSmsSending(false);
+    }
   }
 
   function exportPlanCSV() {
@@ -188,16 +255,7 @@ export default function SupplyPredictionPage() {
 
   return (
     <VStack align="stretch" spacing={0}>
-      <PageHeader
-        title="Supply Plan"
-        description="Plan material procurement based on demand predictions and production feasibility"
-      >
-        {alertTotal > 0 && (
-          <Badge colorScheme="red" borderRadius="full" px={3} py={1} fontSize="sm">
-            {alertTotal} active alert{alertTotal !== 1 ? "s" : ""}
-          </Badge>
-        )}
-      </PageHeader>
+
 
       {/* ── Quick alert bar ───────────────────────────────────────────── */}
       {alerts && alertTotal > 0 && (
@@ -407,6 +465,18 @@ export default function SupplyPredictionPage() {
                                     <Text>{mat.recommended_supplier_name}</Text>
                                     {mat.unit_price && (
                                       <Text color={muted} fontSize="xs">· LKR {mat.unit_price.toLocaleString()}</Text>
+                                    )}
+                                    {mat.shortfall > 0 && (
+                                      <Tooltip label={smsSentIds.has(mat.material_id) ? "SMS sent" : "Send Purchase SMS"}>
+                                        <IconButton
+                                          size="xs" ml={2} borderRadius="md"
+                                          icon={smsSentIds.has(mat.material_id) ? <FiCheckCircle /> : <FiSend />}
+                                          colorScheme={smsSentIds.has(mat.material_id) ? "green" : "blue"}
+                                          variant={smsSentIds.has(mat.material_id) ? "ghost" : "solid"}
+                                          onClick={() => !smsSentIds.has(mat.material_id) && openSmsFor(mat)}
+                                          aria-label="Send SMS"
+                                        />
+                                      </Tooltip>
                                     )}
                                   </HStack>
                                 ) : <Text color={muted} fontSize="xs">—</Text>}
@@ -774,6 +844,104 @@ export default function SupplyPredictionPage() {
           </TabPanel>
         </TabPanels>
       </Tabs>
+
+    {/* ── SMS Modal ── */}
+    <Modal isOpen={smsDisc.isOpen} onClose={smsDisc.onClose} size="lg">
+      <ModalOverlay bg="blackAlpha.400" backdropFilter="blur(4px)" />
+      <ModalContent borderRadius="2xl" overflow="hidden">
+        <Box h="3px" bgGradient="linear(90deg, #579B52, #75B841, #4ade80, #75B841, #579B52)" />
+        <ModalHeader>
+          <HStack spacing={3}>
+            <Center w="36px" h="36px" borderRadius="lg" bg="blue.50">
+              <Box as={FiSend} color="blue.500" size="17px" />
+            </Center>
+            <Box>
+              <Text fontSize="15px" fontWeight="800">Send Purchase Request</Text>
+              {smsItem && (
+                <Text fontSize="12px" fontWeight="400" color="gray.400" mt={0.5}>
+                  {smsItem.item.material_name} · {fmt(smsItem.item.shortfall)} {smsItem.item.material_unit}
+                </Text>
+              )}
+            </Box>
+          </HStack>
+        </ModalHeader>
+        <ModalCloseButton />
+        <ModalBody pb={2}>
+          {smsItem && (
+            <VStack spacing={4} align="stretch" onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                if (!smsSending) sendSms();
+              }
+            }}>
+              <Flex p={3} bg="green.50"
+                border="1px solid" borderColor="green.200"
+                borderRadius="xl" align="center" gap={3}>
+                <Center w="32px" h="32px" borderRadius="lg" bg="green.100">
+                  <Box as={FiTruck} color="green.600" size="14px" />
+                </Center>
+                <Box>
+                  <Text fontSize="13px" fontWeight="700" color="green.800">
+                    {smsItem.supplier.name}
+                  </Text>
+                  {smsItem.supplier.unit_price && (
+                    <Text fontSize="11px" color="gray.500">
+                      Rs.{Number(smsItem.supplier.unit_price).toFixed(2)}/{smsItem.item.material_unit}
+                    </Text>
+                  )}
+                </Box>
+              </Flex>
+              <FormControl>
+                <FormLabel fontSize="xs" fontWeight="700" color={muted}
+                  textTransform="uppercase" mb={1}>
+                  Supplier Phone Number
+                </FormLabel>
+                <Input
+                  value={smsPhone} onChange={e => setSmsPhone(e.target.value)}
+                  placeholder="+94 77 123 4567" size="sm"
+                  borderRadius="xl" borderColor="#F8FAFC" borderWidth="1.5px"
+                  _focus={{ borderColor: "#75B841", boxShadow: "0 0 0 3px rgba(117,184,65,0.11)" }}
+                />
+              </FormControl>
+              <FormControl>
+                <FormLabel fontSize="xs" fontWeight="700" color={muted}
+                  textTransform="uppercase" mb={1}>
+                  Requested Delivery Date
+                </FormLabel>
+                <Input
+                  type="date" value={smsDelivery}
+                  onChange={e => setSmsDelivery(e.target.value)}
+                  size="sm" borderRadius="xl" borderColor="#F8FAFC" borderWidth="1.5px"
+                  _focus={{ borderColor: "#75B841", boxShadow: "0 0 0 3px rgba(117,184,65,0.11)" }}
+                />
+              </FormControl>
+              <Box>
+                <HStack mb={2} spacing={2}>
+                  <Box as={FiMessageSquare} size="13px" color={muted} />
+                  <Text fontSize="xs" fontWeight="700" color={muted} textTransform="uppercase">
+                    SMS Preview
+                  </Text>
+                </HStack>
+                <Box p={3} bg="gray.50" borderRadius="xl"
+                  borderWidth="1px" borderColor="gray.200">
+                  <Text fontSize="12px" color="gray.600" whiteSpace="pre-wrap">
+                    Dear {smsItem.supplier.name},\nWe urgently need {fmt(smsItem.item.shortfall)} {smsItem.item.material_unit} of {smsItem.item.material_name} by {smsDelivery}.\nPlease confirm availability and confirm your order.\n- Integrated Spice System
+                  </Text>
+                </Box>
+              </Box>
+            </VStack>
+          )}
+        </ModalBody>
+        <ModalFooter bg="gray.50" mt={4} borderTopWidth="1px" borderColor="gray.100">
+          <Button variant="ghost" size="sm" mr={3} onClick={smsDisc.onClose}>Cancel</Button>
+          <Button colorScheme="blue" size="sm" borderRadius="xl" px={6}
+            leftIcon={<FiSend />} isLoading={smsSending}
+            onClick={sendSms}>
+            Send SMS
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
 
     </VStack>
   );

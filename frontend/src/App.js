@@ -15,13 +15,12 @@ import ProductsPage from "./features/products/ProductsPage";
 import ProductionPage from "./features/production/ProductionPage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
 import OrdersPage from "./features/orders/OrdersPage";
-import PredictionsPage from "./features/predictions/PredictionsPage";
 import ReportsPage from "./features/reports/ReportsPage";
 import NotificationsPage from "./features/notifications/NotificationsPage";
 import SMSPage from "./features/notifications/SMSPage";
 import SettingsPage from "./features/settings/SettingsPage";
-import SupplyPredictionPage from "./features/supply/SupplyPredictionPage";
-import SupplierRecommendationPage from "./features/supply/SupplierRecommendationPage";
+import MLPlanningPage from "./features/predictions/MLPlanningPage";
+
 import BarcodesPage from "./features/barcodes/BarcodesPage";
 import AnalyticsPage from "./features/analytics/AnalyticsPage";
 import UserManagementPage from "./features/users/UserManagementPage";
@@ -84,21 +83,12 @@ export default function App() {
               <SuppliersPage />
             </ProtectedRoute>
           } />
-          <Route path="/predictions"   element={
+          <Route path="/planning"      element={
             <ProtectedRoute roles={["Admin", "Production Staff"]}>
-              <PredictionsPage />
+              <MLPlanningPage />
             </ProtectedRoute>
           } />
-          <Route path="/supply"        element={
-            <ProtectedRoute roles={["Admin", "Production Staff"]}>
-              <SupplyPredictionPage />
-            </ProtectedRoute>
-          } />
-          <Route path="/purchases"     element={
-            <ProtectedRoute roles={["Admin", "Production Staff"]}>
-              <SupplierRecommendationPage />
-            </ProtectedRoute>
-          } />
+
 
           {/* Admin + Order Manager */}
           <Route path="/orders"        element={

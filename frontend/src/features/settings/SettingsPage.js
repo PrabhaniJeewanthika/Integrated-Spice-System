@@ -767,7 +767,6 @@ const PERMISSIONS_MATRIX = [
   { feature: "Suppliers",      admin: true,  production: true,  order: false },
   { feature: "Predictions",    admin: true,  production: true,  order: false },
   { feature: "Orders",         admin: true,  production: false, order: true  },
-  { feature: "Purchases",      admin: true,  production: false, order: false },
   { feature: "Reports",        admin: true,  production: false, order: false },
   { feature: "Notifications",  admin: true,  production: true,  order: true  },
   { feature: "Settings",       admin: true,  production: true,  order: true  },

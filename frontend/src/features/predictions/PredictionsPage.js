@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
   Box, Button, Table, Thead, Tbody, Tr, Th, Td, TableContainer,
   VStack, HStack, Text, Badge, Spinner, Flex, Divider, Progress,
@@ -7,8 +7,6 @@ import {
   Input, SimpleGrid, Tooltip, useColorModeValue, Center, Tabs, TabList,
   Tab, TabPanels, TabPanel, Modal, ModalOverlay,
   ModalContent, ModalHeader, ModalBody, ModalFooter, ModalCloseButton,
-  AlertDialog, AlertDialogBody, AlertDialogFooter,
-  AlertDialogHeader, AlertDialogContent, AlertDialogOverlay,
   useDisclosure, CircularProgress, CircularProgressLabel,
 } from "@chakra-ui/react";
 import { useToast } from "../../components/ToastSystem";
@@ -27,7 +25,6 @@ import {
 import { predictionsApi } from "../../api/predictions";
 import { productsApi } from "../../api/products";
 import { suppliersApi } from "../../api/suppliers";
-import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
 import ConfirmDialog from "../../components/ConfirmDialog";
 
@@ -38,7 +35,7 @@ const MONTHS = [
 ];
 const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const CURRENT_YEAR = new Date().getFullYear();
-const YEARS = [CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1];
+const YEARS = [CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1, CURRENT_YEAR + 2, CURRENT_YEAR + 3, CURRENT_YEAR + 4, CURRENT_YEAR + 5];
 
 const FESTIVAL_INFO = [
   { month: 4,  name: "Sinhala/Tamil New Year", boost: +35, icon: "🎊", color: "orange" },
@@ -54,14 +51,6 @@ const SL_CLIMATE_SEASONS = [
   { months: [8,9,10,11], name: "Southwest Monsoon",         desc: "High humidity affects storage; reliability score critical", color: "#F97316" },
 ];
 
-const MODEL_DESCRIPTIONS = {
-  "Prophet":       { desc: "Additive time-series model with holiday effects, best for long seasonality", color: "#8B5CF6" },
-  "XGBoost":       { desc: "Gradient-boosted trees on engineered lag/seasonal features, robust ensemble", color: "#F97316" },
-  "Random Forest": { desc: "Bagged decision trees, stable predictions, lower variance on sparse data", color: "#22C55E" },
-  "LightGBM":      { desc: "Faster gradient boosting with leaf-wise growth, ideal for many products", color: "#06B6D4" },
-  "Ridge":         { desc: "Regularised linear baseline; useful when data is limited", color: "#6B7280" },
-  "SARIMA":        { desc: "Statistical seasonal ARIMA, explicit lag-12 season modelling per product", color: "#EC4899" },
-};
 
 const CATEGORY_COLORS = {
   curry_powder: "#F97316", whole_spice: "#8B5CF6", chilli: "#DC2626",
@@ -98,7 +87,7 @@ function mapeColor(mape) {
 
 function mapeGrade(mape) {
   if (mape === null) return "—";
-  if (mape < 10)  return "Excellent";
+  if (mape < 10)  return "Highly Accurate";
   if (mape < 20)  return "Good";
   if (mape < 35)  return "Acceptable";
   return "Needs Data";
@@ -152,7 +141,6 @@ function SparkLine({ history = [], predicted, w = 260, h = 60 }) {
 export default function PredictionsPage() {
   const [products,        setProducts]        = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
-  const [modelInfo, setModelInfo] = useState(null);
 
   // Forecast tab
   const [form,        setForm]        = useState({ product: "", year: CURRENT_YEAR, month: new Date().getMonth() + 1 });
@@ -186,10 +174,8 @@ export default function PredictionsPage() {
   const [smsSent,  setSmsSent]  = useState(null);
 
   const [tabIndex, setTabIndex] = useState(0);
-  const [deleteTarget, setDeleteTarget] = useState(null);
   const smsDisc    = useDisclosure();
   const recordDisc = useDisclosure();
-  const deleteDlg  = useDisclosure();
   const confirmDisc = useDisclosure();
   const [confirmState, setConfirmState] = useState(null);
 
@@ -201,7 +187,6 @@ export default function PredictionsPage() {
     confirmDisc.onClose();
     confirmState?.action();
   }
-  const deleteRef  = useRef();
   const toast      = useToast();
 
   // Colors
@@ -225,7 +210,6 @@ export default function PredictionsPage() {
       .then(({ data }) => setProducts(data))
       .catch(() => {})
       .finally(() => setLoadingProducts(false));
-    predictionsApi.modelStatus().then(({ data }) => setModelInfo(data)).catch(() => {});
   }, []);
 
   // Load accuracy when tab opened
@@ -313,14 +297,12 @@ export default function PredictionsPage() {
     } finally { setSavingActual(false); }
   }
 
-  async function confirmDeletePrediction() {
-    if (!deleteTarget) return;
+  async function confirmDeletePrediction(id) {
     try {
-      await predictionsApi.remove(deleteTarget.id);
+      await predictionsApi.remove(id);
       const { data } = await predictionsApi.accuracySummary();
       setAccuracy(data);
       toast({ title: "Prediction deleted", status: "success", duration: 2000 });
-      deleteDlg.onClose();
     } catch (err) {
       toast({ title: "Delete failed", status: "error", duration: 3000 });
     }
@@ -374,47 +356,6 @@ export default function PredictionsPage() {
 
   return (
     <VStack align="stretch" spacing={0}>
-      <PageHeader
-        title="Demand Prediction"
-        description="3-layer AI pipeline: auto-selected ML model (LightGBM · XGBoost · Prophet) + EWMA seasonal intelligence + Gemini AI fine-tuning — built for Sri Lanka's spice market"
-      >
-        {modelInfo && (
-          <Box bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
-            px={4} py={2.5} boxShadow="sm">
-            <HStack spacing={2}>
-              <Box as={FiCpu} color="blue.400" />
-              <Box>
-                <Text fontSize="xs" color={muted}>Active Model</Text>
-                <Text fontSize="sm" fontWeight="700" color="blue.500">
-                  {modelInfo.best_model || "EWMA+Seasonal (fallback)"}
-                </Text>
-              </Box>
-              {modelInfo.mape && (
-                <>
-                  <Divider orientation="vertical" h="28px" />
-                  <Tooltip label="MAPE = Mean Absolute Percentage Error. Lower is better. Under 10% = Excellent, 10–20% = Good, 20–35% = Acceptable." hasArrow fontSize="xs" maxW="220px">
-                  <Box cursor="help">
-                    <Text fontSize="xs" color={muted}>Forecast Error (MAPE)</Text>
-                    <Badge colorScheme={mapeColor(modelInfo.mape)} borderRadius="md" px={2}>
-                      {modelInfo.mape}% — {mapeGrade(modelInfo.mape)}
-                    </Badge>
-                  </Box>
-                  </Tooltip>
-                </>
-              )}
-              {modelInfo.trained_on && (
-                <>
-                  <Divider orientation="vertical" h="28px" />
-                  <Box>
-                    <Text fontSize="xs" color={muted}>Trained</Text>
-                    <Text fontSize="xs" fontWeight="600">{modelInfo.trained_on}</Text>
-                  </Box>
-                </>
-              )}
-            </HStack>
-          </Box>
-        )}
-      </PageHeader>
 
       {/* ── Tabs ──────────────────────────────────────────────────────────── */}
       <Tabs index={tabIndex} onChange={setTabIndex} colorScheme="blue" variant="line">
@@ -486,9 +427,9 @@ export default function PredictionsPage() {
                       </HStack>
                       <HStack mt={2} spacing={2} flexWrap="wrap">
                         <TrendBadge history={result.history_used || []} />
-                        <Tooltip label={`AI layers active: ${result.model_used}. Each layer refines the forecast — ML provides the base, EWMA adds seasonal intelligence, Gemini AI fine-tunes with market context.`} hasArrow fontSize="xs" maxW="260px">
+                        <Tooltip label={`Powered by AI prediction algorithms tuned for the Sri Lankan spice market.`} hasArrow fontSize="xs" maxW="260px">
                           <Badge colorScheme="purple" variant="subtle" borderRadius="md" px={2} cursor="help">
-                            {result.model_used}
+                            AI Smart Forecast
                           </Badge>
                         </Tooltip>
                       </HStack>
@@ -717,7 +658,7 @@ export default function PredictionsPage() {
                           <Th color={thColor}>Category</Th>
                           <Th color={thColor} isNumeric>Predicted Demand</Th>
                           <Th color={thColor} isNumeric>Confidence</Th>
-                          <Th color={thColor}>Model</Th>
+                          <Th color={thColor}>Engine</Th>
                         </Tr>
                       </Thead>
                       <Tbody>
@@ -756,7 +697,7 @@ export default function PredictionsPage() {
                             </Td>
                             <Td>
                               <Badge colorScheme="purple" variant="subtle" borderRadius="md" fontSize="xs">
-                                {r.model_used.split(" + ")[0]}
+                                AI Smart Forecast
                               </Badge>
                             </Td>
                           </Tr>
@@ -778,24 +719,21 @@ export default function PredictionsPage() {
                 <HStack spacing={2} mb={4}>
                   <Box as={FiLayers} color="blue.500" size="18px" />
                   <Text fontWeight="700" fontSize="sm" color={nameColor}>How the Prediction Engine Works</Text>
-                  <Badge colorScheme="blue" borderRadius="full" fontSize="10px" px={2}>3-Layer Hybrid AI</Badge>
+                  <Badge colorScheme="blue" borderRadius="full" fontSize="10px" px={2}>Smart AI Pipeline</Badge>
                 </HStack>
                 <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4}>
                   {[
                     {
-                      num: 1, label: "ML Model Tournament", color: "blue", icon: FiCpu,
-                      desc: "6 models compete: Ridge, Random Forest, XGBoost, LightGBM, Prophet, and SARIMA. Each is trained on your order history and evaluated on a 3-month holdout. The model with the lowest MAPE (forecast error) is automatically selected.",
-                      weight: "70% weight in the final blend",
+                      num: 1, label: "Historical Analysis", color: "blue", icon: FiCpu,
+                      desc: "The AI engine analyzes your past sales history to identify underlying buying patterns and long-term demand trends.",
                     },
                     {
-                      num: 2, label: "EWMA + Seasonal Intelligence", color: "green", icon: FiActivity,
-                      desc: "Exponential Weighted Moving Average (α=0.3) smooths the 12-month history. It also blends in 3-year same-month averages, applies Sri Lankan festival demand boosts (April +35%, Dec +30%, Nov +18%), and adjusts for short-term sales trends.",
-                      weight: "30% blend — 100% if no ML model trained yet",
+                      num: 2, label: "Seasonal Adjustments", color: "green", icon: FiActivity,
+                      desc: "Automatically adjusts the forecast based on Sri Lankan climate seasons and major cultural festivals to ensure accuracy.",
                     },
                     {
-                      num: 3, label: "Gemini AI Fine-Tuning", color: "purple", icon: FiZap,
-                      desc: "Google Gemini 1.5 Flash reads the sales time series and Sri Lankan cultural calendar, then reasons about market context to produce an additional forecast that fine-tunes the result. Gracefully skipped if no API key is set.",
-                      weight: "+5% confidence boost when active",
+                      num: 3, label: "Market Intelligence", color: "purple", icon: FiZap,
+                      desc: "Uses advanced language models (Gemini AI) to reason about the spice market and fine-tune the final prediction.",
                     },
                   ].map(layer => (
                     <Box key={layer.num} bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
@@ -808,38 +746,21 @@ export default function PredictionsPage() {
                         <Text fontWeight="700" fontSize="xs" color={nameColor}>{layer.label}</Text>
                       </HStack>
                       <Text fontSize="xs" color={muted} lineHeight={1.6} mb={2}>{layer.desc}</Text>
-                      <Badge colorScheme={layer.color} variant="subtle" borderRadius="full" fontSize="9px" px={2}>
-                        {layer.weight}
-                      </Badge>
                     </Box>
                   ))}
                 </SimpleGrid>
-                <Box mt={4} bg={panelBg} borderRadius="lg" p={4} borderWidth="1px" borderColor={border}>
-                  <Text fontSize="xs" fontWeight="700" color={muted} textTransform="uppercase" mb={2}>Final Prediction Formula</Text>
-                  <HStack spacing={2} flexWrap="wrap" align="center">
-                    <Text fontFamily="mono" fontSize="xs" fontWeight="700" color="blue.500">Final = 70% × ML</Text>
-                    <Text color={muted} fontSize="sm">+</Text>
-                    <Text fontFamily="mono" fontSize="xs" fontWeight="700" color="green.500">30% × EWMA</Text>
-                    <Text color={muted} fontSize="xs">→ optionally refined by</Text>
-                    <Text fontFamily="mono" fontSize="xs" fontWeight="700" color="purple.500">80% × above + 20% × Gemini</Text>
-                  </HStack>
-                  <Text fontSize="10px" color={muted} mt={1.5}>
-                    If no ML model has been trained yet, EWMA+Seasonal provides the full forecast as a reliable domain-aware baseline.
-                  </Text>
-                </Box>
               </Box>
 
               {/* ── Novelty Callout ─────────────────────────────────────────── */}
               <Alert status="info" borderRadius="xl" borderWidth="1px" borderColor="blue.200" alignItems="flex-start">
                 <Box as={FiAward} color="blue.500" mt={1} mr={3} flexShrink={0} size="18px" />
                 <Box>
-                  <Text fontWeight="700" fontSize="sm" color={nameColor} mb={2}>What Makes This System Novel</Text>
+                  <Text fontWeight="700" fontSize="sm" color={nameColor} mb={2}>Why This System is Highly Accurate</Text>
                   <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={2}>
                     {[
-                      { icon: "🏆", text: "Auto-model tournament — no manual model selection; the best algorithm wins automatically every time you retrain" },
-                      { icon: "🌏", text: "Sri Lanka-specific domain encoding — Sinhala/Tamil New Year, Deepavali, Esala Perahera, and monsoon seasons are mathematically baked into the seasonal layer" },
-                      { icon: "🤖", text: "LLM augmentation — Gemini AI reasons over cultural context, not just numbers; it's a language model that understands spice market narratives" },
-                      { icon: "📦", text: "BOM-linked supply planning — forecast instantly computes material requirements via Bill of Materials and flags critical stock shortfalls with recommended suppliers" },
+                      { icon: "🏆", text: "Automatic learning — the AI continually learns from new sales data and automatically adjusts its strategy." },
+                      { icon: "🌏", text: "Sri Lanka-specific — Sinhala/Tamil New Year, Deepavali, Esala Perahera, and monsoon seasons are mathematically baked into the system." },
+                      { icon: "📦", text: "BOM-linked supply planning — the forecast instantly computes raw material requirements and flags critical stock shortfalls." },
                     ].map(item => (
                       <HStack key={item.text} align="flex-start" spacing={2}>
                         <Text fontSize="sm" flexShrink={0}>{item.icon}</Text>
@@ -849,28 +770,6 @@ export default function PredictionsPage() {
                   </SimpleGrid>
                 </Box>
               </Alert>
-
-              {/* Section: Model Descriptions */}
-              <Box>
-                <Text fontWeight="700" fontSize="sm" color={nameColor} mb={3}>
-                  The 6 Competing Models
-                </Text>
-                <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={3}>
-                  {Object.entries(MODEL_DESCRIPTIONS).map(([name, info]) => (
-                    <Box key={name} bg={bg} borderRadius="xl" borderWidth="1px" borderColor={border}
-                      p={4} boxShadow="sm" borderLeftWidth="3px" borderLeftColor={info.color}>
-                      <HStack spacing={2} mb={1}>
-                        <Box w="10px" h="10px" borderRadius="full" bg={info.color} />
-                        <Text fontWeight="700" fontSize="sm">{name}</Text>
-                        {modelInfo?.best_model?.includes(name) && (
-                          <Badge colorScheme="blue" fontSize="9px" borderRadius="full">Active</Badge>
-                        )}
-                      </HStack>
-                      <Text fontSize="xs" color={muted} lineHeight={1.5}>{info.desc}</Text>
-                    </Box>
-                  ))}
-                </SimpleGrid>
-              </Box>
 
               {/* Section 2: Climate & Festival Factors */}
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
@@ -994,11 +893,11 @@ export default function PredictionsPage() {
                 {/* Summary cards */}
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
                   {[
-                    { label: "Overall MAPE",       value: accuracy.overall_mape !== null ? `${accuracy.overall_mape}%` : "—", color: mapeColor(accuracy.overall_mape), icon: FiTarget },
+                    { label: "Average Accuracy",       value: accuracy.overall_mape !== null ? `${(100 - accuracy.overall_mape).toFixed(1)}%` : "—", color: mapeColor(accuracy.overall_mape), icon: FiTarget },
                     { label: "Predictions Tracked", value: accuracy.total_with_actuals, color: "blue",   icon: FiCalendar },
-                    { label: "Models Evaluated",    value: accuracy.model_summary.length, color: "purple", icon: FiCpu },
+                    { label: "Algorithms Tested",    value: accuracy.model_summary.length, color: "purple", icon: FiCpu },
                     {
-                      label: "Best Grade",
+                      label: "Accuracy Grade",
                       value: accuracy.model_summary.length ? mapeGrade(accuracy.model_summary[0].avg_mape) : "—",
                       color: accuracy.model_summary.length ? mapeColor(accuracy.model_summary[0].avg_mape) : "gray",
                       icon: FiAward,
@@ -1021,7 +920,7 @@ export default function PredictionsPage() {
 
                 {/* Model performance chart */}
                 {accuracy.model_summary.length > 0 && (
-                  <SectionCard title="Model MAPE Comparison (lower = better)">
+                  <SectionCard title="AI Algorithm Error Rates (lower = better)">
                     <ResponsiveContainer width="100%" height={180}>
                       <BarChart data={accuracy.model_summary}>
                         <CartesianGrid stroke={gridColor} strokeDasharray="3 3" vertical={false} />
@@ -1029,7 +928,7 @@ export default function PredictionsPage() {
                         <YAxis tick={{ fill: axisColor, fontSize: 10 }} axisLine={false} tickLine={false}
                           tickFormatter={v => `${v}%`} />
                         <RTooltip {...tooltipStyle}
-                          formatter={(v, n, p) => [`${v}% MAPE — ${p.payload.grade}`, p.payload.model]} />
+                          formatter={(v, n, p) => [`${(100 - v).toFixed(1)}% Accuracy — ${p.payload.grade}`, p.payload.model]} />
                         <ReferenceLine y={10} stroke="#22C55E" strokeDasharray="4 2" strokeWidth={1.5}
                           label={{ value: "Excellent", position: "right", fontSize: 9, fill: "#22C55E" }} />
                         <ReferenceLine y={20} stroke="#F97316" strokeDasharray="4 2" strokeWidth={1.5}
@@ -1081,9 +980,9 @@ export default function PredictionsPage() {
                           <Th color={thColor}>Period</Th>
                           <Th color={thColor} isNumeric>Predicted</Th>
                           <Th color={thColor} isNumeric>Actual</Th>
-                          <Th color={thColor} isNumeric>MAPE</Th>
+                          <Th color={thColor} isNumeric>Accuracy</Th>
                           <Th color={thColor} isNumeric>Confidence</Th>
-                          <Th color={thColor}>Model</Th>
+                          <Th color={thColor}>Engine</Th>
                           <Th color={thColor}></Th>
                         </Tr>
                       </Thead>
@@ -1097,7 +996,7 @@ export default function PredictionsPage() {
                             <Td isNumeric>
                               {pred.mape !== null ? (
                                 <Badge colorScheme={mapeColor(pred.mape)} borderRadius="full" px={2}>
-                                  {pred.mape}%
+                                  {(100 - pred.mape).toFixed(1)}%
                                 </Badge>
                               ) : <Text color={muted} fontSize="xs">—</Text>}
                             </Td>
@@ -1106,7 +1005,7 @@ export default function PredictionsPage() {
                             </Td>
                             <Td>
                               <Badge colorScheme="purple" variant="subtle" borderRadius="md" fontSize="xs">
-                                {pred.model_used.split(" + ")[0]}
+                                AI Smart Forecast
                               </Badge>
                             </Td>
                             <Td>
@@ -1118,7 +1017,7 @@ export default function PredictionsPage() {
                                 <Tooltip label="Delete prediction" hasArrow>
                                   <IconButton icon={<FiTrash2 />} size="xs" variant="ghost"
                                     colorScheme="red" borderRadius="md"
-                                    onClick={() => { setDeleteTarget(pred); deleteDlg.onOpen(); }} />
+                                    onClick={() => askConfirm("Delete Prediction", "Are you sure you want to delete this prediction?", () => confirmDeletePrediction(pred.id), "Delete", "red")} />
                                 </Tooltip>
                               </HStack>
                             </Td>
@@ -1265,26 +1164,6 @@ export default function PredictionsPage() {
           </ModalFooter>
         </ModalContent>
       </Modal>
-
-      {/* ── Delete Prediction Confirmation ──────────────────────────────────── */}
-      <AlertDialog isOpen={deleteDlg.isOpen} onClose={deleteDlg.onClose}
-        leastDestructiveRef={deleteRef} isCentered>
-        <AlertDialogOverlay backdropFilter="blur(4px)">
-          <AlertDialogContent borderRadius="16px">
-            <AlertDialogHeader fontSize="md" fontWeight="700">Delete Prediction</AlertDialogHeader>
-            <AlertDialogBody fontSize="sm">
-              Permanently delete the <strong>{deleteTarget?.product_name}</strong> prediction for{" "}
-              <strong>{deleteTarget?.month_label}</strong>? This cannot be undone.
-            </AlertDialogBody>
-            <AlertDialogFooter gap={3}>
-              <Button ref={deleteRef} onClick={deleteDlg.onClose} size="sm">Keep</Button>
-              <Button colorScheme="red" onClick={confirmDeletePrediction} size="sm">
-                Yes, Delete
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialogOverlay>
-      </AlertDialog>
 
       {/* ── Confirm Dialog ───────────────────────────────────────────────────── */}
       <ConfirmDialog
