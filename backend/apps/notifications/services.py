@@ -262,7 +262,7 @@ def send_email_notification(
 
 # ── SMS Sending (legacy supply) ───────────────────────────────────────────────
 
-def send_supply_sms(material_id: int, required_qty: float, phone_override: str = None) -> dict:
+def send_supply_sms(material_id: int, required_qty: float, phone_override: str | None = None) -> dict:
     try:
         mat = RawMaterial.objects.get(pk=material_id)
     except RawMaterial.DoesNotExist:
