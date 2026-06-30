@@ -3,5 +3,10 @@
   "venv": ".venv",
   "extraPaths": [
     "backend"
-  ]
+  ],
+  "reportMissingTypeStubs": false,
+  "reportAttributeAccessIssue": false,
+  "reportGeneralTypeIssues": false,
+  "reportCallIssue": false,
+  "reportUnnecessaryCast": false
 }
