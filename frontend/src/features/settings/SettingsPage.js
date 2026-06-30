@@ -438,10 +438,11 @@ function SecurityTab() {
 
   return (
     <VStack spacing={5} align="stretch">
-      {/* MFA */}
+      {/* MFA (Temporarily Disabled as per request)
       <SectionCard title="Multi-Factor Authentication (TOTP)" icon={FiShield}>
         <MFASection user={{ ...user, mfa_enabled: mfaEnabled }} onMFAChange={setMfaEnabled} />
       </SectionCard>
+      */}
 
       {/* Change password */}
       <SectionCard title="Change Password" icon={FiKey}>
