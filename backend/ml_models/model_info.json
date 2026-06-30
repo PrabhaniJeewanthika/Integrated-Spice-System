@@ -1,12 +1,1 @@
-{
-  "best_model": "Random Forest",
-  "mape": 46.44,
-  "mae": 157.29,
-  "rmse": 249.14,
-  "r2": 0.9756,
-  "model_type": "tabular",
-  "train_split": "80/20",
-  "trained_on": "2026-05-01",
-  "n_products": 22,
-  "n_months": 36
-}
+{"trained_at": "2026-06-30T11:14:28.326335", "best_model": "LightGBM", "version": "1.0"}

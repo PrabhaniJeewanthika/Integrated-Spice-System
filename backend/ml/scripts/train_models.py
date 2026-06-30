@@ -135,4 +135,13 @@ joblib.dump(encoders, os.path.join(models_dir, 'label_encoders.pkl'))
 with open(os.path.join(models_dir, 'prophet_model.json'), 'w') as fout:
     json.dump(model_to_json(prophet_model), fout)
 
+# Save metadata so Django can show when it was last trained
+meta_info = {
+    "trained_at": datetime.now().isoformat(),
+    "best_model": "LightGBM",
+    "version": "1.0"
+}
+with open(os.path.join(models_dir, 'model_info.json'), 'w') as fout:
+    json.dump(meta_info, fout)
+
 print("Pipeline execution complete! Models saved in 'models' directory.")
