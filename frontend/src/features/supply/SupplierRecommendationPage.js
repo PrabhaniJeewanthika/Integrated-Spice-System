@@ -861,7 +861,7 @@ export default function SupplierRecommendationPage() {
 
                 <Alert status="info" borderRadius="xl" fontSize="xs">
                   <AlertIcon boxSize={3} />
-                  SMS will be sent via Twilio and logged in the Notifications centre.
+                  SMS will be sent via Notify.lk and logged in the Notifications centre.
                 </Alert>
               </VStack>
             )}

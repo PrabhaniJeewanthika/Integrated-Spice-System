@@ -489,7 +489,7 @@ export default function SMSPage() {
                 <VStack align="stretch" spacing={1} fontSize="11px" color={textMuted}>
                   <Text>• Use E.164 format: +94XXXXXXXXX or 07XXXXXXXX</Text>
                   <Text>• Standard SMS: 160 chars. This will be split if longer.</Text>
-                  <Text>• Twilio will send from your configured FROM number.</Text>
+                  <Text>• Notify.lk will send from your configured sender ID.</Text>
                   <Text>• All SMS are logged in SMS Management tab.</Text>
                 </VStack>
               </SectionCard>
@@ -606,7 +606,7 @@ export default function SMSPage() {
                       <AlertIcon />
                       {internalResult.ok
                         ? `SMS sent to ${internalResult.phone}`
-                        : `Failed: ${internalResult.error || "Check Twilio credentials"}`}
+                        : `Failed: ${internalResult.error || "Check Notify.lk credentials"}`}
                     </Alert>
                   )}
 

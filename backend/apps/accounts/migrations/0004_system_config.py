@@ -41,7 +41,7 @@ class Migration(migrations.Migration):
                 ("session_idle_minutes",   models.PositiveSmallIntegerField(default=0)),
                 # SMS
                 ("sms_enabled",          models.BooleanField(default=False)),
-                ("sms_provider",         models.CharField(default="twilio", max_length=20)),
+                ("sms_provider",         models.CharField(default="notify", max_length=20)),
                 ("sms_account_sid",      models.CharField(blank=True, max_length=100)),
                 ("sms_auth_token",       models.CharField(blank=True, max_length=100)),
                 ("sms_from_number",      models.CharField(blank=True, max_length=30)),

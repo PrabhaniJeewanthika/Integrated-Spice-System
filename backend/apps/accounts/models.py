@@ -119,7 +119,7 @@ class SystemConfig(models.Model):
 
     # SMS
     sms_enabled          = models.BooleanField(default=False)
-    sms_provider         = models.CharField(max_length=20, default="twilio")
+    sms_provider         = models.CharField(max_length=20, default="notify")
     sms_account_sid      = models.CharField(max_length=100, blank=True)
     sms_auth_token       = models.CharField(max_length=100, blank=True)
     sms_from_number      = models.CharField(max_length=30, blank=True)

@@ -404,7 +404,7 @@ export default function NotificationsPage() {
 
                 <Box bg="blue.50" borderRadius="lg" p={3} borderWidth="1px" borderColor="blue.200">
                   <Text fontSize="xs" color="blue.700">
-                    SMS will be sent via Twilio to the number above. An order log is created automatically.
+                    SMS will be sent via Notify.lk to the number above. An order log is created automatically.
                   </Text>
                 </Box>
               </VStack>

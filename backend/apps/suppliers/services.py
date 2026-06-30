@@ -113,9 +113,9 @@ def _normalize_phone(phone: str) -> str:
 
 
 def send_sms(supplier, material, required_qty, phone_override=None):
-    """Send an SMS via Twilio (or console fallback) and persist the log."""
-    from .models import SMSLog
-    from apps.notifications.sms import send_sms as _twilio_send
+    """Send an SMS via Notify.lk and persist the log."""
+    from apps.notifications.models import Notification
+    from apps.notifications.sms import send_sms
 
     message = build_sms_message(supplier, material, required_qty)
     raw_phone = phone_override.strip() if phone_override else supplier.phone
@@ -127,7 +127,7 @@ def send_sms(supplier, material, required_qty, phone_override=None):
         phone=recipient,
         message=message,
     )
-    ok, err = _twilio_send(recipient, message)
+    ok, err = send_sms(recipient, message)
     log.status = SMSLog.Status.SENT if ok else SMSLog.Status.FAILED
     log.save()
     return log
