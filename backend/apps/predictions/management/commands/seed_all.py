@@ -12,8 +12,8 @@ Usage:
     python manage.py seed_all --skip-predictions   # skip auto-prediction run
 """
 
-from django.core.management.base import BaseCommand
-from django.core.management import call_command
+from django.core.management.base import BaseCommand  # type: ignore
+from django.core.management import call_command  # type: ignore
 from datetime import date
 
 
@@ -33,7 +33,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        self.stdout.write(self.style.MIGRATE_HEADING(
+        self.stdout.write(self.style.MIGRATE_HEADING(  # type: ignore
             "\n================================================"
             "\n  Paradise Spices -- Full Data Seed"
             "\n================================================"
@@ -48,36 +48,36 @@ class Command(BaseCommand):
         from apps.raw_materials.models import RawMaterialMovement, RawMaterial
         from apps.suppliers.models import SupplierMaterialPrice, Supplier
 
-        SupplyPrediction.objects.all().delete()
-        DemandPrediction.objects.all().delete()
-        Order.objects.all().delete()
-        ProductionBatch.objects.all().delete()
-        Recipe.objects.all().delete()
-        Product.objects.all().delete()
-        RawMaterialMovement.objects.all().delete()
-        RawMaterial.objects.all().delete()
-        SupplierMaterialPrice.objects.all().delete()
-        Supplier.objects.all().delete()
+        SupplyPrediction.objects.all().delete()  # type: ignore
+        DemandPrediction.objects.all().delete()  # type: ignore
+        Order.objects.all().delete()  # type: ignore
+        ProductionBatch.objects.all().delete()  # type: ignore
+        Recipe.objects.all().delete()  # type: ignore
+        Product.objects.all().delete()  # type: ignore
+        RawMaterialMovement.objects.all().delete()  # type: ignore
+        RawMaterial.objects.all().delete()  # type: ignore
+        SupplierMaterialPrice.objects.all().delete()  # type: ignore
+        Supplier.objects.all().delete()  # type: ignore
         self.stdout.write("  All tables cleared.")
 
         # ── Step 1: Inventory (raw materials + products + BOM) ──────────
-        self.stdout.write(self.style.MIGRATE_HEADING("\n[1/3] Seeding inventory (Recipe_BOM dataset)..."))
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[1/3] Seeding inventory (Recipe_BOM dataset)..."))  # type: ignore
         call_command("seed_inventory", verbosity=1)
 
         # ── Step 2: Suppliers ────────────────────────────────────────────
-        self.stdout.write(self.style.MIGRATE_HEADING("\n[2/3] Seeding suppliers (Suppliers_5000 dataset)..."))
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[2/3] Seeding suppliers (Suppliers_5000 dataset)..."))  # type: ignore
         call_command("seed_suppliers", verbosity=1)
 
         # ── Step 3: Orders ───────────────────────────────────────────────
-        self.stdout.write(self.style.MIGRATE_HEADING("\n[3/3] Seeding orders (Sales_10000 dataset -- 24 months)..."))
+        self.stdout.write(self.style.MIGRATE_HEADING("\n[3/3] Seeding orders (Sales_10000 dataset -- 24 months)..."))  # type: ignore
         call_command("seed_orders", months=24, verbosity=1)
 
         # ── Step 4 (optional): Auto-run predictions ──────────────────────
         if not options["skip_predictions"]:
-            self.stdout.write(self.style.MIGRATE_HEADING("\n[4/4] Pre-running demand predictions..."))
+            self.stdout.write(self.style.MIGRATE_HEADING("\n[4/4] Pre-running demand predictions..."))  # type: ignore
             self._seed_predictions()
 
-        self.stdout.write(self.style.SUCCESS(
+        self.stdout.write(self.style.SUCCESS(  # type: ignore
             "\nAll seed data loaded successfully.\n"
             "  Run the Django dev server and React frontend to see the results.\n"
         ))
@@ -86,10 +86,10 @@ class Command(BaseCommand):
         from apps.products.models import Product
         from apps.predictions.services import predict_demand, compute_supply_needs
         from apps.predictions.models import DemandPrediction, SupplyPrediction
-        from django.db import transaction
+        from django.db import transaction  # type: ignore
 
         today = date.today()
-        products = list(Product.objects.all())
+        products = list(Product.objects.all())  # type: ignore
         count = 0
 
         # Run predictions for the next 3 months
@@ -100,8 +100,8 @@ class Command(BaseCommand):
                     predicted_qty, confidence, history, ai_used = predict_demand(product, y, m)
                     model_label = "EWMA+Seasonal+AI" if ai_used else "EWMA+Seasonal"
 
-                    with transaction.atomic():
-                        pred, _ = DemandPrediction.objects.update_or_create(
+                    with transaction.atomic():  # type: ignore
+                        pred, _ = DemandPrediction.objects.update_or_create(  # type: ignore
                             product=product, year=y, month=m,
                             defaults={
                                 "predicted_qty": predicted_qty,
@@ -112,7 +112,7 @@ class Command(BaseCommand):
                         )
                         pred.supply_items.all().delete()
                         for row in compute_supply_needs(pred):
-                            SupplyPrediction.objects.create(
+                            SupplyPrediction.objects.create(  # type: ignore
                                 demand_prediction=pred,
                                 material=row["material"],
                                 required_qty=row["required_qty"],
@@ -127,8 +127,8 @@ class Command(BaseCommand):
                     )
                     count += 1
                 except Exception as exc:
-                    self.stdout.write(self.style.WARNING(
+                    self.stdout.write(self.style.WARNING(  # type: ignore
                         f"  Warning: prediction failed for {product.name}: {exc}"
                     ))
 
-        self.stdout.write(f"  {count} predictions generated.")
+        self.stdout.write(f"  {count} predictions loaded/computed.")

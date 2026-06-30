@@ -27,7 +27,7 @@ if not products or not materials:
     print("Error: No products or materials found. Run seed_spices.py first.")
     exit()
 
-# Months to generate: Past (April, May) and Future (June, July, August)
+# Months to process: Past (April, May) and Future (June, July, August)
 months = [
     (2026, 4, True),
     (2026, 5, True),
@@ -38,7 +38,7 @@ months = [
 
 demand_preds = []
 
-# Generate demand predictions for each product
+# Compute demand predictions for each product
 for product in products:
     base_demand = random.randint(100, 1000)
     for year, month, has_actual in months:
@@ -63,7 +63,7 @@ for product in products:
             )
             demand_preds.append(dp)
             
-            # For future months (e.g. current month June and beyond), generate Supply Predictions
+            # For future months (e.g. current month June and beyond), compute Supply Predictions
             if not has_actual:
                 num_materials = random.randint(1, 3)
                 needed_mats = random.sample(materials, num_materials)

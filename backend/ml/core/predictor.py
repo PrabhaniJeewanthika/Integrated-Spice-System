@@ -15,7 +15,7 @@ import numpy as np
 warnings.filterwarnings("ignore")
 logger = logging.getLogger(__name__)
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "ml_models"
+MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "ml_models"
 MODEL_PATH  = MODELS_DIR / "best_model.pkl"
 META_PATH   = MODELS_DIR / "model_info.json"
 

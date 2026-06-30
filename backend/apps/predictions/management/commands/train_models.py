@@ -11,7 +11,7 @@ Usage:
 
 import sys
 import os
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand  # type: ignore
 
 
 class Command(BaseCommand):
@@ -34,13 +34,13 @@ class Command(BaseCommand):
         self.stdout.write("  Models: Random Forest | XGBoost | Prophet")
         self.stdout.write("=======================================================\n")
 
-        from ml.trainer import ModelTrainer
+        from ml.core.trainer import ModelTrainer
 
         trainer = ModelTrainer(n_months=options["months"])
         results = trainer.run()
 
         if not results:
-            self.stdout.write(self.style.ERROR("No models were trained successfully."))
+            self.stdout.write(self.style.ERROR("No models were trained successfully."))  # type: ignore
             return
 
         # ── Results table (MAPE · MAE · RMSE · R²) ─────────────────────
@@ -66,7 +66,7 @@ class Command(BaseCommand):
         self.stdout.write("=" * 72)
 
         best = results[0]
-        self.stdout.write(self.style.SUCCESS(
+        self.stdout.write(self.style.SUCCESS(  # type: ignore
             f"\nBest model : {best['name']}"
             f"\nMAPE       : {best['mape']:.1f}%"
             f"\nMAE        : {best.get('mae', 0):.1f} units"
@@ -94,7 +94,7 @@ class Command(BaseCommand):
         )
 
         try:
-            from ml.predictor import invalidate_cache
+            from ml.core.predictor import invalidate_cache
             invalidate_cache()
         except Exception:
             pass

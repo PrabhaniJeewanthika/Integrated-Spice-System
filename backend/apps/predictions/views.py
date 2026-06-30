@@ -2,8 +2,8 @@ from datetime import date
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from django.db import transaction
-from django.db.models import Sum
+from django.db import transaction  # type: ignore
+from django.db.models import Sum  # type: ignore
 
 from .models import DemandPrediction, SupplyPrediction
 from .serializers import DemandPredictionSerializer, RunPredictionSerializer
@@ -28,7 +28,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
     DELETE /api/predictions/<id>/ removes a prediction record.
     """
 
-    queryset = DemandPrediction.objects.prefetch_related(
+    queryset = DemandPrediction.objects.prefetch_related(  # type: ignore
         "supply_items__material",
         "supply_items__recommended_supplier",
     ).select_related("product").all()
@@ -50,15 +50,15 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         data = ser.validated_data
 
         try:
-            product = Product.objects.get(pk=data["product"])
-        except Product.DoesNotExist:
+            product = Product.objects.get(pk=data["product"])  # type: ignore
+        except Product.DoesNotExist:  # type: ignore
             return Response({"detail": "Product not found."}, status=status.HTTP_404_NOT_FOUND)
 
         year, month = data["year"], data["month"]
         predicted_qty, confidence, history, model_label = predict_demand(product, year, month)
 
-        with transaction.atomic():
-            pred, _ = DemandPrediction.objects.update_or_create(
+        with transaction.atomic():  # type: ignore
+            pred, _ = DemandPrediction.objects.update_or_create(  # type: ignore
                 product=product,
                 year=year,
                 month=month,
@@ -73,7 +73,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
             pred.supply_items.all().delete()
             supply_rows = compute_supply_needs(pred)
             for row in supply_rows:
-                SupplyPrediction.objects.create(
+                SupplyPrediction.objects.create(  # type: ignore
                     demand_prediction=pred,
                     material=row["material"],
                     required_qty=row["required_qty"],
@@ -85,7 +85,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         # Reload with prefetch
         pred.refresh_from_db()
         pred = (
-            DemandPrediction.objects.prefetch_related(
+            DemandPrediction.objects.prefetch_related(  # type: ignore
                 "supply_items__material",
                 "supply_items__recommended_supplier",
             )
@@ -102,7 +102,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         if backend_dir not in sys.path:
             sys.path.insert(0, backend_dir)
         try:
-            from ml.predictor import model_info
+            from ml.core.predictor import model_info
             info = model_info()
             if info:
                 return Response({"status": "trained", **info})
@@ -135,18 +135,18 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         year  = int(request.query_params.get("year",  today.year))
         month = int(request.query_params.get("month", today.month))
 
-        products = Product.objects.all()
+        products = Product.objects.all()  # type: ignore
         result = []
         for product in products:
-            pred = DemandPrediction.objects.filter(
+            pred = DemandPrediction.objects.filter(  # type: ignore
                 product=product, year=year, month=month
             ).first()
             if not pred:
                 predicted_qty, confidence, history, model_label = predict_demand(
-                    product, year, month
+                    product, year, month, skip_ai=True
                 )
-                with transaction.atomic():
-                    pred, _ = DemandPrediction.objects.update_or_create(
+                with transaction.atomic():  # type: ignore
+                    pred, _ = DemandPrediction.objects.update_or_create(  # type: ignore
                         product=product,
                         year=year,
                         month=month,
@@ -185,19 +185,19 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
-            product = Product.objects.get(pk=product_id)
-        except Product.DoesNotExist:
+            product = Product.objects.get(pk=product_id)  # type: ignore
+        except Product.DoesNotExist:  # type: ignore
             return Response({"detail": "Product not found."}, status=status.HTTP_404_NOT_FOUND)
 
-        pred = DemandPrediction.objects.filter(
+        pred = DemandPrediction.objects.filter(  # type: ignore
             product=product, year=year, month=month
         ).first()
         if not pred:
             predicted_qty, confidence, history, model_label = predict_demand(
-                product, year, month
+                product, year, month, skip_ai=True
             )
-            with transaction.atomic():
-                pred, _ = DemandPrediction.objects.update_or_create(
+            with transaction.atomic():  # type: ignore
+                pred, _ = DemandPrediction.objects.update_or_create(  # type: ignore
                     product=product,
                     year=year,
                     month=month,
@@ -239,7 +239,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
     def accuracy_summary(self, request):
         """Aggregate MAPE stats across all predictions that have actual_qty filled."""
         qs = (
-            DemandPrediction.objects
+            DemandPrediction.objects  # type: ignore
             .filter(actual_qty__isnull=False)
             .select_related("product")
             .order_by("product__name", "year", "month")
@@ -301,7 +301,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         history = []
         for i in range(23, -1, -1):
             y, m = _month_offset(today.year, today.month, i)
-            qs = Order.objects.filter(
+            qs = Order.objects.filter(  # type: ignore
                 order_date__year=y,
                 order_date__month=m,
                 status__in=["CONFIRMED", "FULFILLED"],
@@ -351,7 +351,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         month = int(request.query_params.get("month", today.month))
 
         preds = (
-            DemandPrediction.objects
+            DemandPrediction.objects  # type: ignore
             .filter(year=year, month=month)
             .prefetch_related(
                 "supply_items__material",
@@ -359,6 +359,46 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
             )
             .select_related("product")
         )
+
+        if not preds.exists():
+            from apps.products.models import Product
+            products = Product.objects.all()  # type: ignore
+            for product in products:
+                predicted_qty, confidence, history, model_label = predict_demand(
+                    product, year, month, skip_ai=True
+                )
+                with transaction.atomic():  # type: ignore
+                    pred, _ = DemandPrediction.objects.update_or_create(  # type: ignore
+                        product=product,
+                        year=year,
+                        month=month,
+                        defaults={
+                            "predicted_qty": predicted_qty,
+                            "confidence": confidence,
+                            "history_used": history,
+                            "model_used": model_label,
+                        },
+                    )
+                    pred.supply_items.all().delete()
+                    for row in compute_supply_needs(pred):
+                        SupplyPrediction.objects.create(  # type: ignore
+                            demand_prediction=pred,
+                            material=row["material"],
+                            required_qty=row["required_qty"],
+                            current_stock=row["current_stock"],
+                            shortfall=row["shortfall"],
+                            recommended_supplier=row["recommended_supplier"],
+                        )
+            # Re-fetch after generation
+            preds = (
+                DemandPrediction.objects  # type: ignore
+                .filter(year=year, month=month)
+                .prefetch_related(
+                    "supply_items__material",
+                    "supply_items__recommended_supplier",
+                )
+                .select_related("product")
+            )
 
         mat_map: dict = {}
         for pred in preds:
@@ -392,9 +432,9 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
                     mat_map[mid]["recommended_supplier_name"] = sp.recommended_supplier.name
                     # Fetch unit price from supplier price list
                     try:
-                        smp = SupplierMaterialPrice.objects.get(supplier_id=sid, material_id=mid)
+                        smp = SupplierMaterialPrice.objects.get(supplier_id=sid, material_id=mid)  # type: ignore
                         mat_map[mid]["unit_price"] = float(smp.unit_price)
-                    except SupplierMaterialPrice.DoesNotExist:
+                    except SupplierMaterialPrice.DoesNotExist:  # type: ignore
                         pass
 
         result = []
@@ -438,7 +478,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
 
         low_stock, safety_breach, overstock_list, expiring = [], [], [], []
 
-        for m in RawMaterial.objects.all():
+        for m in RawMaterial.objects.all():  # type: ignore
             cur   = float(m.current_stock)
             reord = float(m.reorder_level)
             safe  = float(m.safety_stock or 0)
@@ -501,7 +541,7 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         raw-material inventory using BOM quantities.
         """
         products = (
-            Product.objects
+            Product.objects  # type: ignore
             .prefetch_related("recipe__material")
             .all()
         )

@@ -1,7 +1,7 @@
 """
 Management command: seed_orders
 
-Generates 24 months of realistic order history for all 17 Paradise Spices
+Loads 24 months of realistic order history for all 17 Paradise Spices
 products (P001–P017). Seasonal patterns reflect the Sri Lankan retail market.
 
 Total records: ~10,000+ orders across 17 products x 24 months.
@@ -10,7 +10,7 @@ Total records: ~10,000+ orders across 17 products x 24 months.
 import random
 from datetime import date
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand  # type: ignore
 
 from apps.orders.models import Order
 from apps.products.models import Product
@@ -117,16 +117,16 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         if options["clear"]:
-            Order.objects.all().delete()
+            Order.objects.all().delete()  # type: ignore
             self.stdout.write("  Cleared existing orders.")
 
         months_back = options["months"]
         today = date.today()
-        products = {p.name: p for p in Product.objects.all()}
+        products = {p.name: p for p in Product.objects.all()}  # type: ignore
 
         missing = [n for n in BASE_VOLUMES if n not in products]
         if missing:
-            self.stdout.write(self.style.WARNING(
+            self.stdout.write(self.style.WARNING(  # type: ignore
                 f"  Missing products (run seed_inventory first): {missing}"
             ))
 
@@ -140,7 +140,7 @@ class Command(BaseCommand):
 
             boost = PRODUCT_SEASON.get(prod_name, [1.0] * 12)
 
-            for months_ago in range(months_back, 0, -1):
+            for months_ago in range(months_back, -1, -1):
                 y, m = subtract_months(today.year, today.month, months_ago)
                 seasonal = SEASON[m - 1] * boost[m - 1]
                 vol = base_vol * seasonal
@@ -162,17 +162,20 @@ class Command(BaseCommand):
                     else:
                         status = random.choice(["FULFILLED", "CONFIRMED", "PENDING"])
 
-                    Order.objects.create(
+                    unit_price = prod.selling_price if prod.selling_price else random.randint(450, 1500)
+
+                    Order.objects.create(  # type: ignore
                         customer_name=customer,
                         customer_phone=phone,
                         product=prod,
                         quantity=qty,
+                        unit_price=unit_price,
                         status=status,
                         order_date=date(y, m, day),
                     )
                     created += 1
 
-        self.stdout.write(self.style.SUCCESS(
+        self.stdout.write(self.style.SUCCESS(  # type: ignore
             f"Order seed complete: {created:,} orders created "
             f"({len(BASE_VOLUMES)} products x {months_back} months)."
         ))

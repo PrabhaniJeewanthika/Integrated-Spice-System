@@ -28,7 +28,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 warnings.filterwarnings("ignore")
 logger = logging.getLogger(__name__)
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "ml_models"
+MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "ml_models"
 MODELS_DIR.mkdir(exist_ok=True)
 
 TEST_SPLIT  = 0.20   # 80/20 train-test split
@@ -47,16 +47,16 @@ def mape(y_true, y_pred):
 
 
 def mae(y_true, y_pred):
-    return float(mean_absolute_error(y_true, y_pred))
+    return mean_absolute_error(y_true, y_pred)
 
 
 def rmse(y_true, y_pred):
-    return float(np.sqrt(mean_squared_error(y_true, y_pred)))
+    return np.sqrt(mean_squared_error(y_true, y_pred))
 
 
 def r2(y_true, y_pred):
     try:
-        score = float(r2_score(y_true, y_pred))
+        score = r2_score(y_true, y_pred)
         return round(score, 4)
     except Exception:
         return 0.0
@@ -67,7 +67,7 @@ def r2(y_true, y_pred):
 def _encode_products(df: pd.DataFrame):
     le = LabelEncoder()
     df = df.copy()
-    df["product_encoded"] = le.fit_transform(df["product_name"])
+    df["product_encoded"] = le.fit_transform(df["product_name"])  # type: ignore
     return df, le
 
 
@@ -101,7 +101,7 @@ def _all_metrics(y_test, preds):
 def _train_ridge(X_train, y_train, X_test, y_test):
     model = Ridge(alpha=1.0)
     model.fit(X_train, y_train)
-    preds = np.maximum(model.predict(X_test), 0)
+    preds = np.maximum(model.predict(X_test), 0)  # type: ignore
     return (model,) + _all_metrics(y_test, preds)
 
 
@@ -111,7 +111,7 @@ def _train_random_forest(X_train, y_train, X_test, y_test):
         random_state=RANDOM_STATE, n_jobs=-1,
     )
     model.fit(X_train, y_train)
-    preds = np.maximum(model.predict(X_test), 0)
+    preds = np.maximum(model.predict(X_test), 0)  # type: ignore
     return (model,) + _all_metrics(y_test, preds)
 
 
@@ -183,7 +183,7 @@ def _train_prophet(df_full: pd.DataFrame, test_months: int):
 
         future = m.make_future_dataframe(periods=test_months, freq="MS")
         forecast = m.predict(future)
-        preds = np.maximum(forecast["yhat"].values[-test_months:], 0)
+        preds = np.maximum(forecast["yhat"].values[-test_months:], 0)  # type: ignore
         actuals = test_df["y"].values
 
         all_mape.append(mape(actuals, preds))
@@ -265,7 +265,7 @@ class ModelTrainer:
 
     def run(self) -> list[dict]:
         """Full training run. Returns list of result dicts sorted by MAPE."""
-        from ml.data import load_monthly_sales, add_features, active_feature_cols
+        from ml.utils.data import load_monthly_sales, add_features, active_feature_cols
 
         print("Loading monthly sales data...")
         df_raw = load_monthly_sales(self.n_months)
@@ -338,8 +338,8 @@ class ModelTrainer:
         for name, grp in df_raw.groupby("product_name"):
             recent = grp.sort_values("date").tail(12)
             product_stats[name] = {
-                "mean": float(grp["qty"].mean()),
-                "std":  float(grp["qty"].std()),
+                "mean": grp["qty"].mean(),
+                "std":  grp["qty"].std(),
                 "last_12": recent["qty"].tolist(),
                 "last_12_dates": [str(d) for d in recent["date"].tolist()],
             }
@@ -362,8 +362,8 @@ class ModelTrainer:
             "model_type":   best["type"],
             "train_split":  "80/20",
             "trained_on":   str(df_raw["date"].max()),
-            "n_products":   int(df_raw["product_name"].nunique()),
-            "n_months":     int(df_raw["date"].nunique()),
+            "n_products":   df_raw["product_name"].nunique(),
+            "n_months":     df_raw["date"].nunique(),
         }
         meta_path.write_text(json.dumps(meta, indent=2))
 

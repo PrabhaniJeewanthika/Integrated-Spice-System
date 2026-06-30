@@ -14,9 +14,9 @@ from prophet.serialize import model_to_json, model_from_json
 print("Starting Machine Learning Pipeline...")
 
 # 1. Data Loading & Preprocessing
-data_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kuliyapitiya_spice_sales_dataset.csv')
+data_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dataset', 'kuliyapitiya_client_sales_data.csv')
 if not os.path.exists(data_path):
-    print(f"Error: Dataset not found at {data_path}. Please generate it first.")
+    print(f"Error: Client dataset not found at {data_path}. Please place the client data CSV in the dataset folder.")
     exit(1)
 
 df = pd.read_csv(data_path)
@@ -29,16 +29,16 @@ df.ffill(inplace=True) # basic NA fill if any
 df.drop_duplicates(inplace=True)
 
 # Feature Engineering
-df['Year'] = df['Date'].dt.year
-df['Month'] = df['Date'].dt.month
-df['DayOfWeek'] = df['Date'].dt.dayofweek
+df['Year'] = df['Date'].dt.year  # type: ignore
+df['Month'] = df['Date'].dt.month  # type: ignore
+df['DayOfWeek'] = df['Date'].dt.dayofweek  # type: ignore
 
 # Label Encoding
 categorical_cols = ['Client_Name', 'Product_ID', 'Product_Name', 'Season', 'Festival_Holiday']
 encoders = {}
 for col in categorical_cols:
     le = LabelEncoder()
-    df[col + '_Encoded'] = le.fit_transform(df[col])
+    df[col + '_Encoded'] = le.fit_transform(df[col])  # type: ignore
     encoders[col] = le
 
 # 2. Train-Test Split (80/20 Time-based)
@@ -125,7 +125,7 @@ print(ranking_df[['Product_Name', 'Supplier_Lead_Time_Days', 'Overall_Score']].h
 
 # 4. Save Models
 print("\nSaving Models to disk...")
-models_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models')
+models_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'ml_models')
 os.makedirs(models_dir, exist_ok=True)
 
 joblib.dump(lgb_model, os.path.join(models_dir, 'lightgbm_demand_model.pkl'))

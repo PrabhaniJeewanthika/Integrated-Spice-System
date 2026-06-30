@@ -17,7 +17,7 @@ Supply calculation uses BOM: required = predicted × recipe_qty_per_unit
 import sys
 import os
 from decimal import Decimal
-from django.db.models import Sum
+from django.db.models import Sum  # type: ignore
 
 
 def _subtract_months(year, month, n):
@@ -28,7 +28,7 @@ def _subtract_months(year, month, n):
 def _get_monthly_qty(product, year, month):
     from apps.orders.models import Order
     return float(
-        Order.objects.filter(
+        Order.objects.filter(  # type: ignore
             product=product,
             order_date__year=year,
             order_date__month=month,
@@ -103,7 +103,7 @@ def _ewma_seasonal(product, year, month) -> tuple:
     return max(0.0, ewma), history
 
 
-def predict_demand(product, year, month):
+def predict_demand(product, year, month, skip_ai=False):
     """
     Run the full 3-layer prediction pipeline.
 
@@ -138,7 +138,7 @@ def predict_demand(product, year, month):
         except Exception:
             weather = {}
 
-        from ml.predictor import predict as ml_predict, model_info
+        from ml.core.predictor import predict as ml_predict, model_info
         ml_qty = ml_predict(product.name, history, year, month, weather=weather)
 
         if ml_qty and ml_qty > 0:
@@ -158,22 +158,23 @@ def predict_demand(product, year, month):
         layers_used.append("EWMA+Seasonal")
 
     # ── Layer 3: Gemini AI fine-tuning ───────────────────────────────────
-    try:
-        from apps.predictions.ai_service import get_ai_prediction
-        ai_qty = get_ai_prediction(product.name, history, year, month)
-        if ai_qty and ai_qty > 0:
-            final_qty = 0.80 * final_qty + 0.20 * ai_qty
-            confidence = min(99, confidence + 5)
-            layers_used.append("Gemini AI")
-    except Exception:
-        pass
+    if not skip_ai:
+        try:
+            from apps.predictions.ai_service import get_ai_prediction
+            ai_qty = get_ai_prediction(product.name, history, year, month)
+            if ai_qty and ai_qty > 0:
+                final_qty = 0.80 * final_qty + 0.20 * ai_qty
+                confidence = min(99, confidence + 5)
+                layers_used.append("Gemini AI")
+        except Exception:
+            pass
 
     model_label = " + ".join(layers_used)
     predicted   = Decimal(str(round(final_qty, 2)))
     return predicted, confidence, history, model_label
 
 
-def compute_supply_needs(demand_prediction):
+def compute_supply_needs(demand_prediction, skip_ai=False):
     """
     Compute raw-material requirements for a demand prediction using the BOM.
     """
@@ -194,8 +195,8 @@ def compute_supply_needs(demand_prediction):
             if ranked:
                 from apps.suppliers.models import Supplier
                 try:
-                    top_supplier = Supplier.objects.get(pk=ranked[0]["supplier_id"])
-                except Supplier.DoesNotExist:
+                    top_supplier = Supplier.objects.get(pk=ranked[0]["supplier_id"])  # type: ignore
+                except Supplier.DoesNotExist:  # type: ignore
                     pass
 
         results.append({
@@ -215,7 +216,7 @@ def compute_supply_needs(demand_prediction):
         }
         for r in results if r["shortfall"] > 0
     ]
-    if shortfalls:
+    if shortfalls and not skip_ai:
         try:
             from apps.predictions.ai_service import get_ai_supply_insight
             insight = get_ai_supply_insight(demand_prediction.product.name, shortfalls)

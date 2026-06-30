@@ -15,7 +15,7 @@ import pandas as pd
 from datetime import date
 from pathlib import Path
 
-FEATURES_PATH = Path(__file__).resolve().parent.parent / "ml_models" / "monthly_features.json"
+FEATURES_PATH = Path(__file__).resolve().parent.parent.parent / "ml_models" / "monthly_features.json"
 
 # Extra feature columns loaded from the dataset (optional — present only when
 # import_sales_csv has been run with a rich CSV).
@@ -62,16 +62,16 @@ def load_monthly_sales(n_months: int = 36) -> pd.DataFrame:
     """
     from apps.orders.models import Order
     from apps.products.models import Product
-    from django.db.models import Sum
+    from django.db.models import Sum  # type: ignore
 
     today = date.today()
     rows = []
 
-    for product in Product.objects.all():
+    for product in Product.objects.all():  # type: ignore
         for offset in range(n_months, 0, -1):
             y, m = _subtract_months(today.year, today.month, offset)
             qty = (
-                Order.objects.filter(
+                Order.objects.filter(  # type: ignore
                     product=product,
                     order_date__year=y,
                     order_date__month=m,
