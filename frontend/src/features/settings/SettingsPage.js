@@ -10,7 +10,7 @@ import {
   AlertDialog, AlertDialogOverlay, AlertDialogContent,
   AlertDialogHeader, AlertDialogBody, AlertDialogFooter,
   InputGroup, InputRightElement, Spinner, Table, Thead, Tbody, Tr, Th, Td,
-  PinInput, PinInputField, Tooltip,
+  Tooltip,
 } from "@chakra-ui/react";
 import { useToast } from "../../components/ToastSystem";
 import {
@@ -18,11 +18,11 @@ import {
   FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn, FiSlash,
   FiTrash2, FiPlus, FiX, FiSettings, FiCheckCircle, FiActivity,
 } from "react-icons/fi";
-import { QRCodeSVG } from "qrcode.react";
+// import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../../context/AuthContext";
 import {
   updateProfile, changePassword, getPreferences, updatePreferences,
-  getMFASetup, verifyMFASetup, disableMFA, getActivityLog,
+  getActivityLog,
   getUsers, createUser, updateUser, deleteUser,
 } from "../../api/auth";
 import PageHeader from "../../components/PageHeader";
@@ -263,7 +263,7 @@ function MFASection({ user, onMFAChange }) {
 
 // ── Security tab ──────────────────────────────────────────────────────────────
 function SecurityTab() {
-  const { user } = useAuth();
+  // const { user } = useAuth();
   const toast = useToast();
   const confirmDisc = useDisclosure();
   const [confirmState, setConfirmState] = useState(null);
