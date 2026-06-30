@@ -6,6 +6,7 @@ import {
   Input, InputGroup, InputLeftElement, InputRightElement,
   IconButton, Button, Alert, AlertIcon, Icon,
   Select, SimpleGrid, Checkbox, Link,
+  Modal, ModalOverlay, ModalContent, ModalHeader, ModalFooter, ModalBody, ModalCloseButton, useDisclosure
 } from "@chakra-ui/react";
 import {
   FiEye, FiEyeOff, FiCheck, FiX, FiShield,
@@ -103,6 +104,7 @@ export default function RegisterPage() {
   const [agreed, setAgreed]           = useState(false);
   const [submitting, setSubmitting]   = useState(false);
   const [success, setSuccess]         = useState(false);
+  const { isOpen, onOpen, onClose }   = useDisclosure();
 
   const strength = getStrength(form.password);
 
@@ -236,7 +238,7 @@ export default function RegisterPage() {
               </InputLeftElement>
               <Input
                 name="username" value={form.username} onChange={handleChange}
-                placeholder="e.g. prabhani_j" autoComplete="username"
+                placeholder="Enter username" autoComplete="username"
                 pl="36px" {...INPUT_STYLE}
               />
             </InputGroup>
@@ -252,7 +254,7 @@ export default function RegisterPage() {
               </InputLeftElement>
               <Input
                 name="email" type="email" value={form.email} onChange={handleChange}
-                placeholder="you@example.com" autoComplete="email"
+                placeholder="Enter email address" autoComplete="email"
                 pl="36px" {...INPUT_STYLE}
               />
             </InputGroup>
@@ -385,8 +387,19 @@ export default function RegisterPage() {
               colorScheme="green" borderColor="#D1D5DB" alignItems="flex-start"
             >
               <Text fontSize="13px" color="#475569" lineHeight="1.5">
-                I agree to use this system in accordance with Paradise Spices &amp;
-                Herbs security and data policies.
+                I agree to use this system in accordance with{" "}
+                <Link
+                  as="span"
+                  color="#75B841"
+                  fontWeight="600"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onOpen();
+                  }}
+                >
+                  Paradise Spices &amp; Herbs security and data policies
+                </Link>.
               </Text>
             </Checkbox>
             <FormErrorMessage fontSize="xs">{errors.agreed}</FormErrorMessage>
@@ -428,6 +441,34 @@ export default function RegisterPage() {
         </VStack>
       </form>
       )}
+
+      {/* Policies Modal */}
+      <Modal isOpen={isOpen} onClose={onClose} size="xl" scrollBehavior="inside">
+        <ModalOverlay backdropFilter="blur(3px)" />
+        <ModalContent borderRadius="xl">
+          <ModalHeader color="#1E293B">Security and Data Policies</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody color="#475569" fontSize="14px">
+            <VStack align="stretch" spacing={4} pb={4}>
+              <Text fontWeight="bold">1. Data Privacy</Text>
+              <Text>All personal data, including your name, email, and role, is stored securely and used only for internal operational purposes within the Paradise Spices & Herbs system.</Text>
+              
+              <Text fontWeight="bold">2. System Access</Text>
+              <Text>Your access to the system is monitored and logged for security and auditing purposes. Unauthorized access to system modules outside of your assigned role is strictly prohibited.</Text>
+              
+              <Text fontWeight="bold">3. Password Security</Text>
+              <Text>Users are required to maintain strong passwords. Passwords are encrypted on the server and are never stored in plain text. Do not share your password with anyone.</Text>
+              
+              <Text fontWeight="bold">4. Data Confidentiality</Text>
+              <Text>Any production data, order details, or inventory levels you encounter within the system are confidential company property and must not be disclosed to third parties.</Text>
+            </VStack>
+          </ModalBody>
+          <ModalFooter>
+            <Button colorScheme="green" onClick={onClose} borderRadius="xl" px={8}>Close</Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
+
     </AuthLayout>
   );
 }

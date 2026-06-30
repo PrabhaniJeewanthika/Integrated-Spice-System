@@ -482,9 +482,7 @@ class PasswordResetRequestView(APIView):
             token     = _token_generator.make_token(user)
             reset_url = f"{cfg.FRONTEND_URL}/reset-password?uid={uid}&token={token}"
 
-            # Always expose dev_link before attempting send so it appears even if SMTP fails
-            if cfg.DEBUG:
-                payload["dev_link"] = reset_url
+            # The dev_link logic has been removed as requested.
 
             try:
                 _send_password_reset_email(user, reset_url)
@@ -504,11 +502,6 @@ class PasswordResetConfirmView(APIView):
     permission_classes = [AllowAny]
     throttle_classes   = [AuthBurstThrottle]
 
-    _INVALID = Response(
-        {"detail": "This reset link is invalid or has expired. Please request a new one."},
-        status=status.HTTP_400_BAD_REQUEST,
-    )
-
     def post(self, request):
         uid     = (request.data.get("uid") or "").strip()
         token   = (request.data.get("token") or "").strip()
@@ -527,14 +520,19 @@ class PasswordResetConfirmView(APIView):
         if errors:
             return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
+        invalid_response = Response(
+            {"detail": "This reset link is invalid or has expired. Please request a new one."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
         try:
             user_pk = force_str(urlsafe_base64_decode(uid))
             user    = User.objects.get(pk=user_pk)
         except Exception:
-            return self._INVALID
+            return invalid_response
 
         if not _token_generator.check_token(user, token):
-            return self._INVALID
+            return invalid_response
 
         user.set_password(new_pw)
         user.save(update_fields=["password"])

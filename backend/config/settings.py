@@ -266,6 +266,7 @@ IDEAMART_SERVER_URL = os.getenv("IDEAMART_SERVER_URL", "https://api.ideamart.io/
 # Email — Gmail SMTP (set credentials in .env; falls back to console in dev)
 # ---------------------------------------------------------------------------
 EMAIL_BACKEND       = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_FILE_PATH     = os.getenv("EMAIL_FILE_PATH", os.path.join(BASE_DIR, "emails"))
 EMAIL_HOST          = os.getenv("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT          = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS       = env_bool("EMAIL_USE_TLS", "True")

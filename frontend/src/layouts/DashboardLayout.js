@@ -310,7 +310,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             mt="2px"
             noOfLines={1}
           >
-            System v2.0
+            Management System
           </Text>
         </Box>
       </Flex>

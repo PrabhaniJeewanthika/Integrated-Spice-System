@@ -15,11 +15,9 @@ import {
 import { useToast } from "../../components/ToastSystem";
 import {
   FiUser, FiUsers, FiShield, FiBell, FiInfo, FiEdit3, FiSave, FiEye, FiEyeOff, FiKey,
-  FiCheckCircle, FiActivity, FiDownload, FiCpu, FiDatabase, FiCode, FiWifi,
-  FiWifiOff, FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn, FiSlash,
-  FiTrash2, FiPlus, FiX, FiSettings,
+  FiLock, FiUnlock, FiAlertTriangle, FiClock, FiLogIn, FiSlash,
+  FiTrash2, FiPlus, FiX, FiSettings, FiCheckCircle, FiActivity,
 } from "react-icons/fi";
-import { GiHotSpices } from "react-icons/gi";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -99,46 +97,6 @@ function PasswordField({ label, value, onChange, error, placeholder }) {
   );
 }
 
-// ── PWA Install button ────────────────────────────────────────────────────────
-function InstallPWAButton() {
-  const [prompt, setPrompt] = useState(null);
-  const [installed, setInstalled] = useState(false);
-
-  useEffect(() => {
-    const handler = (e) => { e.preventDefault(); setPrompt(e); };
-    window.addEventListener("beforeinstallprompt", handler);
-    window.addEventListener("appinstalled", () => setInstalled(true));
-    return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
-
-  if (installed) {
-    return (
-      <HStack spacing={2} color="green.500" fontSize="sm" fontWeight="600">
-        <Icon as={FiCheckCircle} />
-        <Text>App installed</Text>
-      </HStack>
-    );
-  }
-
-  if (!prompt) return null;
-
-  return (
-    <Button
-      leftIcon={<FiDownload />}
-      colorScheme="spice"
-      size="sm"
-      borderRadius="10px"
-      onClick={async () => {
-        prompt.prompt();
-        const { outcome } = await prompt.userChoice;
-        if (outcome === "accepted") setInstalled(true);
-        setPrompt(null);
-      }}
-    >
-      Install App
-    </Button>
-  );
-}
 
 // ── Profile tab ───────────────────────────────────────────────────────────────
 function ProfileTab({ user }) {
@@ -641,119 +599,7 @@ function PreferencesTab() {
   );
 }
 
-// ── About / System tab ────────────────────────────────────────────────────────
-function AboutTab() {
-  const [online, setOnline] = useState(navigator.onLine);
 
-  useEffect(() => {
-    const up   = () => setOnline(true);
-    const down = () => setOnline(false);
-    window.addEventListener("online",  up);
-    window.addEventListener("offline", down);
-    return () => { window.removeEventListener("online", up); window.removeEventListener("offline", down); };
-  }, []);
-
-  const STACK = [
-    { icon: FiCode,     label: "Frontend",  value: "React 18 · Chakra UI v2 · Recharts" },
-    { icon: FiDatabase, label: "Backend",   value: "Django 5 · Django REST Framework · PostgreSQL" },
-    { icon: FiCpu,      label: "ML Engine", value: "LightGBM · EWMA · Gemini AI blend" },
-    { icon: FiShield,   label: "Auth",      value: "JWT (SimpleJWT) · Role-based access control" },
-    { icon: FiActivity, label: "Tasks",     value: "Celery · Redis · Twilio SMS" },
-  ];
-
-  return (
-    <VStack spacing={5} align="stretch">
-      {/* Brand hero */}
-      <Box bg="linear-gradient(135deg,#001840 0%,#204491 60%,#003580 100%)"
-        borderRadius="16px" p={8} textAlign="center" position="relative" overflow="hidden">
-        <Box position="absolute" top="-30px" left="-30px" w="120px" h="120px"
-          borderRadius="full" bg="whiteAlpha.50" />
-        <Box position="absolute" bottom="-20px" right="-20px" w="100px" h="100px"
-          borderRadius="full" bg="whiteAlpha.50" />
-        <Flex justify="center" mb={4}>
-          <Flex w="72px" h="72px" borderRadius="20px" bg="rgba(76,175,26,.25)"
-            border="2px solid rgba(76,175,26,.4)" align="center" justify="center"
-            boxShadow="0 8px 32px rgba(0,0,0,.3)">
-            <Icon as={GiHotSpices} boxSize={9} color="#75B841" />
-          </Flex>
-        </Flex>
-        <Heading size="md" color="white" fontWeight="800">Integrated Spice Operations System</Heading>
-        <Text color="whiteAlpha.600" fontSize="sm" mt={1}>Paradise Spices &amp; Herbs (Pvt) Ltd</Text>
-        <HStack justify="center" mt={4} spacing={3}>
-          <Badge bg="rgba(76,175,26,.3)"  color="white" px={3} py={1} borderRadius="full">Version 1.0</Badge>
-          <Badge bg="rgba(212,165,58,.3)" color="white" px={3} py={1} borderRadius="full">Sprint 5</Badge>
-        </HStack>
-      </Box>
-
-      <SimpleGrid columns={{ base: 1, md: 2 }} spacing={5}>
-        <SectionCard title="Technology Stack" icon={FiCpu}>
-          <VStack align="stretch" spacing={0} divider={<Divider />}>
-            {STACK.map((s) => (
-              <HStack key={s.label} spacing={3} py={3}>
-                <Flex w="30px" h="30px" borderRadius="8px" bg="blue.50"
-                  align="center" justify="center" flexShrink={0}>
-                  <Icon as={s.icon} color="blue.500" fontSize="13px" />
-                </Flex>
-                <Box>
-                  <Text fontSize="xs" color="gray.400" fontWeight="600" textTransform="uppercase" letterSpacing="0.5px">{s.label}</Text>
-                  <Text fontSize="sm" color="#1E293B" fontWeight="500">{s.value}</Text>
-                </Box>
-              </HStack>
-            ))}
-          </VStack>
-        </SectionCard>
-
-        <VStack spacing={5} align="stretch">
-          <SectionCard title="Project Information" icon={FiInfo}>
-            <VStack align="stretch" spacing={0} divider={<Divider />}>
-              {[
-                ["Project",     "IIT Group Project 21"],
-                ["Institution", "Informatics Institute of Technology"],
-                ["Sprint",      "Sprint 5 / 5 (Final)"],
-                ["ML Model",    "LightGBM — 33.1% MAPE"],
-                ["Products",    "17 spice products (P001–P017)"],
-              ].map(([k, v]) => (
-                <Flex key={k} justify="space-between" align="center" py={3}>
-                  <Text fontSize="sm" color="gray.500">{k}</Text>
-                  <Text fontSize="sm" fontWeight="600" color="#1E293B" textAlign="right">{v}</Text>
-                </Flex>
-              ))}
-            </VStack>
-          </SectionCard>
-
-          <SectionCard title="App & Connectivity" icon={FiWifi}
-            action={<InstallPWAButton />}>
-            <VStack align="stretch" spacing={0} divider={<Divider />}>
-              <Flex justify="space-between" align="center" py={3}>
-                <Text fontSize="sm" color="gray.500">Network</Text>
-                <HStack spacing={2}>
-                  <Icon as={online ? FiWifi : FiWifiOff} color={online ? "green.500" : "red.400"} fontSize="14px" />
-                  <Text fontSize="sm" fontWeight="600" color={online ? "green.500" : "red.400"}>
-                    {online ? "Online" : "Offline"}
-                  </Text>
-                </HStack>
-              </Flex>
-              <Flex justify="space-between" align="center" py={3}>
-                <Text fontSize="sm" color="gray.500">Service Worker</Text>
-                <Text fontSize="sm" fontWeight="600" color="#1E293B">
-                  {"serviceWorker" in navigator ? "Supported" : "Not supported"}
-                </Text>
-              </Flex>
-              <Flex justify="space-between" align="center" py={3}>
-                <Text fontSize="sm" color="gray.500">Offline Cache</Text>
-                <Badge colorScheme="green" borderRadius="full" fontSize="xs">Active in prod</Badge>
-              </Flex>
-              <Flex justify="space-between" align="center" py={3}>
-                <Text fontSize="sm" color="gray.500">PWA Installable</Text>
-                <Badge colorScheme="blue" borderRadius="full" fontSize="xs">Manifest ready</Badge>
-              </Flex>
-            </VStack>
-          </SectionCard>
-        </VStack>
-      </SimpleGrid>
-    </VStack>
-  );
-}
 
 // ── Admin: constants ──────────────────────────────────────────────────────────
 const ROLE_OPTIONS = ["Admin", "Production Staff", "Order Manager"];
@@ -1187,7 +1033,6 @@ export default function SettingsPage() {
             <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUser}   /><Text>Profile</Text></HStack></Tab>
             <Tab sx={TAB}><HStack spacing={2}><Icon as={FiKey}    /><Text>Security</Text></HStack></Tab>
             <Tab sx={TAB}><HStack spacing={2}><Icon as={FiBell}   /><Text>Preferences</Text></HStack></Tab>
-            <Tab sx={TAB}><HStack spacing={2}><Icon as={FiInfo}     /><Text>About</Text></HStack></Tab>
             {isAdmin && (
               <Tab sx={TAB}><HStack spacing={2}><Icon as={FiUsers}   /><Text>Users</Text></HStack></Tab>
             )}
@@ -1197,7 +1042,6 @@ export default function SettingsPage() {
           <TabPanel p={0}><ProfileTab  user={user} /></TabPanel>
           <TabPanel p={0}><SecurityTab /></TabPanel>
           <TabPanel p={0}><PreferencesTab /></TabPanel>
-          <TabPanel p={0}><AboutTab /></TabPanel>
           {isAdmin && <TabPanel p={0}><AdminTab /></TabPanel>}
         </TabPanels>
       </Tabs>
