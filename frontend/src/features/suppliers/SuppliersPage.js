@@ -951,8 +951,6 @@ export default function SuppliersPage() {
                   </Box>
                 )}
 
-                )}
-
               </VStack>
             )}
           </DrawerBody>

@@ -3,14 +3,14 @@ import re
 from datetime import timedelta
 
 import pyotp
-from django.conf import settings as cfg
-from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
-from django.core.mail import EmailMultiAlternatives
-from django.core.signing import BadSignature, SignatureExpired, dumps, loads
-from django.utils import timezone
-from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.conf import settings as cfg  # type: ignore
+from django.contrib.auth import get_user_model  # type: ignore
+from django.contrib.auth.tokens import PasswordResetTokenGenerator  # type: ignore
+from django.core.mail import EmailMultiAlternatives  # type: ignore
+from django.core.signing import BadSignature, SignatureExpired, dumps, loads  # type: ignore
+from django.utils import timezone  # type: ignore
+from django.utils.encoding import force_bytes, force_str  # type: ignore
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode  # type: ignore
 from rest_framework import status
 
 from rest_framework.permissions import AllowAny

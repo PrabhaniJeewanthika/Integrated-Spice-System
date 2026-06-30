@@ -109,7 +109,7 @@ ASGI_APPLICATION = "config.asgi.application"
 # Railway / any PaaS supplies DATABASE_URL; individual DB_* vars used locally.
 _DATABASE_URL = os.getenv("DATABASE_URL")
 if _DATABASE_URL and _HAS_DJ_DB_URL:
-    DATABASES = {"default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600)}
+    DATABASES = {"default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600)}  # type: ignore
 else:
     DATABASES = {
         "default": {

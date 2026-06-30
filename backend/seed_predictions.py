@@ -1,5 +1,5 @@
 import os
-import django
+import django  # type: ignore
 import random
 from decimal import Decimal
 
@@ -11,17 +11,17 @@ from apps.products.models import Product  # noqa: E402
 from apps.raw_materials.models import RawMaterial  # noqa: E402
 from apps.suppliers.models import Supplier  # noqa: E402
 from apps.predictions.models import DemandPrediction, SupplyPrediction  # noqa: E402
-from django.db.utils import IntegrityError  # noqa: E402
+from django.db.utils import IntegrityError  # noqa: E402  # type: ignore
 
 print("Seeding Predictions Data...")
 
 # Clear existing predictions
-DemandPrediction.objects.all().delete()
-SupplyPrediction.objects.all().delete()
+DemandPrediction.objects.all().delete()  # type: ignore
+SupplyPrediction.objects.all().delete()  # type: ignore
 
-products = list(Product.objects.all())
-materials = list(RawMaterial.objects.all())
-suppliers = list(Supplier.objects.all())
+products = list(Product.objects.all())  # type: ignore
+materials = list(RawMaterial.objects.all())  # type: ignore
+suppliers = list(Supplier.objects.all())  # type: ignore
 
 if not products or not materials:
     print("Error: No products or materials found. Run seed_spices.py first.")
@@ -51,7 +51,7 @@ for product in products:
             actual = max(10, predicted + random.randint(-50, 50))
             
         try:
-            dp = DemandPrediction.objects.create(
+            dp = DemandPrediction.objects.create(  # type: ignore
                 product=product,
                 year=year,
                 month=month,
@@ -81,7 +81,7 @@ for product in products:
                     
                     rec_supplier = random.choice(suppliers) if suppliers else None
                     
-                    SupplyPrediction.objects.create(
+                    SupplyPrediction.objects.create(  # type: ignore
                         demand_prediction=dp,
                         material=mat,
                         required_qty=required_qty,

@@ -1,5 +1,5 @@
 import os
-import django
+import django  # type: ignore
 
 # Setup Django environment
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
@@ -7,7 +7,7 @@ django.setup()
 
 from apps.raw_materials.models import RawMaterial  # noqa: E402
 from apps.products.models import Product  # noqa: E402
-from django.db.utils import IntegrityError  # noqa: E402
+from django.db.utils import IntegrityError  # noqa: E402  # type: ignore
 
 raw_materials_data = [
     {"id": "RM001", "name": "Dried Red Chillies", "category": "whole_spice", "unit": "kg"},
