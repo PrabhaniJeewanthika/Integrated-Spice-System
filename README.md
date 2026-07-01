@@ -45,40 +45,151 @@ This project was developed by the following undergraduate team:
 ## 💻 Getting Started (Local Development)
 
 ### Prerequisites
-*   Node.js (v16+)
-*   Python (3.9+)
-*   MySQL or PostgreSQL Database
+*   Node.js (v18+)
+*   Python (3.10+)
+*   PostgreSQL (v14+)
+*   Git
 
-### 1. Backend (Django API) Setup
+---
+
+### Step 1 — Clone the Repository
+
 ```bash
+git clone https://github.com/PrabhaniJeewanthika/Integrated-Spice-System.git
+cd Integrated-Spice-System
+```
+
+---
+
+### Step 2 — Backend Setup (Django)
+
+**Windows:**
+```powershell
 cd backend
+
+# Create virtual environment
 python -m venv .venv
-# Activate the virtual environment
-# Windows: .venv\Scripts\activate
-# Linux/Mac: source .venv/bin/activate
 
+# Activate virtual environment
+.venv\Scripts\activate
+
+# Install all dependencies
 pip install -r requirements.txt
-cp .env.example .env  # Update the .env file with your database credentials
 
+# Setup environment variables
+copy .env.example .env
+
+# Run database migrations
 python manage.py migrate
+
+# (Optional) Create admin user
+python manage.py createsuperuser
+
+# Start backend server
 python manage.py runserver
 ```
 
-### 2. Frontend (React UI) Setup
+**Mac / Linux:**
+```bash
+cd backend
+
+python3 -m venv .venv
+source .venv/bin/activate
+
+pip install -r requirements.txt
+
+cp .env.example .env
+
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+> Backend runs on `http://localhost:8000`
+
+---
+
+### Step 3 — Frontend Setup (React)
+
+Open a **new terminal**:
+
 ```bash
 cd frontend
+
+# Install all dependencies
 npm install
+
+# Start frontend dev server
 npm start
 ```
-*The frontend will run on `http://localhost:3000` by default.*
 
-### 3. AI Prediction Service (FastAPI) Setup
+> Frontend runs on `http://localhost:3000`
+
+---
+
+### Step 4 — (Optional) Seed Sample Data
+
 ```bash
-cd spice-ai-service
-python -m venv .venv
-# Activate the virtual environment
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+# Inside backend/ with venv activated:
+python manage.py seed_suppliers
+python manage.py seed_orders
+```
+
+---
+
+### Full Dependencies List
+
+**Backend (Python packages):**
+```
+Django==5.0.6
+djangorestframework==3.15.1
+djangorestframework-simplejwt==5.3.1
+django-cors-headers==4.3.1
+python-dotenv==1.0.1
+psycopg2-binary==2.9.9
+bcrypt==5.0.0
+pyotp==2.9.0
+gunicorn==22.0.0
+whitenoise==6.7.0
+dj-database-url==2.2.0
+celery==5.4.0
+redis==5.0.4
+scikit-learn>=1.4.2
+xgboost>=2.0.3
+lightgbm>=4.3.0
+prophet>=1.1.5
+pandas>=2.2.2
+numpy>=1.26.4
+joblib>=1.4.2
+statsmodels>=0.14.2
+plotly>=5.0.0
+google-generativeai==0.7.2
+Pillow>=10.3.0
+requests>=2.31.0
+```
+
+**Frontend (npm packages):**
+```
+react@18.3.1
+react-dom@18.3.1
+react-router-dom@6.26.0
+react-scripts@5.0.1
+@chakra-ui/react@2.8.2
+@emotion/react@11.11.4
+@emotion/styled@11.11.5
+framer-motion@11.3.0
+axios@1.17.0
+recharts@3.8.1
+react-icons@5.2.1
+react-hotkeys-hook@5.3.3
+html5-qrcode@2.3.8
+jsbarcode@3.12.3
+qrcode.react@4.2.0
+jspdf@4.2.1
+jspdf-autotable@5.0.8
+html2canvas@1.4.1
+file-saver@2.0.5
+xlsx@0.18.5
 ```
 
 ---
