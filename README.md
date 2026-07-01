@@ -117,39 +117,67 @@ integrated-spice-system/
 
 ### Backend (`backend/.env`)
 
-| Variable | Description | Required |
-|---|---|---|
-| `SECRET_KEY` | Django secret key — any long random string | Yes |
-| `DEBUG` | `True` for dev, `False` for production | Yes |
-| `ALLOWED_HOSTS` | Comma-separated hostnames | Yes |
-| `DB_NAME` | PostgreSQL database name | Yes |
-| `DB_USER` | PostgreSQL username | Yes |
-| `DB_PASSWORD` | PostgreSQL password | Yes |
-| `DB_HOST` | Database host (default: `localhost`) | Yes |
-| `DB_PORT` | Database port (default: `5432`) | Yes |
-| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins | Yes |
-| `FRONTEND_URL` | Frontend base URL for password reset emails | Yes |
-| `EMAIL_BACKEND` | `smtp.EmailBackend` to send real emails, `console.EmailBackend` for dev | Yes |
-| `EMAIL_HOST` | SMTP host (default: `smtp.gmail.com`) | Yes |
-| `EMAIL_PORT` | SMTP port (default: `587`) | Yes |
-| `EMAIL_USE_TLS` | Enable TLS (default: `True`) | Yes |
-| `EMAIL_HOST_USER` | Gmail address | Yes |
-| `EMAIL_HOST_PASSWORD` | Gmail App Password (not your Gmail login) | Yes |
-| `DEFAULT_FROM_EMAIL` | Display name + email for outgoing mail | Yes |
-| `NOTIFY_USER_ID` | Notify.lk user ID | Yes |
-| `NOTIFY_API_KEY` | Notify.lk API key | Yes |
-| `NOTIFY_SENDER_ID` | Notify.lk sender ID (default: `NotifyDEMO`) | Yes |
-| `NOTIFY_SERVER_URL` | Notify.lk API endpoint | Yes |
-| `GEMINI_API_KEY` | Google Gemini API key for AI forecasting (optional) | No |
-| `WEATHER_API_KEY` | OpenWeatherMap API key for weather predictions (optional) | No |
-| `CELERY_ALWAYS_EAGER` | `True` runs tasks synchronously without Redis (dev) | No |
-| `REDIS_URL` | Redis broker URL (required if Celery eager is off) | No |
+```env
+# ─────────────────────────────────────────────────────────────────────────────
+# ISOS Backend — Environment Variables
+# Copy this file to .env and fill in your local values.
+#   Windows : copy .env.example .env
+#   Mac/Linux: cp .env.example .env
+# .env is git-ignored — secrets are NEVER committed.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Django core
+DEBUG=True
+SECRET_KEY=change-me-to-any-long-random-string-for-local-dev
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# ── Database (PostgreSQL) ──────────────────────────────────────────────────────
+DB_NAME=spice_db
+DB_USER=postgres
+DB_PASSWORD=your_postgres_password_here
+DB_HOST=localhost
+DB_PORT=5432
+
+# ── CORS ──────────────────────────────────────────────────────────────────────
+CORS_ALLOWED_ORIGINS=http://localhost:3000
+
+# ── Frontend URL (used in password-reset emails) ──────────────────────────────
+FRONTEND_URL=http://localhost:3000
+
+# ── Email ─────────────────────────────────────────────────────────────────────
+# In dev, leave EMAIL_BACKEND as console — reset emails print to terminal.
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your_gmail@gmail.com
+EMAIL_HOST_PASSWORD=your_gmail_app_password
+DEFAULT_FROM_EMAIL=Paradise Spices <your_gmail@gmail.com>
+
+# ── SMS — Notify.lk ─────────────────────────────────────────────────────────────
+NOTIFY_USER_ID=your_notify_user_id
+NOTIFY_API_KEY=your_notify_api_key
+NOTIFY_SENDER_ID=NotifyDEMO
+NOTIFY_SERVER_URL=https://app.notify.lk/api/v1/send
+
+# ── AI Demand Forecasting — Google Gemini ─────────────────────────────────────
+# Leave blank to use EWMA-only predictions. Free key: https://aistudio.google.com
+GEMINI_API_KEY=
+
+# ── Weather — OpenWeatherMap ───────────────────────────────────────────────────
+# Free tier: 1,000 API calls/day  |  https://openweathermap.org/api
+WEATHER_API_KEY=
+
+# ── Celery / Redis ────────────────────────────────────────────────────────────
+CELERY_ALWAYS_EAGER=True
+REDIS_URL=redis://localhost:6379/0
+```
 
 ### Frontend (`frontend/.env`)
 
-| Variable | Description | Required |
-|---|---|---|
-| `GENERATE_SOURCEMAP` | Set to `false` to suppress source map warnings from third-party packages | No |
+```env
+GENERATE_SOURCEMAP=false
+```
 
 ---
 
