@@ -132,9 +132,10 @@ SECRET_KEY=change-me-to-any-long-random-string-for-local-dev
 ALLOWED_HOSTS=localhost,127.0.0.1
 
 # ── Database (PostgreSQL) ──────────────────────────────────────────────────────
+# If DB_NAME is left blank the project falls back to SQLite automatically.
 DB_NAME=spice_db
 DB_USER=postgres
-DB_PASSWORD=your_postgres_password_here
+DB_PASSWORD=Pja@049
 DB_HOST=localhost
 DB_PORT=5432
 
@@ -150,13 +151,14 @@ EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
 EMAIL_HOST=smtp.gmail.com
 EMAIL_PORT=587
 EMAIL_USE_TLS=True
-EMAIL_HOST_USER=your_gmail@gmail.com
-EMAIL_HOST_PASSWORD=your_gmail_app_password
-DEFAULT_FROM_EMAIL=Paradise Spices <your_gmail@gmail.com>
+EMAIL_HOST_USER=iitprojects028@gmail.com
+EMAIL_HOST_PASSWORD=bpot qfzg ubry txne
+DEFAULT_FROM_EMAIL=Paradise Spices <iitprojects028@gmail.com>
 
 # ── SMS — Notify.lk ─────────────────────────────────────────────────────────────
-NOTIFY_USER_ID=your_notify_user_id
-NOTIFY_API_KEY=your_notify_api_key
+# Leave blank in dev — SMS will be printed to terminal (not actually sent).
+NOTIFY_USER_ID=32190
+NOTIFY_API_KEY=Hc3zILbsxwoze2d0onBi
 NOTIFY_SENDER_ID=NotifyDEMO
 NOTIFY_SERVER_URL=https://app.notify.lk/api/v1/send
 
@@ -166,9 +168,11 @@ GEMINI_API_KEY=
 
 # ── Weather — OpenWeatherMap ───────────────────────────────────────────────────
 # Free tier: 1,000 API calls/day  |  https://openweathermap.org/api
+# Used for live temperature & rainfall in demand predictions.
 WEATHER_API_KEY=
 
 # ── Celery / Redis ────────────────────────────────────────────────────────────
+# Tasks run synchronously in dev when CELERY_ALWAYS_EAGER=True (no Redis needed).
 CELERY_ALWAYS_EAGER=True
 REDIS_URL=redis://localhost:6379/0
 ```
