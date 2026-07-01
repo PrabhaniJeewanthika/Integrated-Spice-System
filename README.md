@@ -111,5 +111,47 @@ integrated-spice-system/
 
 ---
 
+## ⚙️ Environment Variables
+
+> Copy `backend/.env.example` to `backend/.env` and fill in your values. Never commit `.env` files.
+
+### Backend (`backend/.env`)
+
+| Variable | Description | Required |
+|---|---|---|
+| `SECRET_KEY` | Django secret key — any long random string | Yes |
+| `DEBUG` | `True` for dev, `False` for production | Yes |
+| `ALLOWED_HOSTS` | Comma-separated hostnames | Yes |
+| `DB_NAME` | PostgreSQL database name | Yes |
+| `DB_USER` | PostgreSQL username | Yes |
+| `DB_PASSWORD` | PostgreSQL password | Yes |
+| `DB_HOST` | Database host (default: `localhost`) | Yes |
+| `DB_PORT` | Database port (default: `5432`) | Yes |
+| `CORS_ALLOWED_ORIGINS` | Allowed frontend origins | Yes |
+| `FRONTEND_URL` | Frontend base URL for password reset emails | Yes |
+| `EMAIL_BACKEND` | `smtp.EmailBackend` to send real emails, `console.EmailBackend` for dev | Yes |
+| `EMAIL_HOST` | SMTP host (default: `smtp.gmail.com`) | Yes |
+| `EMAIL_PORT` | SMTP port (default: `587`) | Yes |
+| `EMAIL_USE_TLS` | Enable TLS (default: `True`) | Yes |
+| `EMAIL_HOST_USER` | Gmail address | Yes |
+| `EMAIL_HOST_PASSWORD` | Gmail App Password (not your Gmail login) | Yes |
+| `DEFAULT_FROM_EMAIL` | Display name + email for outgoing mail | Yes |
+| `NOTIFY_USER_ID` | Notify.lk user ID | Yes |
+| `NOTIFY_API_KEY` | Notify.lk API key | Yes |
+| `NOTIFY_SENDER_ID` | Notify.lk sender ID (default: `NotifyDEMO`) | Yes |
+| `NOTIFY_SERVER_URL` | Notify.lk API endpoint | Yes |
+| `GEMINI_API_KEY` | Google Gemini API key for AI forecasting (optional) | No |
+| `WEATHER_API_KEY` | OpenWeatherMap API key for weather predictions (optional) | No |
+| `CELERY_ALWAYS_EAGER` | `True` runs tasks synchronously without Redis (dev) | No |
+| `REDIS_URL` | Redis broker URL (required if Celery eager is off) | No |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Description | Required |
+|---|---|---|
+| `GENERATE_SOURCEMAP` | Set to `false` to suppress source map warnings from third-party packages | No |
+
+---
+
 ## 📝 License & Academic Honesty
 This project is submitted as an academic requirement for the Uva Wellassa University of Sri Lanka. All source code is the original work of the specified team members.
