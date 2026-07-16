@@ -8,13 +8,122 @@ This system streamlines the entire lifecycle of spice production, from raw mater
 
 ## 👥 Team Members & Contributions
 
-This project was developed by the following undergraduate team:
+This project was developed by the following undergraduate team from Uva Wellassa University of Sri Lanka.
 
-| Name | Student ID | Email | Key Responsibilities |
-| :--- | :--- | :--- | :--- |
-| **K. N. P. J. Ananda** | UWU/IIT/22/049 | iit22049@std.uwu.ac.lk | Architecture, Dashboard, ML Demand/Supply Predictions (FastAPI), RBAC, JWT Auth, Settings, Deployment (Docker) |
-| **U. H. D. K. Amarasena** | UWU/IIT/22/068 | iit22068@std.uwu.ac.lk | Raw Materials, Inventory, Production Batching, Barcodes, Reports (PDF/CSV), SMS Notifications |
-| **D. M. A. M. Senevirathne**| UWU/IIT/22/071 | iit22071@std.uwu.ac.lk | Product & Recipe (BOM) Management, Supplier Evaluation/Ranking, Order Fulfillment, Purchase Management |
+---
+
+### K. N. P. J. Ananda — `UWU/IIT/22/049`
+📧 iit22049@std.uwu.ac.lk
+
+**Modules:** Dashboard · Demand & Supply Predictions · Notifications · Settings · JWT Auth · RBAC · ML Model Development · Celery Tasks · System Architecture · Deployment
+
+**Backend Files:**
+```
+backend/apps/accounts/          → JWT Auth, RBAC, User Management
+backend/apps/predictions/       → ML Demand/Supply Prediction APIs
+backend/apps/notifications/     → Notification Center, Services
+backend/apps/backup/            → System Backup Service
+backend/config/                 → Django Settings & URL Configuration
+backend/ml_models/              → Trained ML Model Files
+backend/.env.example            → Environment Configuration Template
+backend/Dockerfile              → Docker Container Setup
+```
+
+**Frontend Files:**
+```
+frontend/src/pages/Dashboard.js                        → Main Dashboard
+frontend/src/pages/SignIn.js                           → Login Page
+frontend/src/pages/ForgotPasswordPage.js               → Password Reset
+frontend/src/pages/ResetPasswordPage.js                → Reset Flow
+frontend/src/pages/RegisterPage.js                     → User Registration
+frontend/src/features/predictions/PredictionsPage.js   → Demand Predictions UI
+frontend/src/features/predictions/MLPlanningPage.js    → ML Planning UI
+frontend/src/features/supply/SupplyPredictionPage.js   → Supply Prediction UI
+frontend/src/features/notifications/NotificationsPage.js → Notifications UI
+frontend/src/features/notifications/NotificationCenterPage.js → Notification Center
+frontend/src/features/settings/SettingsPage.js         → System Settings
+frontend/src/features/users/UserManagementPage.js      → User Management
+frontend/src/features/analytics/AnalyticsPage.js       → Analytics Dashboard
+frontend/src/features/backup/BackupPage.js             → Backup Management
+frontend/src/context/AuthContext.js                    → Auth Context & JWT
+frontend/src/routes/ProtectedRoute.js                  → Route Guard (RBAC)
+frontend/src/layouts/DashboardLayout.js                → Main Layout
+frontend/src/theme/index.js                            → Chakra UI Theme
+frontend/src/api/client.js                             → Axios API Client
+frontend/src/components/                               → Shared UI Components
+```
+
+**ML & AI Files:**
+```
+backend/ml/                     → ML Training Pipeline
+backend/apps/predictions/services.py  → Prediction Service (LightGBM, EWMA)
+backend/apps/predictions/ai_service.py → Gemini AI Integration
+spice-ai-service/               → FastAPI AI Microservice
+train_models.py                 → Model Training Script
+generate_dataset.py             → Dataset Generation
+```
+
+---
+
+### U. H. D. K. Amarasena — `UWU/IIT/22/068`
+📧 iit22068@std.uwu.ac.lk
+
+**Modules:** Raw Materials · Inventory · Production · Barcodes · Reports (PDF/CSV) · SMS Notifications
+
+**Backend Files:**
+```
+backend/apps/raw_materials/     → Raw Material CRUD, Stock Control
+backend/apps/production/        → Production Batches, Quality Checks
+backend/apps/barcodes/          → Barcode Generation & Management
+backend/apps/reports/           → Report Generation, Analytics Views
+backend/apps/notifications/sms.py        → SMS Sending via Notify.lk
+backend/apps/notifications/services.py  → Notification Services
+backend/apps/raw_materials/management/commands/seed_inventory.py → Inventory Seed
+backend/apps/raw_materials/management/commands/seed_bom.py       → BOM Seed
+```
+
+**Frontend Files:**
+```
+frontend/src/features/rawMaterials/RawMaterialsPage.js  → Raw Materials UI
+frontend/src/features/production/ProductionPage.js      → Production Management UI
+frontend/src/features/barcodes/BarcodesPage.js          → Barcode UI
+frontend/src/features/reports/ReportsPage.js            → Reports UI (PDF/CSV)
+frontend/src/features/notifications/SMSPage.js          → SMS Management UI
+frontend/src/api/rawMaterials.js                        → Raw Materials API calls
+frontend/src/api/production.js                          → Production API calls
+frontend/src/api/reports.js                             → Reports API calls
+frontend/src/api/barcodes.js                            → Barcodes API calls
+```
+
+---
+
+### D. M. A. M. Senevirathne — `UWU/IIT/22/071`
+📧 iit22071@std.uwu.ac.lk
+
+**Modules:** Suppliers · Products · Orders · Purchases · Supplier Ranking · BOM/Recipe · Procurement
+
+**Backend Files:**
+```
+backend/apps/suppliers/         → Supplier CRUD, Ranking, Evaluation
+backend/apps/suppliers/services.py  → Supplier Scoring Logic
+backend/apps/products/          → Product & Recipe (BOM) Management
+backend/apps/orders/            → Order Management, Fulfillment
+backend/apps/purchases/         → Purchase Orders, Procurement
+backend/apps/suppliers/management/commands/seed_suppliers.py → Supplier Seed
+backend/apps/orders/management/commands/seed_orders.py       → Order Seed
+```
+
+**Frontend Files:**
+```
+frontend/src/features/suppliers/SuppliersPage.js              → Suppliers UI
+frontend/src/features/products/ProductsPage.js                → Products UI
+frontend/src/features/orders/OrdersPage.js                    → Orders UI
+frontend/src/features/supply/SupplierRecommendationPage.js    → Supplier Ranking UI
+frontend/src/api/suppliers.js                                 → Suppliers API calls
+frontend/src/api/products.js                                  → Products API calls
+frontend/src/api/orders.js                                    → Orders API calls
+frontend/src/api/purchases.js                                 → Purchases API calls
+```
 
 ---
 

@@ -350,7 +350,7 @@ function WelcomeBanner({ user }) {
           </Text>
           <Text fontSize={{ base: "xl", md: "2xl" }} fontWeight="800"
             letterSpacing="-0.5px" lineHeight="1.15">
-            {greeting}, {user.name.split(" ")[0]}
+            {greeting}, {(user.name || user.username || "").split(" ")[0]}
           </Text>
           <Text fontSize="13px" color="rgba(255,255,255,0.5)" mt={1.5} letterSpacing="-0.1px">
             Paradise Spices &amp; Herbs · Integrated Operations System

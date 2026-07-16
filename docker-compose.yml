@@ -101,4 +101,5 @@ services:
 volumes:
   postgres_data:
   media_files:
+  
   static_files:

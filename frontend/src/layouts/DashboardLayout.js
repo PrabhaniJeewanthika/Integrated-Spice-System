@@ -500,8 +500,6 @@ export default function DashboardLayout() {
   const bellBorderColor = useColorModeValue("white", "#1E293B");
   const logoutHoverBg = useColorModeValue("#FDEAEA", "rgba(239, 68, 68, 0.15)");
 
-  const navItems = getNavForRole(user.role);
-
   const [now, setNow] = useState(new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
@@ -520,6 +518,11 @@ export default function DashboardLayout() {
     const id = setInterval(fetchNotifs, 60_000);
     return () => clearInterval(id);
   }, []);
+
+  // Guard: hooks must be called before early returns, so we null-check here
+  if (!user) return null;
+
+  const navItems = getNavForRole(user.role);
 
   const handleLogout = () => {
     logout();
@@ -619,7 +622,7 @@ export default function DashboardLayout() {
                 letterSpacing="-0.1px"
                 noOfLines={1}
               >
-                {getGreeting(now.getHours())}, {user.name.split(" ")[0]}
+                {getGreeting(now.getHours())}, {(user.name || user.username || "").split(" ")[0]}
               </Text>
             </Flex>
             <Text

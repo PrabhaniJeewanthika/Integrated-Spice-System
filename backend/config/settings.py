@@ -104,17 +104,26 @@ ASGI_APPLICATION = "config.asgi.application"
 
 # ---------------------------------------------------------------------------
 # Database
-# Strictly uses PostgreSQL for this project.
+# Uses PostgreSQL by default, falls back to SQLite if DB_NAME is left blank/not set.
 # ---------------------------------------------------------------------------
 # Railway / any PaaS supplies DATABASE_URL; individual DB_* vars used locally.
 _DATABASE_URL = os.getenv("DATABASE_URL")
+_DB_NAME = (os.getenv("DB_NAME") or "").strip()
+
 if _DATABASE_URL and _HAS_DJ_DB_URL:
     DATABASES = {"default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600)}  # type: ignore
+elif not _DB_NAME:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": os.getenv("DB_NAME", "spice_db"),
+            "NAME": _DB_NAME,
             "USER": os.getenv("DB_USER", "postgres"),
             "PASSWORD": os.getenv("DB_PASSWORD", "your_postgres_password_here"),
             "HOST": os.getenv("DB_HOST", "localhost"),
@@ -265,15 +274,15 @@ IDEAMART_SERVER_URL = os.getenv("IDEAMART_SERVER_URL", "https://api.ideamart.io/
 # ---------------------------------------------------------------------------
 # Email — Gmail SMTP (set credentials in .env; falls back to console in dev)
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND       = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
-EMAIL_FILE_PATH     = os.getenv("EMAIL_FILE_PATH", os.path.join(BASE_DIR, "emails"))
-EMAIL_HOST          = os.getenv("EMAIL_HOST", "smtp.gmail.com")
-EMAIL_PORT          = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_BACKEND       = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend").strip()
+EMAIL_FILE_PATH     = os.getenv("EMAIL_FILE_PATH", os.path.join(BASE_DIR, "emails")).strip()
+EMAIL_HOST          = os.getenv("EMAIL_HOST", "smtp.gmail.com").strip()
+EMAIL_PORT          = int(os.getenv("EMAIL_PORT", "587").strip())
 EMAIL_USE_TLS       = env_bool("EMAIL_USE_TLS", "True")
-EMAIL_HOST_USER     = os.getenv("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL  = os.getenv("DEFAULT_FROM_EMAIL", "Paradise Spices <noreply@paradisespices.lk>")
+EMAIL_HOST_USER     = os.getenv("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
+DEFAULT_FROM_EMAIL  = os.getenv("DEFAULT_FROM_EMAIL", "Paradise Spices <noreply@paradisespices.lk>").strip()
 
 # Frontend base URL — used to build password-reset links in emails
-FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").strip()
 
