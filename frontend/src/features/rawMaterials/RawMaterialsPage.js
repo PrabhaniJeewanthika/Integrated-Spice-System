@@ -418,7 +418,10 @@ export default function RawMaterialsPage() {
 
   function handleBarcodeScan(code) {
     const matched = materials.find(
-      (m) => m.name.toLowerCase().includes(code.toLowerCase()) || m.id.toString() === code
+      (m) =>
+        (m.barcode && m.barcode.toLowerCase() === code.toLowerCase()) ||
+        m.name.toLowerCase().includes(code.toLowerCase()) ||
+        m.id.toString() === code
     );
     if (matched) {
       toast({ title: `Scanned: ${matched.name}`, status: "info", duration: 2000 });
