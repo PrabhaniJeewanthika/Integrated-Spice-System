@@ -207,9 +207,27 @@ function BarcodeScannerWidget({ onDetected, isActive }) {
   useEffect(() => { callbackRef.current = onDetected; });
 
   useEffect(() => {
+    const clearScanner = async (scannerInstance) => {
+      if (!scannerInstance) return;
+      try {
+        if (typeof scannerInstance.getState === "function") {
+          const state = scannerInstance.getState();
+          if (state === 2 || state === 3) { // 2 = SCANNING, 3 = PAUSED
+            await scannerInstance.clear();
+          }
+        } else {
+          await scannerInstance.clear();
+        }
+      } catch (err) {
+        console.warn("Failed to clear scanner gracefully:", err);
+      }
+    };
+
     if (!isActive) {
-      instanceRef.current?.clear().catch(() => {});
-      instanceRef.current = null;
+      if (instanceRef.current) {
+        clearScanner(instanceRef.current);
+        instanceRef.current = null;
+      }
       return;
     }
 
@@ -242,8 +260,10 @@ function BarcodeScannerWidget({ onDetected, isActive }) {
 
     instanceRef.current = scanner;
     return () => {
-      scanner.clear().catch(() => {});
-      instanceRef.current = null;
+      clearScanner(scanner);
+      if (instanceRef.current === scanner) {
+        instanceRef.current = null;
+      }
     };
   }, [isActive]);
 

@@ -35,7 +35,9 @@ export default function BarcodeScanner({ isOpen, onClose, onScan, title = "Scan 
         (decodedText) => {
           onScan(decodedText);
           // Stop automatically after first scan
-          html5QrCode.stop().catch(() => {});
+          if (html5QrCode && html5QrCode.isScanning) {
+            html5QrCode.stop().catch(() => {});
+          }
           onClose();
         },
         () => { /* scan errors — ignore */ }
@@ -46,7 +48,13 @@ export default function BarcodeScanner({ isOpen, onClose, onScan, title = "Scan 
 
     return () => {
       if (scannerRef.current) {
-        scannerRef.current.stop().catch(() => {});
+        try {
+          if (scannerRef.current.isScanning) {
+            scannerRef.current.stop().catch(() => {});
+          }
+        } catch (err) {
+          console.warn("Failed to stop scanner in cleanup:", err);
+        }
         scannerRef.current = null;
       }
     };
@@ -54,7 +62,13 @@ export default function BarcodeScanner({ isOpen, onClose, onScan, title = "Scan 
 
   function handleClose() {
     if (scannerRef.current) {
-      scannerRef.current.stop().catch(() => {});
+      try {
+        if (scannerRef.current.isScanning) {
+          scannerRef.current.stop().catch(() => {});
+        }
+      } catch (err) {
+        console.warn("Failed to stop scanner in handleClose:", err);
+      }
       scannerRef.current = null;
     }
     onClose();
