@@ -35,7 +35,8 @@
   },
   "eslint.workingDirectories": ["frontend"],
   "python.analysis.extraPaths": [
-    "${workspaceFolder}/backend"
+    "${workspaceFolder}/backend",
+    "${workspaceFolder}/backend/.venv/Lib/site-packages"
   ],
   "python-envs.defaultEnvManager": "ms-python.python:system",
   "pyrefly.pythonInterpreter": "${workspaceFolder}/backend/.venv/Scripts/python.exe"
