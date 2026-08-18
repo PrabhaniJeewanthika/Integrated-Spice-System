@@ -47,11 +47,8 @@ import { GiHotSpices } from "react-icons/gi";
 import { useAuth } from "../context/AuthContext";
 import { getNavForRole, NAV_ITEMS } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
-
 const SIDEBAR_W = "260px";
 const TOPBAR_H = "62px";
-
-// ── Breadcrumb bar ───────────────────────────────────────────────────────────
 function BreadcrumbBar() {
   const location = useLocation();
   const bg = useColorModeValue("#F8FAFC", "#0F172A");
@@ -59,17 +56,13 @@ function BreadcrumbBar() {
   const muted = useColorModeValue("#6B7280", "#94A3B8");
   const active = useColorModeValue("#204491", "#F8FAFC");
   const hover = useColorModeValue("#75B841", "#4ADE80");
-
   const current = NAV_ITEMS.find((item) => item.path === location.pathname);
-
   const crumbs = [
     { label: "Home", path: "/dashboard", icon: FiHome },
     ...(current && current.group ? [{ label: current.group, path: null }] : []),
     ...(current ? [{ label: current.label, path: current.path }] : []),
   ];
-
   if (!current) return null;
-
   return (
     <Box
       bg={bg}
@@ -122,13 +115,11 @@ function BreadcrumbBar() {
     </Box>
   );
 }
-
 function getGreeting(hour) {
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";
 }
-
 function formatClock(d) {
   let h = d.getHours(),
     m = d.getMinutes(),
@@ -137,7 +128,6 @@ function formatClock(d) {
   h = h % 12 || 12;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")} ${ampm}`;
 }
-
 function formatDate(d) {
   return d.toLocaleDateString("en-US", {
     weekday: "long",
@@ -146,19 +136,15 @@ function formatDate(d) {
     day: "numeric",
   });
 }
-
 const notifPulse = keyframes`
   0%   { box-shadow: 0 0 0 0 rgba(239,68,68,.7); }
   70%  { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
   100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
 `;
-
 const onlinePulse = keyframes`
   0%, 100% { opacity: 1; }
   50%       { opacity: 0.5; }
 `;
-
-// ── Sidebar nav item ─────────────────────────────────────────────────────────
 function NavItem({ item, onNavigate, unreadCount }) {
   const showBadge = item.path === "/notifications" && unreadCount > 0;
   const activeBg = useColorModeValue("white", "rgba(255,255,255,0.1)");
@@ -166,7 +152,6 @@ function NavItem({ item, onNavigate, unreadCount }) {
   const hoverBg = useColorModeValue("rgba(0,0,0,0.04)", "rgba(255,255,255,0.06)");
   const textColor = useColorModeValue("#475569", "#94A3B8");
   const hoverColor = useColorModeValue("#111827", "#F8FAFC");
-  
   return (
     <Box
       as={NavLink}
@@ -249,14 +234,11 @@ function NavItem({ item, onNavigate, unreadCount }) {
     </Box>
   );
 }
-
-// ── Sidebar content ──────────────────────────────────────────────────────────
 function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
   const bg = useColorModeValue("#F8FAFC", "#0F172A");
   const border = useColorModeValue("#D1D5DB", "#1E293B");
   const groupLabelColor = useColorModeValue("#6B7280", "#94A3B8");
   const userStripBg = useColorModeValue("white", "#1E293B");
-  
   const groups = [];
   let current = "__INIT__";
   for (const item of navItems) {
@@ -266,10 +248,9 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
     }
     groups[groups.length - 1].items.push(item);
   }
-
   return (
     <Flex direction="column" h="full" bg={bg} overflow="hidden" borderRight="1px solid" borderColor={border}>
-      {/* ── Logo header ─────────────────────────────────────────── */}
+      {}
       <Flex
         align="center"
         gap={3}
@@ -277,7 +258,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
         py={5}
         flexShrink={0}
       >
-        {/* Logo */}
+        {}
         <Box
           display="flex"
           alignItems="center"
@@ -292,7 +273,6 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
             fallback={<Icon as={GiHotSpices} boxSize="40px" color="#204491" />}
           />
         </Box>
-
         <Box minW={0}>
           <Text
             fontWeight="800"
@@ -314,8 +294,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           </Text>
         </Box>
       </Flex>
-
-      {/* ── Navigation ──────────────────────────────────────────── */}
+      {}
       <VStack
         align="stretch"
         spacing={0}
@@ -356,8 +335,7 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
           </Box>
         ))}
       </VStack>
-
-      {/* ── User strip ───────────────────────────────────────────── */}
+      {}
       <Box
         p={4}
         flexShrink={0}
@@ -417,13 +395,10 @@ function SidebarContent({ navItems, user, onNavigate, unreadCount }) {
     </Flex>
   );
 }
-
-// ── Footer ───────────────────────────────────────────────────────────────────
 function Footer() {
   const bg = useColorModeValue("white", "#111827");
   const muted = useColorModeValue("#6B7280", "#6B7280");
   const copy = useColorModeValue("#B0BEC5", "#475569");
-
   return (
     <Box
       as="footer"
@@ -431,7 +406,6 @@ function Footer() {
       flexShrink={0}
       position="relative"
       overflow="hidden"
-      /* 3-colour spice gradient top border */
       borderTop="3px solid transparent"
       sx={{
         borderImage:
@@ -439,7 +413,7 @@ function Footer() {
       }}
     >
       <Flex align="center" px={6} py={3} gap={4}>
-        {/* Left — tagline */}
+        {}
         <Flex align="center" gap={2} flex="1" minW={0}>
           <Text fontSize="18px" lineHeight="1" flexShrink={0}>
             🌿
@@ -469,8 +443,6 @@ function Footer() {
     </Box>
   );
 }
-
-// ── Main layout ──────────────────────────────────────────────────────────────
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -479,7 +451,6 @@ export default function DashboardLayout() {
   const [unread, setUnread] = useState(0);
   const [notifsList, setNotifsList] = useState([]);
   const { colorMode, toggleColorMode } = useColorMode();
-
   const mainBg = useColorModeValue("#F4F7F4", "#0B1120");
   const topbarBg = useColorModeValue("rgba(255, 255, 255, 0.8)", "rgba(15, 23, 42, 0.8)");
   const topbarBorder = useColorModeValue("#D1D5DB", "#1E293B");
@@ -499,13 +470,11 @@ export default function DashboardLayout() {
   const notifHoverBg = useColorModeValue("orange.50", "#334155");
   const bellBorderColor = useColorModeValue("white", "#1E293B");
   const logoutHoverBg = useColorModeValue("#FDEAEA", "rgba(239, 68, 68, 0.15)");
-
   const [now, setNow] = useState(new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
-
   useEffect(() => {
     async function fetchNotifs() {
       try {
@@ -518,26 +487,20 @@ export default function DashboardLayout() {
     const id = setInterval(fetchNotifs, 60_000);
     return () => clearInterval(id);
   }, []);
-
-  // Guard: hooks must be called before early returns, so we null-check here
   if (!user) return null;
-
   const navItems = getNavForRole(user.role);
-
   const handleLogout = () => {
     logout();
     navigate("/signin", { replace: true });
   };
-
   const roleInfo = {
     Admin: { scheme: "green", label: "Admin" },
     "Production Staff": { scheme: "blue", label: "Staff" },
     "Order Manager": { scheme: "orange", label: "Manager" },
   }[user.role] || { scheme: "green", label: user.role };
-
   return (
     <Flex minH="100vh" bg={mainBg}>
-      {/* ── Desktop Sidebar ──────────────────────────────────────────── */}
+      {}
       {isDesktop && (
         <Box
           as="aside"
@@ -557,8 +520,7 @@ export default function DashboardLayout() {
           />
         </Box>
       )}
-
-      {/* ── Mobile Drawer ────────────────────────────────────────────── */}
+      {}
       <Drawer isOpen={isOpen} placement="left" onClose={onClose}>
         <DrawerOverlay backdropFilter="blur(8px)" bg="blackAlpha.600" />
         <DrawerContent maxW={SIDEBAR_W} p={0} shadow="none">
@@ -570,10 +532,9 @@ export default function DashboardLayout() {
           />
         </DrawerContent>
       </Drawer>
-
-      {/* ── Main Area ────────────────────────────────────────────────── */}
+      {}
       <Flex direction="column" flex="1" minW={0} ml={isDesktop ? SIDEBAR_W : 0}>
-        {/* ── Topbar ─────────────────────────────────────────────────── */}
+        {}
         <Flex
           as="header"
           h={TOPBAR_H}
@@ -601,8 +562,7 @@ export default function DashboardLayout() {
               _hover={{ bg: hoverBg }}
             />
           )}
-
-          {/* Clock & greeting */}
+          {}
           <Box flex="1" minW={0}>
             <Flex align="baseline" gap={2} wrap="nowrap">
               <Text
@@ -635,9 +595,8 @@ export default function DashboardLayout() {
               {formatDate(now)}
             </Text>
           </Box>
-
           <HStack spacing={1}>
-            {/* Theme toggle */}
+            {}
             <Tooltip
               label={colorMode === "light" ? "Dark mode" : "Light mode"}
               hasArrow
@@ -655,8 +614,7 @@ export default function DashboardLayout() {
                 transition="all 0.15s"
               />
             </Tooltip>
-
-            {/* Bell Dropdown */}
+            {}
             <Menu placement="bottom-end" closeOnSelect>
               <Box position="relative" display="inline-block">
                 <Tooltip
@@ -696,7 +654,6 @@ export default function DashboardLayout() {
                   />
                 )}
               </Box>
-
               <MenuList
                 bg={menuBg}
                 border="1px solid"
@@ -718,7 +675,6 @@ export default function DashboardLayout() {
                   )}
                 </Flex>
                 <Box w="100%" h="1px" bg={menuBorder} my={1} />
-                
                 {notifsList.length === 0 ? (
                   <Text px={4} py={6} fontSize="13px" color={subtitleColor} textAlign="center">
                     No recent notifications.
@@ -746,7 +702,6 @@ export default function DashboardLayout() {
                     ))}
                   </VStack>
                 )}
-                
                 <Box w="100%" h="1px" bg={menuBorder} my={1} />
                 <MenuItem
                   onClick={() => navigate("/notifications")}
@@ -760,11 +715,9 @@ export default function DashboardLayout() {
                 </MenuItem>
               </MenuList>
             </Menu>
-
-            {/* Separator */}
+            {}
             <Box w="1px" h="20px" bg={dividerColor} mx={1} />
-
-            {/* User dropdown */}
+            {}
             <Menu placement="bottom-end" closeOnSelect>
               <MenuButton as={Box} cursor="pointer" borderRadius="10px">
                 <HStack
@@ -813,7 +766,6 @@ export default function DashboardLayout() {
                   />
                 </HStack>
               </MenuButton>
-
               <MenuList
                 bg={menuBg}
                 border="1px solid"
@@ -868,7 +820,6 @@ export default function DashboardLayout() {
                     {roleInfo.label}
                   </Badge>
                 </Box>
-
                 <MenuItem
                   icon={<FiUser size="13px" />}
                   fontSize="13.5px"
@@ -919,18 +870,15 @@ export default function DashboardLayout() {
             </Menu>
           </HStack>
         </Flex>
-
-        {/* ── Breadcrumb ─────────────────────────────────────────────── */}
+        {}
         <BreadcrumbBar />
-
-        {/* ── Page content ───────────────────────────────────────────── */}
+        {}
         <Box as="main" flex="1" p={{ base: 4, md: 6 }} overflowX="hidden">
           <Outlet />
         </Box>
-
-        {/* ── Footer ─────────────────────────────────────────────────── */}
+        {}
         <Footer />
       </Flex>
     </Flex>
   );
-}
+}

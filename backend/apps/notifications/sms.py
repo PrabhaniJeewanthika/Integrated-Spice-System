@@ -13,54 +13,45 @@ CONTACT = "+94112345678 | orders@paradisespices.lk"
 
 
 def send_sms(to: str, body: str) -> tuple[bool, str]:
-    user_id = os.getenv("NOTIFY_USER_ID", "")
-    api_key = os.getenv("NOTIFY_API_KEY", "")
-    sender_id = os.getenv("NOTIFY_SENDER_ID", "NotifyDEMO")
-    server_url = os.getenv("NOTIFY_SERVER_URL", "https://app.notify.lk/api/v1/send")
+    app_id = os.getenv("IDEAMART_APP_ID", "")
+    password = os.getenv("IDEAMART_PASSWORD", "")
+    server_url = os.getenv("IDEAMART_SERVER_URL", "https://api.ideamart.io/sms/send")
 
-    if not all([user_id, api_key]):
+    if not all([app_id, password]):
         logger.info("[SMS-CONSOLE] To: %s | %s", to, body)
         print(f"\n[SMS SIMULATION]\nTo : {to}\nMsg: {body}\n")
         return True, ""
 
     try:
-        # Notify.lk expects the number to start with country code (e.g., 94) and no '+'
-        to = to.replace("tel:", "").replace("+", "")
+        # IdeaMart expects the number to start with country code (e.g., 94) and no '+'
+        to = to.replace("+", "")
         if to.startswith("07"):
             to = "94" + to[1:]
+        
+        destination = f"tel:{to}"
 
         payload = {
-            "user_id": user_id,
-            "api_key": api_key,
-            "sender_id": sender_id,
-            "to": to,
+            "applicationId": app_id,
+            "password": password,
+            "destinationAddresses": [destination],
             "message": body
         }
 
-        # Notify.lk API uses form data (data=payload)
-        response = requests.post(server_url, data=payload, timeout=10)
+        # IdeaMart API uses JSON format
+        headers = {'Content-Type': 'application/json'}
+        response = requests.post(server_url, json=payload, headers=headers, timeout=10)
 
-        if response.status_code == 200:
-            data = response.json()
-            if data.get("status") == "success":
-                logger.info("SMS sent to %s via Notify.lk", to)
-                return True, ""
-            else:
-                err = data.get("errors", "Unknown API error")
-                if isinstance(err, list):
-                    err = ", ".join(err)
-                logger.error("Notify.lk Error Response: %s", data)
-                return False, str(err)
+        data = response.json()
+        
+        # S1000 is the success code for IdeaMart
+        if data.get("statusCode") == "S1000":
+            logger.info("SMS sent to %s via IdeaMart", destination)
+            return True, ""
         else:
-            try:
-                data = response.json()
-                err = data.get("errors", response.text)
-                if isinstance(err, list):
-                    err = ", ".join(err)
-            except:
-                err = response.text
-            logger.error("Notify.lk HTTP Error %s: %s", response.status_code, response.text)
+            err = data.get("statusDetail", "Unknown IdeaMart API error")
+            logger.error("IdeaMart Error Response: %s", data)
             return False, str(err)
+            
     except Exception as exc:
         logger.error("SMS failed to %s: %s", to, exc)
         return False, str(exc)
