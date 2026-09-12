@@ -18,7 +18,6 @@ import {
 } from "react-icons/fi";
 import { rawMaterialsApi } from "../../api/rawMaterials";
 import { productsApi } from "../../api/products";
-import BarcodeScanner from "../../components/BarcodeScanner";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
 import ConfirmDialog from "../../components/ConfirmDialog";
@@ -1395,9 +1394,6 @@ export default function RawMaterialsPage() {
         </AlertDialogOverlay>
       </AlertDialog>
 
-      {/* ── Barcode Scanner ─────────────────────────────────────────── */}
-      <BarcodeScanner isOpen={scannerOpen} onClose={() => setScannerOpen(false)}
-        onScan={handleBarcodeScan} title="Scan Raw Material Barcode" />
 
       {/* ── Confirm Dialog ───────────────────────────────────────────── */}
       <ConfirmDialog

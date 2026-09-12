@@ -21,7 +21,6 @@ import SMSPage from "./features/notifications/SMSPage";
 import SettingsPage from "./features/settings/SettingsPage";
 import MLPlanningPage from "./features/predictions/MLPlanningPage";
 
-import BarcodesPage from "./features/barcodes/BarcodesPage";
 import AnalyticsPage from "./features/analytics/AnalyticsPage";
 import UserManagementPage from "./features/users/UserManagementPage";
 import useGlobalArrowNavigation from "./hooks/useArrowNavigation";
@@ -71,11 +70,6 @@ export default function App() {
           <Route path="/products"      element={
             <ProtectedRoute roles={["Admin", "Production Staff"]}>
               <ProductsPage />
-            </ProtectedRoute>
-          } />
-          <Route path="/barcodes"      element={
-            <ProtectedRoute roles={["Admin", "Production Staff"]}>
-              <BarcodesPage />
             </ProtectedRoute>
           } />
           <Route path="/suppliers"     element={

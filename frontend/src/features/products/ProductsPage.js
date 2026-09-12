@@ -28,7 +28,6 @@ import { rawMaterialsApi } from "../../api/rawMaterials";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
 import ConfirmDialog from "../../components/ConfirmDialog";
-import BarcodeScanner from "../../components/BarcodeScanner";
 
 function drfError(err, fallback = "Something went wrong.") {
   const d = err?.response?.data;
@@ -1414,13 +1413,6 @@ export default function ProductsPage() {
         isLoading={saving}
       />
 
-      {/* ── Barcode Scanner ─────────────────────────────────────────── */}
-      <BarcodeScanner
-        isOpen={scannerOpen}
-        onClose={() => setScannerOpen(false)}
-        onScan={(code) => setForm((f) => ({ ...f, barcode: code }))}
-        title="Scan Product Barcode"
-      />
 
     </VStack>
   );

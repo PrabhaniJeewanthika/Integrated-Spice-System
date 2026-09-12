@@ -51,13 +51,7 @@ export const NAV_ITEMS = [
     roles: ["Admin", "Production Staff", "Order Manager"],
   },
 
-  {
-    label: "Barcodes",
-    path: "/barcodes",
-    icon: FiZap,
-    group: "Operations",
-    roles: ["Admin", "Production Staff"],
-  },
+
 
   // ── Commerce ──────────────────────────────────────────────────────────────
   {

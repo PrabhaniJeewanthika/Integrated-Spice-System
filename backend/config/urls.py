@@ -24,5 +24,4 @@ urlpatterns = [
     path("api/predictions/",   include("apps.predictions.urls")),
     path("api/reports/",       include("apps.reports.urls")),
     path("api/notifications/", include("apps.notifications.urls")),
-    path("api/barcodes/",      include("apps.barcodes.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

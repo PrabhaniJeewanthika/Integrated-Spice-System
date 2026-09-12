@@ -32,7 +32,7 @@ class RawMaterialSerializer(serializers.ModelSerializer):
     class Meta:
         model = RawMaterial
         fields = [
-            "id", "name", "barcode", "unit", "category", "category_display",
+            "id", "name", "unit", "category", "category_display",
             "description", "image", "image_url",
             "current_stock", "reorder_level", "safety_stock",
             "expiry_date", "is_low_stock", "is_safety_stock_breach",
