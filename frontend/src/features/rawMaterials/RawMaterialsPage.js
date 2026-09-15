@@ -191,6 +191,7 @@ export default function RawMaterialsPage() {
   const [loadingHistory,  setLoadingHistory]  = useState(false);
   const [allMovements,    setAllMovements]    = useState([]);
   const [loadingTxns,     setLoadingTxns]     = useState(false);
+  // eslint-disable-next-line no-unused-vars
   const [scannerOpen,     setScannerOpen]     = useState(false);
   const [search,          setSearch]          = useState("");
   const [filterTab,       setFilterTab]       = useState("all");
@@ -415,6 +416,7 @@ export default function RawMaterialsPage() {
     }
   }
 
+  // eslint-disable-next-line no-unused-vars
   function handleBarcodeScan(code) {
     const matched = materials.find(
       (m) =>

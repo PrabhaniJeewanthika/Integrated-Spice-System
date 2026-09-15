@@ -250,6 +250,7 @@ export default function ProductsPage() {
   const uploadFileRef   = useRef(null);
   const deleteCancelRef = useRef();
 
+  // eslint-disable-next-line no-unused-vars
   const [scannerOpen, setScannerOpen] = useState(false);
 
   const prodModal    = useDisclosure();
