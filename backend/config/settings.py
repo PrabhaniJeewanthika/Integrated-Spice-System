@@ -39,7 +39,7 @@ def env_list(key, default=""):
 # ---------------------------------------------------------------------------
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-insecure-secret-key-change-me")
 DEBUG = env_bool("DEBUG", "True")
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = ["*"] if DEBUG else env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
 
 # ---------------------------------------------------------------------------
 # Applications
