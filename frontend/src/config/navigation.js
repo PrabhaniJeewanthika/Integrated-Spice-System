@@ -7,7 +7,6 @@ import {
   FiBarChart2,
   FiBell,
   FiSettings,
-  FiZap,
   FiMessageSquare,
   FiPieChart,
   FiUsers,

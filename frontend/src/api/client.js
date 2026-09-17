@@ -14,8 +14,8 @@ import axios from "axios";
  */
 
 let API_URL = process.env.REACT_APP_API_URL || "http://localhost:8000/api";
-// If accessed via localtunnel or localhost.run, use relative path so React's proxy handles it
-if (window.location.hostname.includes("loca.lt") || window.location.hostname.includes("lhr.life")) {
+// If accessed via a tunneling service (ngrok, pinggy, loca.lt, etc), use relative path
+if (window.location.hostname !== "localhost" && isNaN(window.location.hostname.charAt(0))) {
   API_URL = "/api";
 } 
 // If accessed from a phone/network IP locally, replace 'localhost' with the actual IP
