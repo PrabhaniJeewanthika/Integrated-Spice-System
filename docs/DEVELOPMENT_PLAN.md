@@ -204,6 +204,9 @@ This is the "demand-to-supply" innovation. Build it as a clear chain:
 
 ## 7. Testing Strategy
 
+The system requires comprehensive testing not just for main functions, but for all underlying sub-processes and edge cases to ensure reliability.
+
+### Core Testing Types
 | Type | Tool | When |
 |---|---|---|
 | Unit tests (backend) | pytest / Django TestCase | Every sprint |
@@ -213,6 +216,46 @@ This is the "demand-to-supply" innovation. Build it as a clear chain:
 | Usability | Real users (client) | After each sprint review |
 | Performance | Locust / k6 | Sprint 5 |
 | UAT | Client checklist | Sprint 5 |
+
+### Detailed Test Cases by Module
+
+**1. Authentication & User Roles**
+- Valid login with correct credentials.
+- Invalid login (incorrect password, non-existent user, locked account).
+- Multi-Factor Authentication (MFA) flow (valid OTP, invalid/expired OTP, fallback methods).
+- Role-based access control (RBAC): Admin vs. Production Staff vs. Order Manager accessing protected routes.
+- Token generation, expiration, and refresh flows.
+
+**2. Inventory Management (Raw Materials & Products)**
+- CRUD operations for raw materials and finished products.
+- Stock movements (IN/OUT) and accurate ledger logging.
+- Low-stock alerts triggered correctly when thresholds are reached.
+- Validation checks (e.g., preventing negative stock, duplicate item names).
+
+**3. Production Module**
+- Recipe/BOM management (creating, updating, and linking to products).
+- Production batch lifecycle transitions (Planned → Mixing → Packaging → QC → Completed).
+- Automatic stock deduction of raw materials upon batch completion.
+- Edge cases: Insufficient raw materials during batch initiation or mid-process adjustments.
+
+**4. Prediction & Forecasting**
+- Data ingestion (historical sales/orders) mapping correctly to demand.
+- Demand prediction calculations (handling missing data, seasonality, outliers).
+- Supply prediction calculations (Predicted Demand × Recipe − Current Stock).
+- Validating mathematical accuracy for edge cases (e.g., zero demand, zero current stock).
+
+**5. Supplier Management & SMS**
+- Supplier profile CRUD and assigning materials with variable lead times and prices.
+- Supplier ranking algorithm calculation (verifying dynamic weights for price, availability, reliability, lead time).
+- SMS trigger conditions (ensuring SMS only goes to the top-ranked supplier for required materials).
+- SMS delivery failures, retry mechanisms, and error logging.
+- Validating the actual message content (correct material, quantity, and formatting).
+
+**6. Barcode & Reports**
+- Barcode generation and scanning accuracy (detecting the correct product and updating stock).
+- Edge cases in scanning (unrecognized barcode format, duplicate scans).
+- Report generation logic (accuracy of inventory trends, prediction comparisons, and supplier performance).
+- Dashboard rendering and API response times with large datasets (performance testing).
 
 ---
 
