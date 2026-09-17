@@ -219,43 +219,55 @@ The system requires comprehensive testing not just for main functions, but for a
 
 ### Detailed Test Cases by Module
 
-**1. Authentication & User Roles**
-- Valid login with correct credentials.
-- Invalid login (incorrect password, non-existent user, locked account).
-- Multi-Factor Authentication (MFA) flow (valid OTP, invalid/expired OTP, fallback methods).
-- Role-based access control (RBAC): Admin vs. Production Staff vs. Order Manager accessing protected routes.
-- Token generation, expiration, and refresh flows.
+#### 1. Authentication & User Roles
+| TC ID | Scenario | Pre-conditions | Test Steps | Expected Result |
+|---|---|---|---|---|
+| TC-AUTH-01 | Valid Login | User account exists with correct credentials | 1. Enter valid email and password <br> 2. Click Login | User is authenticated, JWT is generated, and redirected to dashboard |
+| TC-AUTH-02 | Invalid Login | None | 1. Enter invalid email or password <br> 2. Click Login | Login fails, appropriate error message is shown |
+| TC-AUTH-03 | MFA Flow - Valid OTP | MFA is enabled for the user | 1. Login with valid credentials <br> 2. Enter correct OTP sent to email/SMS | User is successfully authenticated |
+| TC-AUTH-04 | MFA Flow - Invalid OTP | MFA is enabled for the user | 1. Login with valid credentials <br> 2. Enter incorrect OTP | Authentication is rejected, error shown |
+| TC-AUTH-05 | RBAC (Access Control) | Logged in as Production Staff | 1. Attempt to access Admin-only route (e.g., User Management) | Access is denied with 403 Forbidden |
 
-**2. Inventory Management (Raw Materials & Products)**
-- CRUD operations for raw materials and finished products.
-- Stock movements (IN/OUT) and accurate ledger logging.
-- Low-stock alerts triggered correctly when thresholds are reached.
-- Validation checks (e.g., preventing negative stock, duplicate item names).
+#### 2. Inventory Management
+| TC ID | Scenario | Pre-conditions | Test Steps | Expected Result |
+|---|---|---|---|---|
+| TC-INV-01 | Create Raw Material | Logged in as Admin/Staff | 1. Navigate to Raw Materials <br> 2. Fill form (Name, Unit, Threshold) <br> 3. Save | New raw material is saved and visible in the list |
+| TC-INV-02 | Prevent Duplicate Material | Existing material in DB | 1. Attempt to create material with identical name | Creation fails, duplicate error is shown |
+| TC-INV-03 | Stock Movement (IN) | Raw material exists | 1. Add incoming stock entry <br> 2. Submit | Stock quantity increases, ledger is updated |
+| TC-INV-04 | Prevent Negative Stock | Current stock is 50kg | 1. Attempt to withdraw 60kg | Transaction is rejected, insufficient stock error |
+| TC-INV-05 | Low-Stock Alerts | Stock threshold is 100kg | 1. Withdraw stock bringing total to 90kg | System generates and displays a low-stock alert |
 
-**3. Production Module**
-- Recipe/BOM management (creating, updating, and linking to products).
-- Production batch lifecycle transitions (Planned → Mixing → Packaging → QC → Completed).
-- Automatic stock deduction of raw materials upon batch completion.
-- Edge cases: Insufficient raw materials during batch initiation or mid-process adjustments.
+#### 3. Production Module
+| TC ID | Scenario | Pre-conditions | Test Steps | Expected Result |
+|---|---|---|---|---|
+| TC-PROD-01 | Create Recipe/BOM | Raw materials exist | 1. Select product <br> 2. Map raw materials and quantities <br> 3. Save | Recipe is saved and linked to the product |
+| TC-PROD-02 | Initiate Batch | Sufficient raw materials | 1. Create new production batch for product <br> 2. Set Planned Qty | Batch is created with status "Planned" |
+| TC-PROD-03 | Batch Insufficient Stock | Insufficient raw materials | 1. Create new batch requiring more stock than available | System warns user and/or prevents batch creation |
+| TC-PROD-04 | Batch Completion | Batch is in "QC" stage | 1. Mark batch as "Completed" | Product stock increases, Raw material stock is deducted based on BOM |
 
-**4. Prediction & Forecasting**
-- Data ingestion (historical sales/orders) mapping correctly to demand.
-- Demand prediction calculations (handling missing data, seasonality, outliers).
-- Supply prediction calculations (Predicted Demand × Recipe − Current Stock).
-- Validating mathematical accuracy for edge cases (e.g., zero demand, zero current stock).
+#### 4. Prediction & Forecasting
+| TC ID | Scenario | Pre-conditions | Test Steps | Expected Result |
+|---|---|---|---|---|
+| TC-PRED-01 | Demand Prediction | Historical sales data exists | 1. Trigger prediction for next month | System returns a valid predicted demand value |
+| TC-PRED-02 | Prediction with Missing Data | Some historical months have zero sales | 1. Trigger prediction | Model handles missing data gracefully without crashing |
+| TC-PRED-03 | Supply Prediction | Demand is predicted, Recipe exists | 1. Calculate required supply | System returns: `(Predicted Demand × Recipe) - Current Stock` |
+| TC-PRED-04 | Supply Prediction (Zero Demand) | Predicted demand is 0 | 1. Calculate required supply | System returns 0 or negative (excess stock) appropriately |
 
-**5. Supplier Management & SMS**
-- Supplier profile CRUD and assigning materials with variable lead times and prices.
-- Supplier ranking algorithm calculation (verifying dynamic weights for price, availability, reliability, lead time).
-- SMS trigger conditions (ensuring SMS only goes to the top-ranked supplier for required materials).
-- SMS delivery failures, retry mechanisms, and error logging.
-- Validating the actual message content (correct material, quantity, and formatting).
+#### 5. Supplier Management & SMS
+| TC ID | Scenario | Pre-conditions | Test Steps | Expected Result |
+|---|---|---|---|---|
+| TC-SUP-01 | Supplier Ranking | Multiple suppliers for a material | 1. Run ranking algorithm | System correctly ranks suppliers based on price, availability, reliability, and lead time |
+| TC-SUP-02 | Trigger SMS Notification | Required raw materials calculated | 1. Confirm order requirement | SMS is generated for the top-ranked supplier only |
+| TC-SUP-03 | SMS Content Validation | SMS is triggered | 1. Review sent SMS content | SMS contains correct material name, quantity, and formatting |
+| TC-SUP-04 | SMS Failure Retry | SMS Gateway is offline | 1. Trigger SMS | System logs the failure and attempts retry as per configuration |
 
-**6. Barcode & Reports**
-- Barcode generation and scanning accuracy (detecting the correct product and updating stock).
-- Edge cases in scanning (unrecognized barcode format, duplicate scans).
-- Report generation logic (accuracy of inventory trends, prediction comparisons, and supplier performance).
-- Dashboard rendering and API response times with large datasets (performance testing).
+#### 6. Barcode & Reports
+| TC ID | Scenario | Pre-conditions | Test Steps | Expected Result |
+|---|---|---|---|---|
+| TC-BAR-01 | Barcode Scanning (Valid) | Product with barcode exists | 1. Scan barcode via UI | System correctly identifies the product and prompts for stock update |
+| TC-BAR-02 | Barcode Scanning (Invalid) | Scan unrecognized barcode | 1. Scan invalid/unregistered barcode | System displays "Product not found" error gracefully |
+| TC-REP-01 | Generate Inventory Report | Data exists in inventory | 1. Navigate to Reports <br> 2. Select Inventory Trends <br> 3. Generate | Accurate report is rendered based on current data |
+| TC-REP-02 | Dashboard Performance | Database contains >10,000 records | 1. Load main dashboard | Dashboard renders within acceptable API response time limits |
 
 ---
 
