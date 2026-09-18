@@ -39,7 +39,7 @@ function BrandPanel() {
         position="absolute"
         inset={0}
         backgroundImage="url('/spices-bg.png')"
-        backgroundSize="50%"
+        backgroundSize="cover"
         backgroundRepeat="no-repeat"
         backgroundPosition="center"
         opacity={0.25}
