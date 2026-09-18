@@ -38,11 +38,11 @@ function BrandPanel() {
       <Box
         position="absolute"
         inset={0}
-        backgroundImage="url('/spices-bg.png')"
+        backgroundImage="url('/spices-bg-new.jpg')"
         backgroundSize="cover"
         backgroundRepeat="no-repeat"
         backgroundPosition="center"
-        opacity={0.25}
+        opacity={0.35}
         zIndex={0}
       />
       
