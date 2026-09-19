@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Rounded background with gradient -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0D2B6B"/>
+      <stop offset="100%" style="stop-color:#0A5940"/>
+    </linearGradient>
+    <linearGradient id="leaf1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4ADE80"/>
+      <stop offset="100%" style="stop-color:#16A34A"/>
+    </linearGradient>
+    <linearGradient id="leaf2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22C55E"/>
+      <stop offset="100%" style="stop-color:#15803D"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="100" height="100" rx="20" fill="url(#bg)"/>
+  <!-- Leaf cluster -->
+  <ellipse cx="50" cy="40" rx="20" ry="26" fill="url(#leaf1)" transform="rotate(-20 50 40)" opacity="0.95"/>
+  <ellipse cx="50" cy="40" rx="20" ry="26" fill="url(#leaf2)" transform="rotate(20 50 40)" opacity="0.8"/>
+  <!-- Center leaf -->
+  <ellipse cx="50" cy="38" rx="10" ry="22" fill="#4ADE80" opacity="0.9"/>
+  <!-- Gold stem -->
+  <rect x="47" y="60" width="6" height="18" rx="3" fill="#F59E0B"/>
+  <!-- Gold dot (spice seed) -->
+  <circle cx="50" cy="81" r="4" fill="#F59E0B"/>
+  <!-- Leaf vein -->
+  <line x1="50" y1="22" x2="50" y2="62" stroke="#052e16" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+  <!-- Highlight shine -->
+  <ellipse cx="44" cy="30" rx="5" ry="9" fill="white" opacity="0.12" transform="rotate(-20 44 30)"/>
+</svg>
