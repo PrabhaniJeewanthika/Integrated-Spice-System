@@ -484,7 +484,7 @@ function AdminDashboard({ data, loading }) {
           icon={FiTarget}
           color="#6A1B9A"
           loading={loading}
-          onClick={() => navigate("/predictions")}
+          onClick={() => navigate("/planning")}
         />
       </SimpleGrid>
 
@@ -631,7 +631,7 @@ function AdminDashboard({ data, loading }) {
           subtitle="AI-predicted product demand by month"
           extra={
             <Button size="xs" variant="ghost" colorScheme="purple"
-              onClick={() => navigate("/predictions")}>
+              onClick={() => navigate("/planning")}>
               Run forecast
             </Button>
           }
@@ -642,7 +642,7 @@ function AdminDashboard({ data, loading }) {
             <Flex direction="column" align="center" py={8} gap={2}>
               <Icon as={FiTarget} boxSize={8} color="gray.300" />
               <Text fontSize="sm" color="gray.400">No forecast data yet</Text>
-              <Button size="xs" colorScheme="purple" onClick={() => navigate("/predictions")}>
+              <Button size="xs" colorScheme="purple" onClick={() => navigate("/planning")}>
                 Generate Forecast
               </Button>
             </Flex>
@@ -833,7 +833,7 @@ function AdminDashboard({ data, loading }) {
         <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} spacing={3}>
           <QuickActionBtn label="New Order"     icon={FiPlus}        path="/orders"        color="#FB8C00" description="Create customer order" />
           <QuickActionBtn label="Start Batch"   icon={GiFactory}     path="/production"    color="#3F51B5" description="Begin production run" />
-          <QuickActionBtn label="AI Forecast"   icon={FiTrendingUp}  path="/predictions"   color="#6A1B9A" description="Demand prediction" />
+          <QuickActionBtn label="AI Forecast"   icon={FiTrendingUp}  path="/planning"   color="#6A1B9A" description="Demand prediction" />
           <QuickActionBtn label="Reports"       icon={FiBarChart2}   path="/reports"       color="#6A9F38" description="Analytics & exports" />
           <QuickActionBtn label="Suppliers"     icon={FiTruck}       path="/suppliers"     color="#8E44AD" description="Manage suppliers" />
           <QuickActionBtn label="Raw Materials" icon={GiHerbsBundle} path="/raw-materials" color="#00A86B" description="Inventory overview" />
@@ -1003,7 +1003,7 @@ function ProductionDashboard({ data, loading }) {
           subtitle="AI-predicted product demand by month"
           extra={
             <Button size="xs" variant="ghost" colorScheme="purple"
-              onClick={() => navigate("/predictions")}>
+              onClick={() => navigate("/planning")}>
               View all
             </Button>
           }
@@ -1014,7 +1014,7 @@ function ProductionDashboard({ data, loading }) {
             <Flex direction="column" align="center" py={8} gap={2}>
               <Icon as={FiTarget} boxSize={8} color="gray.300" />
               <Text fontSize="sm" color="gray.400">No forecast data yet</Text>
-              <Button size="xs" colorScheme="purple" onClick={() => navigate("/predictions")}>
+              <Button size="xs" colorScheme="purple" onClick={() => navigate("/planning")}>
                 Generate Forecast
               </Button>
             </Flex>
@@ -1129,7 +1129,7 @@ function ProductionDashboard({ data, loading }) {
           <QuickActionBtn label="Start Batch"   icon={GiFactory}    path="/production"   color="#3F51B5" description="Begin production" />
           <QuickActionBtn label="Raw Materials"  icon={GiHerbsBundle} path="/raw-materials" color="#00A86B" description="Inventory check" />
           <QuickActionBtn label="Products"       icon={FiPackage}    path="/products"     color="#75B841" description="Finished goods" />
-          <QuickActionBtn label="AI Forecast"    icon={FiTrendingUp} path="/predictions"  color="#6A1B9A" description="Demand prediction" />
+          <QuickActionBtn label="AI Forecast"    icon={FiTrendingUp} path="/planning"  color="#6A1B9A" description="Demand prediction" />
         </SimpleGrid>
       </Box>
     </VStack>
