@@ -42,7 +42,7 @@ joblib>=1.4.2
 # Google Gemini 1.5 Flash — free tier (15 RPM, 1M tokens/day)
 # Get key: https://aistudio.google.com
 # Set GEMINI_API_KEY in backend/.env to enable AI-enhanced predictions.
-google-generativeai==0.7.2
+google-generativeai>=0.7.2
 
 # ===== Image uploads (Sprint 5) =====
 Pillow>=10.3.0
