@@ -821,21 +821,6 @@ export default function DashboardLayout() {
                   </Badge>
                 </Box>
                 <MenuItem
-                  icon={<FiUser size="13px" />}
-                  fontSize="13.5px"
-                  fontWeight="500"
-                  color={menuItemColor}
-                  onClick={() => navigate("/settings")}
-                  _hover={{ bg: menuItemHover }}
-                  bg="transparent"
-                  px={4}
-                  py={2.5}
-                  mx={1.5}
-                  borderRadius="8px"
-                >
-                  My Profile
-                </MenuItem>
-                <MenuItem
                   icon={<FiSettings size="13px" />}
                   fontSize="13.5px"
                   fontWeight="500"
