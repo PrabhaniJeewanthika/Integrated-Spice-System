@@ -378,11 +378,23 @@ function ForecastAnalysis({ theme }) {
     if (!demandData?.rows) return [];
     const rows = selProduct === "__all__" ? demandData.rows : demandData.rows.filter(r => r.product === selProduct);
     const map  = {};
+    
+    const now = new Date();
+    const currentYYYYMM = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const currentYYYYMMDash = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
     rows.forEach(r => {
       const key = r.period;
       if (!map[key]) map[key] = { period: key, predicted: 0, actual: null };
       map[key].predicted += r.predicted_qty;
-      if (r.actual_qty != null) map[key].actual = (map[key].actual || 0) + r.actual_qty;
+      
+      let isFuture = false;
+      if (key.includes('/')) isFuture = key > currentYYYYMM;
+      else if (key.includes('-')) isFuture = key > currentYYYYMMDash;
+
+      if (!isFuture && r.actual_qty != null) {
+        map[key].actual = (map[key].actual || 0) + r.actual_qty;
+      }
     });
     return Object.values(map).sort((a, b) => a.period.localeCompare(b.period));
   }, [demandData, selProduct]);
