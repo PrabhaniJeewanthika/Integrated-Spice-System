@@ -37,7 +37,6 @@ import {
   FiChevronDown,
   FiChevronRight,
   FiLogOut,
-  FiUser,
   FiSettings,
   FiSun,
   FiMoon,
