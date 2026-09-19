@@ -385,14 +385,21 @@ function ForecastAnalysis({ theme }) {
 
     rows.forEach(r => {
       const key = r.period;
-      if (!map[key]) map[key] = { period: key, predicted: 0, actual: null };
-      map[key].predicted += r.predicted_qty;
       
+      // Filter out anything before 2025
+      if (key < '2025') return;
+
       let isFuture = false;
       if (key.includes('/')) isFuture = key > currentYYYYMM;
       else if (key.includes('-')) isFuture = key > currentYYYYMMDash;
 
-      if (!isFuture && r.actual_qty != null) {
+      // Skip future dates entirely from the chart as requested
+      if (isFuture) return;
+
+      if (!map[key]) map[key] = { period: key, predicted: 0, actual: null };
+      map[key].predicted += r.predicted_qty;
+
+      if (r.actual_qty != null) {
         map[key].actual = (map[key].actual || 0) + r.actual_qty;
       }
     });
