@@ -50,7 +50,7 @@ def get_ai_prediction(product_name: str, history: list, year: int, month: int):
         return None
 
     try:
-        import google.generativeai as genai
+        import google.generativeai as genai  # type: ignore
     except ImportError:
         logger.warning("google-generativeai not installed. Run: pip install google-generativeai")
         return None
@@ -58,7 +58,7 @@ def get_ai_prediction(product_name: str, history: list, year: int, month: int):
     try:
         genai.configure(api_key=api_key)
         model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash",
+            model_name="gemini-3.6-flash",
             generation_config={
                 "temperature": 0.15,
                 "top_p": 0.8,
@@ -128,14 +128,14 @@ def get_ai_supply_insight(product_name: str, shortfall_items: list) -> str:
         return ""
 
     try:
-        import google.generativeai as genai
+        import google.generativeai as genai  # type: ignore
     except ImportError:
         return ""
 
     try:
         genai.configure(api_key=api_key)
         model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash",
+            model_name="gemini-3.6-flash",
             generation_config={"temperature": 0.2, "max_output_tokens": 200},
         )
 
