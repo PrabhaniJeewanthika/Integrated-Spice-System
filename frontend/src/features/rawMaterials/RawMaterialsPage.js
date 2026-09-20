@@ -191,8 +191,6 @@ export default function RawMaterialsPage() {
   const [loadingHistory,  setLoadingHistory]  = useState(false);
   const [allMovements,    setAllMovements]    = useState([]);
   const [loadingTxns,     setLoadingTxns]     = useState(false);
-  // eslint-disable-next-line no-unused-vars
-  const [scannerOpen,     setScannerOpen]     = useState(false);
   const [search,          setSearch]          = useState("");
   const [filterTab,       setFilterTab]       = useState("all");
   const [categoryFilter,  setCategoryFilter]  = useState("");
@@ -416,21 +414,6 @@ export default function RawMaterialsPage() {
     }
   }
 
-  // eslint-disable-next-line no-unused-vars
-  function handleBarcodeScan(code) {
-    const matched = materials.find(
-      (m) =>
-        (m.barcode && m.barcode.toLowerCase() === code.toLowerCase()) ||
-        m.name.toLowerCase().includes(code.toLowerCase()) ||
-        m.id.toString() === code
-    );
-    if (matched) {
-      toast({ title: `Scanned: ${matched.name}`, status: "info", duration: 2000 });
-      openMovement(matched, "IN");
-    } else {
-      toast({ title: `Barcode "${code}" not matched`, status: "warning", duration: 3000 });
-    }
-  }
 
   async function openHistory(mat) {
     setHistoryTarget(mat);

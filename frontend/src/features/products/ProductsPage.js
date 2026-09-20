@@ -250,8 +250,6 @@ export default function ProductsPage() {
   const uploadFileRef   = useRef(null);
   const deleteCancelRef = useRef();
 
-  // eslint-disable-next-line no-unused-vars
-  const [scannerOpen, setScannerOpen] = useState(false);
 
   const prodModal    = useDisclosure();
   const recipeModal  = useDisclosure();
@@ -1051,17 +1049,8 @@ export default function ProductsPage() {
 
                 <FormControl>
                   <FormLabel fontSize="sm" fontWeight="600">Barcode</FormLabel>
-                  <InputGroup>
-                    <Input value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))}
-                      placeholder="e.g. P001" fontFamily="mono" borderRadius="10px" fontSize="sm" bg={inputBg} />
-                    <InputRightElement>
-                      <IconButton
-                        size="sm" variant="ghost" colorScheme="blue"
-                        icon={<FiCamera />} aria-label="Scan Barcode"
-                        onClick={() => setScannerOpen(true)}
-                      />
-                    </InputRightElement>
-                  </InputGroup>
+                  <Input value={form.barcode} onChange={(e) => setForm((f) => ({ ...f, barcode: e.target.value }))}
+                    placeholder="e.g. P001" fontFamily="mono" borderRadius="10px" fontSize="sm" bg={inputBg} />
                 </FormControl>
 
                 <FormControl isRequired>
