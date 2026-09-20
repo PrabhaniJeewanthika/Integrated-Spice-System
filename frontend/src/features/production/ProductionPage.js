@@ -1075,94 +1075,105 @@ export default function ProductionPage() {
       </Tabs>
 
       {/* ── Start Batch Modal ────────────────────────────────────────────────── */}
-      <Modal isOpen={batchModal.isOpen} onClose={batchModal.onClose}
-        size={selectedProduct ? "xl" : "md"} isCentered scrollBehavior="inside">
-        <ModalOverlay backdropFilter="blur(4px)" />
-        <ModalContent borderRadius="16px" overflow="hidden" maxH="90vh">
-          <ModalHeader bg="linear-gradient(135deg,#001840,#204491)" color="white" fontSize="md" fontWeight="700" py={4}>
-            <HStack spacing={2}><Icon as={GiFactory} /><Text>Start Production Batch</Text></HStack>
-          </ModalHeader>
-          <ModalCloseButton color="white" />
-          <ModalBody py={5} overflowY="auto">
-            <Flex gap={5} direction={{ base: "column", md: selectedProduct ? "row" : "column" }}>
-              {/* Form */}
-              <VStack spacing={4} flex="1" minW={0} onKeyDown={(e) => {
-                if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
-                  e.preventDefault();
-                  if (!form.product || !form.planned_qty) return;
-                  askConfirm("Start Production Batch", `Start a new production batch for ${form.planned_qty} units?`, createBatch, "Start Batch", "blue");
-                }
-              }}>
-                <Box w="full" p={4} bg={subduedBg} borderRadius="12px">
-                  <Text fontSize="11px" fontWeight="700" color={textMuted} textTransform="uppercase" letterSpacing="1px" mb={3}>Production Pipeline</Text>
-                  <StagePipeline stage="MIXING" />
-                  <Text fontSize="11px" color={textMuted} mt={3} textAlign="center">Batch starts in Mixing stage</Text>
-                </Box>
+      {(() => {
+        const qty = parseFloat(form.planned_qty) || 0;
+        const hasStartShortage = selectedProduct?.recipe?.some(r => {
+          const needed = parseFloat(r.quantity_per_unit) * qty;
+          const inStock = stockMap[r.material] ?? 0;
+          return inStock < needed;
+        }) || false;
 
-                <FormControl isRequired>
-                  <FormLabel fontSize="sm" fontWeight="600">Product</FormLabel>
-                  <Select value={form.product} onChange={(e) => setForm((f) => ({ ...f, product: e.target.value }))}
-                    placeholder="Select product…" borderRadius="10px" fontSize="sm">
-                    {products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} ({p.recipe.length} ingredient{p.recipe.length !== 1 ? "s" : ""})
-                      </option>
-                    ))}
-                  </Select>
-                </FormControl>
+        return (
+          <Modal isOpen={batchModal.isOpen} onClose={batchModal.onClose}
+            size={selectedProduct ? "xl" : "md"} isCentered scrollBehavior="inside">
+            <ModalOverlay backdropFilter="blur(4px)" />
+            <ModalContent borderRadius="16px" overflow="hidden" maxH="90vh">
+              <ModalHeader bg="linear-gradient(135deg,#001840,#204491)" color="white" fontSize="md" fontWeight="700" py={4}>
+                <HStack spacing={2}><Icon as={GiFactory} /><Text>Start Production Batch</Text></HStack>
+              </ModalHeader>
+              <ModalCloseButton color="white" />
+              <ModalBody py={5} overflowY="auto">
+                <Flex gap={5} direction={{ base: "column", md: selectedProduct ? "row" : "column" }}>
+                  {/* Form */}
+                  <VStack spacing={4} flex="1" minW={0} onKeyDown={(e) => {
+                    if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") {
+                      e.preventDefault();
+                      if (!form.product || !form.planned_qty || hasStartShortage) return;
+                      askConfirm("Start Production Batch", `Start a new production batch for ${form.planned_qty} units?`, createBatch, "Start Batch", "blue");
+                    }
+                  }}>
+                    <Box w="full" p={4} bg={subduedBg} borderRadius="12px">
+                      <Text fontSize="11px" fontWeight="700" color={textMuted} textTransform="uppercase" letterSpacing="1px" mb={3}>Production Pipeline</Text>
+                      <StagePipeline stage="MIXING" />
+                      <Text fontSize="11px" color={textMuted} mt={3} textAlign="center">Batch starts in Mixing stage</Text>
+                    </Box>
 
-                <FormControl isRequired>
-                  <FormLabel fontSize="sm" fontWeight="600">Planned Quantity (units)</FormLabel>
-                  <NumberInput value={form.planned_qty} onChange={(val) => setForm((f) => ({ ...f, planned_qty: val }))} min={1}>
-                    <NumberInputField placeholder="e.g. 500" borderRadius="10px" fontSize="sm" />
-                  </NumberInput>
-                </FormControl>
+                    <FormControl isRequired>
+                      <FormLabel fontSize="sm" fontWeight="600">Product</FormLabel>
+                      <Select value={form.product} onChange={(e) => setForm((f) => ({ ...f, product: e.target.value }))}
+                        placeholder="Select product…" borderRadius="10px" fontSize="sm">
+                        {products.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} ({p.recipe.length} ingredient{p.recipe.length !== 1 ? "s" : ""})
+                          </option>
+                        ))}
+                      </Select>
+                    </FormControl>
 
-                <FormControl>
-                  <FormLabel fontSize="sm" fontWeight="600">Schedule Date (optional)</FormLabel>
-                  <Input type="date" value={form.schedule_date}
-                    onChange={(e) => setForm((f) => ({ ...f, schedule_date: e.target.value }))}
-                    borderRadius="10px" fontSize="sm" />
-                </FormControl>
+                    <FormControl isRequired>
+                      <FormLabel fontSize="sm" fontWeight="600">Planned Quantity (units)</FormLabel>
+                      <NumberInput value={form.planned_qty} onChange={(val) => setForm((f) => ({ ...f, planned_qty: val }))} min={1}>
+                        <NumberInputField placeholder="e.g. 500" borderRadius="10px" fontSize="sm" />
+                      </NumberInput>
+                    </FormControl>
 
-                <FormControl>
-                  <FormLabel fontSize="sm" fontWeight="600">Notes</FormLabel>
-                  <Textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-                    rows={2} placeholder="Any batch-specific instructions…" borderRadius="10px" fontSize="sm" />
-                </FormControl>
-              </VStack>
+                    <FormControl>
+                      <FormLabel fontSize="sm" fontWeight="600">Schedule Date (optional)</FormLabel>
+                      <Input type="date" value={form.schedule_date}
+                        onChange={(e) => setForm((f) => ({ ...f, schedule_date: e.target.value }))}
+                        borderRadius="10px" fontSize="sm" />
+                    </FormControl>
 
-              {/* Requirements panel */}
-              {selectedProduct && (
-                <Box flex="1" minW={0}>
-                  <Text fontSize="12px" fontWeight="700" color={textMuted} textTransform="uppercase" letterSpacing="0.8px" mb={3}>
-                    Production Details
-                  </Text>
-                  <Box bg={subduedBg} borderRadius="12px" p={3} mb={3} border="1px solid" borderColor={borderColor}>
-                    <Text fontSize="14px" fontWeight="800">{selectedProduct.name}</Text>
-                    <Text fontSize="12px" color={textMuted} mt={1}>
-                      {selectedProduct.recipe.length} ingredient{selectedProduct.recipe.length !== 1 ? "s" : ""}
-                    </Text>
-                  </Box>
-                  <ProductionRequirements product={selectedProduct} plannedQty={form.planned_qty} stockMap={stockMap} />
-                  {!form.planned_qty && (
-                    <Box p={4} bg="blue.50" borderRadius="12px" mt={3} border="1px solid" borderColor="blue.100">
-                      <Text fontSize="12px" color="blue.600">Enter a planned quantity to see material requirements.</Text>
+                    <FormControl>
+                      <FormLabel fontSize="sm" fontWeight="600">Notes</FormLabel>
+                      <Textarea value={form.notes} onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+                        rows={2} placeholder="Any batch-specific instructions…" borderRadius="10px" fontSize="sm" />
+                    </FormControl>
+                  </VStack>
+
+                  {/* Requirements panel */}
+                  {selectedProduct && (
+                    <Box flex="1" minW={0}>
+                      <Text fontSize="12px" fontWeight="700" color={textMuted} textTransform="uppercase" letterSpacing="0.8px" mb={3}>
+                        Production Details
+                      </Text>
+                      <Box bg={subduedBg} borderRadius="12px" p={3} mb={3} border="1px solid" borderColor={borderColor}>
+                        <Text fontSize="14px" fontWeight="800">{selectedProduct.name}</Text>
+                        <Text fontSize="12px" color={textMuted} mt={1}>
+                          {selectedProduct.recipe.length} ingredient{selectedProduct.recipe.length !== 1 ? "s" : ""}
+                        </Text>
+                      </Box>
+                      <ProductionRequirements product={selectedProduct} plannedQty={form.planned_qty} stockMap={stockMap} />
+                      {!form.planned_qty && (
+                        <Box p={4} bg="blue.50" borderRadius="12px" mt={3} border="1px solid" borderColor="blue.100">
+                          <Text fontSize="12px" color="blue.600">Enter a planned quantity to see material requirements.</Text>
+                        </Box>
+                      )}
                     </Box>
                   )}
-                </Box>
-              )}
-            </Flex>
-          </ModalBody>
-          <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
-            <Button variant="ghost" onClick={batchModal.onClose} size="sm">Cancel</Button>
-            <Button colorScheme="blue" isDisabled={!form.product || !form.planned_qty} leftIcon={<FiPlus />}
-              onClick={() => askConfirm("Start Production Batch", `Start a new production batch for ${form.planned_qty} units?`, createBatch, "Start Batch", "blue")}>
-              Start Batch
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+                </Flex>
+              </ModalBody>
+              <ModalFooter gap={3} borderTop="1px solid" borderColor={borderColor}>
+                <Button variant="ghost" onClick={batchModal.onClose} size="sm">Cancel</Button>
+                <Button colorScheme="blue" isDisabled={!form.product || !form.planned_qty || hasStartShortage} leftIcon={<FiPlus />}
+                  onClick={() => askConfirm("Start Production Batch", `Start a new production batch for ${form.planned_qty} units?`, createBatch, "Start Batch", "blue")}>
+                  Start Batch
+                </Button>
+              </ModalFooter>
+            </ModalContent>
+          </Modal>
+        );
+      })()}
 
       {/* ── Complete Batch Modal ──────────────────────────────────────────────── */}
       {(() => {
