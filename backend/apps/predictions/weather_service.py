@@ -58,7 +58,7 @@ def _fetch_json(url: str) -> dict | None:
         return None
 
 
-def get_current_weather(lat: float = None, lon: float = None) -> dict:
+def get_current_weather(lat: float | None = None, lon: float | None = None) -> dict:
     """Fetch live current weather for given coordinates (defaults to Colombo)."""
     key = _api_key()
     if not key:
