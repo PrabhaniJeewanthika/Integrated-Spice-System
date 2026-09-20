@@ -496,12 +496,6 @@ export default function RawMaterialsPage() {
         title="Raw Materials"
         description="Manage inventory of raw spice materials and track stock levels"
       >
-        <Tooltip label="Scan barcode for quick stock-in">
-          <Button leftIcon={<FiCamera />} variant="outline" colorScheme="gray" size="sm"
-            onClick={() => setScannerOpen(true)}>
-            Scan
-          </Button>
-        </Tooltip>
         <Button leftIcon={<FiPlus />} colorScheme="green" size="sm" onClick={openAdd}>
           Add Material
         </Button>
