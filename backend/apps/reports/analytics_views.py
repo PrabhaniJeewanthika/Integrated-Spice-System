@@ -239,8 +239,8 @@ class AnalyticsDistributionView(APIView):
         production_by_stage = [{"name": r["stage"], "value": r["value"]} for r in stage_qs]
 
         top_qs = (
-            Order.objects.filter(status="FULFILLED", order_date__gte=cutoff)
-            .values("product__name").annotate(value=Sum(REVENUE_EXPR)).order_by("-value")[:10]
+            Order.objects.filter(order_date__gte=cutoff).exclude(status="CANCELLED")
+            .values("product__name").annotate(value=Sum("quantity")).order_by("-value")[:10]
         )
         top_products = [{"name": r["product__name"], "value": round(float(r["value"] or 0), 2)} for r in top_qs]
 
