@@ -12,7 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { useToast } from "../../components/ToastSystem";
 import {
-  FiPlus, FiEdit2, FiArrowUp, FiArrowDown, FiList, FiCamera,
+  FiPlus, FiEdit2, FiArrowUp, FiArrowDown, FiList,
   FiSearch, FiPackage, FiAlertTriangle, FiCheckCircle, FiImage,
   FiTrash2, FiSliders, FiRepeat, FiFilter, FiShield,
 } from "react-icons/fi";
