@@ -76,9 +76,7 @@ def get_current_weather(lat: float | None = None, lon: float | None = None) -> d
         return {"temperature": _CLIMATE_NORMALS[date.today().month][0], "rainfall": 0.0, "location": "Colombo"}
 
     temp     = data.get("main", {}).get("temp", _CLIMATE_NORMALS[date.today().month][0])
-    # 1-hour live rain cannot accurately predict monthly rainfall.
-    # Fall back to the climate normal for the current month.
-    rainfall = float(_CLIMATE_NORMALS[date.today().month][1])
+    rainfall = data.get("rain", {}).get("1h", 0) * 24 * 30   # mm/h → monthly estimate
     location = data.get("name", "Unknown Location")
 
     return {"temperature": round(temp, 1), "rainfall": round(rainfall, 1), "location": location}
