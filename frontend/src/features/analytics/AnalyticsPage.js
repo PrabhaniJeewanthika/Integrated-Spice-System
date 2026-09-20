@@ -17,7 +17,6 @@ import {
   LineChart, Line, ComposedChart, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RTooltip, Legend,
 } from "recharts";
-import api from "../../api/client";
 import { reportsApi } from "../../api/reports";
 import PageHeader from "../../components/PageHeader";
 import SectionCard from "../../components/SectionCard";
