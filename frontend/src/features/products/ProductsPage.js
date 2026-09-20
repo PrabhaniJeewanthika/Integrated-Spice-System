@@ -328,12 +328,18 @@ export default function ProductsPage() {
 
   const sortedReports = useMemo(() => {
     if (!perfData?.products) return [];
-    return [...perfData.products].sort((a, b) => {
+    let list = perfData.products;
+    if (catFilter !== "all") list = list.filter((p) => p.category === catFilter);
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter((p) => p.name.toLowerCase().includes(q) || (p.barcode || "").toLowerCase().includes(q));
+    }
+    return [...list].sort((a, b) => {
       const av = a[sortKey] ?? 0;
       const bv = b[sortKey] ?? 0;
       return sortAsc ? av - bv : bv - av;
     });
-  }, [perfData, sortKey, sortAsc]);
+  }, [perfData, sortKey, sortAsc, search, catFilter]);
 
   function toggleSort(key) {
     if (sortKey === key) setSortAsc((a) => !a);
@@ -559,6 +565,28 @@ export default function ProductsPage() {
           onClick={openAdd}>Add Product</Button>
       </PageHeader>
 
+      <Flex gap={3} mb={5} wrap="wrap" align="center">
+        <Input value={search} onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search products…" borderRadius="10px" maxW="260px"
+          bg={inputBg} fontSize="sm" />
+        <HStack spacing={2} wrap="wrap">
+          <Button size="sm" borderRadius="full" fontWeight="600"
+            colorScheme={catFilter === "all" ? "blue" : "gray"}
+            variant={catFilter === "all" ? "solid" : "outline"}
+            onClick={() => setCatFilter("all")}>All</Button>
+          {CATEGORIES.map((c) => (
+            <Button key={c.value} size="sm" borderRadius="full" fontWeight="600"
+              bg={catFilter === c.value ? c.color : undefined}
+              color={catFilter === c.value ? "white" : undefined}
+              variant={catFilter === c.value ? "solid" : "outline"}
+              borderColor={catFilter === c.value ? c.color : "gray.200"}
+              onClick={() => setCatFilter(catFilter === c.value ? "all" : c.value)}>
+              {c.label}
+            </Button>
+          ))}
+        </HStack>
+      </Flex>
+
       {/* Tabs */}
       <Tabs index={activeTab} onChange={setActiveTab} isLazy variant="enclosed" colorScheme="blue">
         <TabList borderColor={tabBorderColor}>
@@ -572,28 +600,6 @@ export default function ProductsPage() {
 
           {/* ── Tab 1: Catalog ──────────────────────────────────────────────── */}
           <TabPanel px={0} pt={5}>
-            <Flex gap={3} mb={5} wrap="wrap" align="center">
-              <Input value={search} onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products…" borderRadius="10px" maxW="260px"
-                bg={inputBg} fontSize="sm" />
-              <HStack spacing={2} wrap="wrap">
-                <Button size="sm" borderRadius="full" fontWeight="600"
-                  colorScheme={catFilter === "all" ? "blue" : "gray"}
-                  variant={catFilter === "all" ? "solid" : "outline"}
-                  onClick={() => setCatFilter("all")}>All</Button>
-                {CATEGORIES.map((c) => (
-                  <Button key={c.value} size="sm" borderRadius="full" fontWeight="600"
-                    bg={catFilter === c.value ? c.color : undefined}
-                    color={catFilter === c.value ? "white" : undefined}
-                    variant={catFilter === c.value ? "solid" : "outline"}
-                    borderColor={catFilter === c.value ? c.color : "gray.200"}
-                    onClick={() => setCatFilter(catFilter === c.value ? "all" : c.value)}>
-                    {c.label}
-                  </Button>
-                ))}
-              </HStack>
-            </Flex>
-
             {filteredProducts.length === 0 ? (
               <Center py={16} flexDirection="column" gap={3} color="gray.400">
                 <Icon as={FiPackage} boxSize={10} />
@@ -630,7 +636,7 @@ export default function ProductsPage() {
                 cardBg={cardBg} borderColor={borderColor} />
             </SimpleGrid>
 
-            <SectionCard title="Finished Product Stock Levels" action={<Badge colorScheme="gray" borderRadius="full" px={3}>{products.length} products</Badge>} noPadding>
+            <SectionCard title="Finished Product Stock Levels" action={<Badge colorScheme="gray" borderRadius="full" px={3}>{filteredProducts.length} products</Badge>} noPadding>
               <TableContainer>
                 <Table variant="simple" size="sm">
                   <Thead>
@@ -645,7 +651,7 @@ export default function ProductsPage() {
                     </Tr>
                   </Thead>
                   <Tbody>
-                    {[...products]
+                    {[...filteredProducts]
                       .sort((a, b) => {
                         const order = { out_of_stock: 0, low_stock: 1, available: 2 };
                         return order[getAvailStatus(a)] - order[getAvailStatus(b)];
