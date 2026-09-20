@@ -10,6 +10,8 @@ COPY . .
 # Point API at backend service (override in production via REACT_APP_API_URL)
 ARG REACT_APP_API_URL=/api
 ENV REACT_APP_API_URL=$REACT_APP_API_URL
+ENV CI=false
+ENV GENERATE_SOURCEMAP=false
 
 RUN npm run build
 

@@ -54,6 +54,10 @@ services:
     env_file: ./backend/.env
     environment:
       DB_HOST:     db
+      DB_NAME:     ${DB_NAME:-spicedb}
+      DB_USER:     ${DB_USER:-spiceuser}
+      DB_PASSWORD: ${DB_PASSWORD:-spicepass}
+      DB_PORT:     "5432"
       REDIS_URL:   redis://redis:6379/0
       CELERY_ALWAYS_EAGER: "False"
     volumes:
@@ -76,8 +80,12 @@ services:
     command: celery -A config worker --loglevel=info --concurrency=2
     env_file: ./backend/.env
     environment:
-      DB_HOST:   db
-      REDIS_URL: redis://redis:6379/0
+      DB_HOST:     db
+      DB_NAME:     ${DB_NAME:-spicedb}
+      DB_USER:     ${DB_USER:-spiceuser}
+      DB_PASSWORD: ${DB_PASSWORD:-spicepass}
+      DB_PORT:     "5432"
+      REDIS_URL:   redis://redis:6379/0
       CELERY_ALWAYS_EAGER: "False"
     volumes:
       - media_files:/app/media

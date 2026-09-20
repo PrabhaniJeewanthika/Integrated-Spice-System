@@ -4,9 +4,9 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# System deps for psycopg2, Pillow, Prophet
+# System deps for psycopg2, Pillow, Prophet, LightGBM
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc libpq-dev libffi-dev build-essential \
+    gcc libpq-dev libffi-dev build-essential libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
