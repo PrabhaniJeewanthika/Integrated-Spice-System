@@ -58,24 +58,28 @@ def _fetch_json(url: str) -> dict | None:
         return None
 
 
-def get_current_weather() -> dict:
-    """Fetch live current weather for Colombo."""
+def get_current_weather(lat: float = None, lon: float = None) -> dict:
+    """Fetch live current weather for given coordinates (defaults to Colombo)."""
     key = _api_key()
     if not key:
-        return _climate_for_month(date.today().month)
+        return {"temperature": _CLIMATE_NORMALS[date.today().month][0], "rainfall": 0.0, "location": "Colombo"}
+
+    query_lat = lat if lat is not None else _LAT
+    query_lon = lon if lon is not None else _LON
 
     url = (
         f"https://api.openweathermap.org/data/2.5/weather"
-        f"?lat={_LAT}&lon={_LON}&appid={key}&units=metric"
+        f"?lat={query_lat}&lon={query_lon}&appid={key}&units=metric"
     )
     data = _fetch_json(url)
     if not data:
-        return _climate_for_month(date.today().month)
+        return {"temperature": _CLIMATE_NORMALS[date.today().month][0], "rainfall": 0.0, "location": "Colombo"}
 
     temp     = data.get("main", {}).get("temp", _CLIMATE_NORMALS[date.today().month][0])
     rainfall = data.get("rain", {}).get("1h", 0) * 24 * 30   # mm/h → monthly estimate
+    location = data.get("name", "Unknown Location")
 
-    return {"temperature": round(temp, 1), "rainfall": round(rainfall, 1)}
+    return {"temperature": round(temp, 1), "rainfall": round(rainfall, 1), "location": location}
 
 
 def get_forecast_weather() -> dict:

@@ -15,7 +15,20 @@ export default function MLPlanningPage() {
   const [weather, setWeather] = useState(null);
 
   useEffect(() => {
-    predictionsApi.currentWeather().then(res => setWeather(res.data)).catch(() => {});
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          predictionsApi.currentWeather(position.coords.latitude, position.coords.longitude)
+            .then(res => setWeather(res.data)).catch(() => {});
+        },
+        (error) => {
+          // Fallback to default (Colombo) if user denies permission
+          predictionsApi.currentWeather().then(res => setWeather(res.data)).catch(() => {});
+        }
+      );
+    } else {
+      predictionsApi.currentWeather().then(res => setWeather(res.data)).catch(() => {});
+    }
   }, []);
 
   return (
@@ -29,7 +42,7 @@ export default function MLPlanningPage() {
         
         <Box bg={widgetBg} p={4} borderRadius="xl" borderWidth="1px" borderColor={border} minW="220px">
           <Text fontSize="xs" fontWeight="bold" color={useColorModeValue("blue.600", "blue.300")} mb={2} textTransform="uppercase" letterSpacing="wider">
-            Live Weather (Colombo)
+            Live Weather ({weather ? weather.location : "Loading..."})
           </Text>
           {weather ? (
             <HStack spacing={6}>

@@ -95,9 +95,18 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=["get"], url_path="weather")
     def current_weather(self, request):
-        """Return live weather for Colombo."""
+        """Return live weather for given coordinates or fallback to Colombo."""
         from .weather_service import get_current_weather
-        return Response(get_current_weather())
+        lat = request.query_params.get("lat")
+        lon = request.query_params.get("lon")
+        
+        try:
+            lat = float(lat) if lat is not None else None
+            lon = float(lon) if lon is not None else None
+        except ValueError:
+            lat, lon = None, None
+
+        return Response(get_current_weather(lat, lon))
 
     @action(detail=False, methods=["get"], url_path="model-status")
     def model_status(self, request):
