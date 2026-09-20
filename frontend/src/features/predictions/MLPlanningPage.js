@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Box, VStack, Tabs, TabList, Tab, TabPanels, TabPanel, useColorModeValue, Flex, Text, HStack, Icon, Skeleton } from "@chakra-ui/react";
+import { Box, VStack, Tabs, TabList, Tab, TabPanels, TabPanel, useColorModeValue, Flex, Text, HStack, Icon, Skeleton, Alert, AlertIcon, AlertTitle, AlertDescription } from "@chakra-ui/react";
 import { FiTrendingUp, FiTarget, FiCloudDrizzle, FiThermometer } from "react-icons/fi";
 import PageHeader from "../../components/PageHeader";
 import PredictionsPage from "./PredictionsPage";
@@ -40,28 +40,41 @@ export default function MLPlanningPage() {
           breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "AI Planning" }]}
         />
         
-        <Box bg={widgetBg} p={4} borderRadius="xl" borderWidth="1px" borderColor={border} minW="220px">
-          <Text fontSize="xs" fontWeight="bold" color={useColorModeValue("blue.600", "blue.300")} mb={2} textTransform="uppercase" letterSpacing="wider">
-            Live Weather ({weather ? weather.location : "Loading..."})
-          </Text>
-          {weather ? (
-            <HStack spacing={6}>
-              <HStack>
-                <Icon as={FiThermometer} color="orange.400" boxSize={5} />
-                <Text fontWeight="bold" fontSize="lg">{weather.temperature}°C</Text>
+        <VStack align="flex-end" spacing={2}>
+          <Box bg={widgetBg} p={4} borderRadius="xl" borderWidth="1px" borderColor={border} minW="220px">
+            <Text fontSize="xs" fontWeight="bold" color={useColorModeValue("blue.600", "blue.300")} mb={2} textTransform="uppercase" letterSpacing="wider">
+              Live Weather ({weather ? weather.location : "Loading..."})
+            </Text>
+            {weather ? (
+              <HStack spacing={6}>
+                <HStack>
+                  <Icon as={FiThermometer} color="orange.400" boxSize={5} />
+                  <Text fontWeight="bold" fontSize="lg">{weather.temperature}°C</Text>
+                </HStack>
+                <HStack>
+                  <Icon as={FiCloudDrizzle} color="blue.400" boxSize={5} />
+                  <Text fontWeight="bold" fontSize="lg">{weather.rainfall} mm</Text>
+                </HStack>
               </HStack>
-              <HStack>
-                <Icon as={FiCloudDrizzle} color="blue.400" boxSize={5} />
-                <Text fontWeight="bold" fontSize="lg">{weather.rainfall} mm</Text>
+            ) : (
+              <HStack spacing={6}>
+                <Skeleton height="24px" width="60px" />
+                <Skeleton height="24px" width="60px" />
               </HStack>
-            </HStack>
-          ) : (
-            <HStack spacing={6}>
-              <Skeleton height="24px" width="60px" />
-              <Skeleton height="24px" width="60px" />
-            </HStack>
+            )}
+          </Box>
+          {weather && weather.rainfall > 100 && (
+            <Alert status="warning" borderRadius="md" size="sm" py={2} maxW="400px" fontSize="sm">
+              <AlertIcon />
+              <Box>
+                <AlertTitle fontSize="sm">Harvest Warning!</AlertTitle>
+                <AlertDescription>
+                  Due to heavy rainfall, upcoming spice harvests may be affected. Consider increasing raw material buffer stocks now.
+                </AlertDescription>
+              </Box>
+            </Alert>
           )}
-        </Box>
+        </VStack>
       </Flex>
 
       <Box bg={bg} borderRadius="2xl" borderWidth="1px" borderColor={border} overflow="hidden">
