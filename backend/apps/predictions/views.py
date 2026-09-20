@@ -253,6 +253,8 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
 
         predictions, model_buckets = [], {}
         for pred in qs:
+            if pred.actual_qty is None:
+                continue
             act = float(pred.actual_qty)
             pred_q = float(pred.predicted_qty)
             mape = round(abs(pred_q - act) / act * 100, 1) if act > 0 else None
