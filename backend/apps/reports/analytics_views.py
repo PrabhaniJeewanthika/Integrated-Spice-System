@@ -96,7 +96,7 @@ class AnalyticsKPIView(APIView):
 
         preds = DemandPrediction.objects.filter(actual_qty__isnull=False)
         mapes = [
-            abs(float(p.predicted_qty) - float(p.actual_qty)) / float(p.actual_qty) * 100
+            abs(float(p.predicted_qty or 0) - float(p.actual_qty or 0)) / float(p.actual_qty or 0) * 100
             for p in preds if float(p.actual_qty or 0) > 0
         ]
         avg_accuracy = round(100 - (sum(mapes) / len(mapes)), 1) if mapes else None
