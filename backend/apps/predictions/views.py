@@ -93,6 +93,12 @@ class DemandPredictionViewSet(viewsets.ReadOnlyModelViewSet):
         )
         return Response(DemandPredictionSerializer(pred).data, status=status.HTTP_201_CREATED)
 
+    @action(detail=False, methods=["get"], url_path="weather")
+    def current_weather(self, request):
+        """Return live weather for Colombo."""
+        from .weather_service import get_current_weather
+        return Response(get_current_weather())
+
     @action(detail=False, methods=["get"], url_path="model-status")
     def model_status(self, request):
         """Return active ML model info: name, MAPE, training date."""

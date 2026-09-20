@@ -13,4 +13,5 @@ export const predictionsApi = {
   supplyPlan:           (year, month)               => api.get(`/predictions/supply-plan/?year=${year}&month=${month}`),
   materialAlerts:       ()                          => api.get("/predictions/material-alerts/"),
   productionFeasibility:()                          => api.get("/predictions/production-feasibility/"),
+  currentWeather:       ()                          => api.get("/predictions/weather/"),
 };

@@ -1,22 +1,55 @@
-import React from "react";
-import { Box, VStack, Tabs, TabList, Tab, TabPanels, TabPanel, useColorModeValue } from "@chakra-ui/react";
-import { FiTrendingUp, FiTarget } from "react-icons/fi";
+import React, { useState, useEffect } from "react";
+import { Box, VStack, Tabs, TabList, Tab, TabPanels, TabPanel, useColorModeValue, Flex, Text, HStack, Icon, Skeleton } from "@chakra-ui/react";
+import { FiTrendingUp, FiTarget, FiCloudDrizzle, FiThermometer } from "react-icons/fi";
 import PageHeader from "../../components/PageHeader";
 import PredictionsPage from "./PredictionsPage";
 import SupplyPredictionPage from "../supply/SupplyPredictionPage";
+import { predictionsApi } from "../../api/predictions";
 
 export default function MLPlanningPage() {
   const bg = useColorModeValue("white", "#1E293B");
   const border = useColorModeValue("rgba(0,0,0,0.06)", "rgba(255,255,255,0.05)");
   const tabColor = useColorModeValue("blue.600", "blue.400");
+  const widgetBg = useColorModeValue("blue.50", "rgba(66, 153, 225, 0.1)");
+  
+  const [weather, setWeather] = useState(null);
+
+  useEffect(() => {
+    predictionsApi.currentWeather().then(res => setWeather(res.data)).catch(() => {});
+  }, []);
 
   return (
     <VStack align="stretch" spacing={6}>
-      <PageHeader
-        title="AI Planning Workflow"
-        description="Predict future spice demand and plan your supply chain effortlessly."
-        breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "AI Planning" }]}
-      />
+      <Flex justify="space-between" align="flex-start" wrap="wrap" gap={4}>
+        <PageHeader
+          title="AI Planning Workflow"
+          description="Predict future spice demand and plan your supply chain effortlessly."
+          breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "AI Planning" }]}
+        />
+        
+        <Box bg={widgetBg} p={4} borderRadius="xl" borderWidth="1px" borderColor={border} minW="220px">
+          <Text fontSize="xs" fontWeight="bold" color={useColorModeValue("blue.600", "blue.300")} mb={2} textTransform="uppercase" letterSpacing="wider">
+            Live Weather (Colombo)
+          </Text>
+          {weather ? (
+            <HStack spacing={6}>
+              <HStack>
+                <Icon as={FiThermometer} color="orange.400" boxSize={5} />
+                <Text fontWeight="bold" fontSize="lg">{weather.temperature}°C</Text>
+              </HStack>
+              <HStack>
+                <Icon as={FiCloudDrizzle} color="blue.400" boxSize={5} />
+                <Text fontWeight="bold" fontSize="lg">{weather.rainfall} mm</Text>
+              </HStack>
+            </HStack>
+          ) : (
+            <HStack spacing={6}>
+              <Skeleton height="24px" width="60px" />
+              <Skeleton height="24px" width="60px" />
+            </HStack>
+          )}
+        </Box>
+      </Flex>
 
       <Box bg={bg} borderRadius="2xl" borderWidth="1px" borderColor={border} overflow="hidden">
         <Tabs variant="enclosed-colored" colorScheme="blue" lazyBehavior="keepMounted" isLazy>
