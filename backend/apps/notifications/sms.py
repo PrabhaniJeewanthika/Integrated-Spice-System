@@ -1,9 +1,12 @@
 """
-SMS sending via Notify.lk.
-Falls back to console logging when NOTIFY_API_KEY is not set.
+SMS sending via SLTMobitel mSMS Premier REST API.
+Falls back to console logging when Mobitel credentials are not set.
 """
 import os
+import re
 import logging
+from datetime import datetime, timedelta
+
 import requests
 
 logger = logging.getLogger(__name__)
@@ -11,50 +14,122 @@ logger = logging.getLogger(__name__)
 COMPANY = "Paradise Spices & Herbs"
 CONTACT = "+94112345678 | orders@paradisespices.lk"
 
+DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+
+ERROR_CODES = {
+    "201": "Exception inside the web method",
+    "208": "Invalid SMS content",
+    "209": "Invalid sender ID",
+    "210": "Invalid username or password",
+    "214": "Text file generation error",
+    "215": "Number list error",
+    "218": "Invalid account number",
+    "220": "SMS is empty",
+    "221": "Invalid SMS content",
+    "222": "Invalid language",
+    "223": "SMS contains a null value",
+    "224": "Bulk start time has passed",
+    "225": "Invalid bulk start date",
+    "226": "Invalid bulk end date",
+    "227": "Bulk end date is outside the allowed window",
+    "228": "Bulk end date must be after the start date",
+    "229": "Invalid tax setting",
+}
+
+
+def _normalize_recipients(recipients) -> list[str]:
+    if isinstance(recipients, str):
+        recipients = recipients.split(",")
+
+    number_list = []
+    for recipient in recipients:
+        number = re.sub(r"\D", "", str(recipient))
+        if number.startswith("0") and len(number) == 10:
+            number = f"94{number[1:]}"
+        elif number.startswith("7") and len(number) == 9:
+            number = f"94{number}"
+        if number:
+            number_list.append(number)
+
+    return number_list
+
+
+def _build_payload(number_list: list[str], message: str, config: dict) -> dict:
+    now = datetime.now()
+    start_offset = int(config.get("start_offset_seconds", 120))
+    validity_hours = float(config.get("validity_hours", 3))
+    start = now + timedelta(seconds=start_offset)
+    end = now + timedelta(hours=validity_hours)
+
+    return {
+        "account_no": config["account_no"],
+        "username": config["username"],
+        "password": config["password"],
+        "send_id": config["send_id"],
+        "language": str(config.get("language", "1")),
+        "sms_content": message,
+        "bulk_start_date": start.strftime(DATE_FORMAT),
+        "bulk_end_date": end.strftime(DATE_FORMAT),
+        "campaign_name": config.get("campaign_name", "API Test"),
+        "number_list": number_list,
+        "add_block_notification": "",
+        "taxEnable": str(config.get("tax_enable", "1")),
+        "callBackUrl": "",
+    }
+
 
 def send_sms(to: str, body: str) -> tuple[bool, str]:
-    app_id = os.getenv("IDEAMART_APP_ID", "")
-    password = os.getenv("IDEAMART_PASSWORD", "")
-    server_url = os.getenv("IDEAMART_SERVER_URL", "https://api.ideamart.io/sms/send")
+    config = {
+        "url": os.getenv("MOBITEL_URL", "https://msmsent.mobitel.lk/mSMSRest-1.0/api/SendInstantSMS"),
+        "username": os.getenv("MOBITEL_USERNAME", ""),
+        "password": os.getenv("MOBITEL_PASSWORD", ""),
+        "account_no": os.getenv("MOBITEL_ACCOUNT_NO", ""),
+        "send_id": os.getenv("MOBITEL_SEND_ID", ""),
+        "language": os.getenv("MOBITEL_LANGUAGE", "1"),
+        "campaign_name": os.getenv("MOBITEL_CAMPAIGN_NAME", "API Test"),
+        "tax_enable": os.getenv("MOBITEL_TAX_ENABLE", "1"),
+        "start_offset_seconds": os.getenv("MOBITEL_START_OFFSET_SECONDS", "120"),
+        "validity_hours": os.getenv("MOBITEL_VALIDITY_HOURS", "3"),
+        "timeout": os.getenv("MOBITEL_TIMEOUT", "30"),
+        "verify_tls": os.getenv("MOBITEL_VERIFY_TLS", "1"),
+    }
 
-    if not all([app_id, password]):
+    required = ["username", "password", "account_no", "send_id"]
+    if not all(config[key] for key in required):
         logger.info("[SMS-CONSOLE] To: %s | %s", to, body)
         print(f"\n[SMS SIMULATION]\nTo : {to}\nMsg: {body}\n")
         return True, ""
 
+    number_list = _normalize_recipients(to)
+    if not number_list:
+        return False, "No valid recipient number provided"
+
     try:
-        # IdeaMart expects the number to start with country code (e.g., 94) and no '+'
-        to = to.replace("+", "")
-        if to.startswith("07"):
-            to = "94" + to[1:]
-        
-        destination = f"tel:{to}"
-
-        payload = {
-            "applicationId": app_id,
-            "password": password,
-            "destinationAddresses": [destination],
-            "message": body
-        }
-
-        # IdeaMart API uses JSON format
-        headers = {'Content-Type': 'application/json'}
-        response = requests.post(server_url, json=payload, headers=headers, timeout=10)
-
-        data = response.json()
-        
-        # S1000 is the success code for IdeaMart
-        if data.get("statusCode") == "S1000":
-            logger.info("SMS sent to %s via IdeaMart", destination)
-            return True, ""
-        else:
-            err = data.get("statusDetail", "Unknown IdeaMart API error")
-            logger.error("IdeaMart Error Response: %s", data)
-            return False, str(err)
-            
-    except Exception as exc:
+        response = requests.post(
+            config["url"],
+            json=_build_payload(number_list, body, config),
+            timeout=int(config["timeout"]),
+            verify=config["verify_tls"] not in ("0", "false", "False"),
+        )
+        response.raise_for_status()
+    except requests.RequestException as exc:
         logger.error("SMS failed to %s: %s", to, exc)
         return False, str(exc)
+
+    result = response.text.strip()
+
+    if result in ERROR_CODES:
+        err = ERROR_CODES[result]
+        logger.error("Mobitel SMS failed (%s): %s", result, err)
+        return False, f"{result}: {err}"
+
+    if not result or re.fullmatch(r"\d{3}", result):
+        err = result or "(empty)"
+        logger.error("Mobitel returned an unrecognized response: %s", err)
+        return False, f"Unrecognized response: {err}"
+
+    logger.info("SMS sent to %s via Mobitel", number_list)
+    return True, ""
 
 
 # ── SMS Template Builders ──────────────────────────────────────────────────────
