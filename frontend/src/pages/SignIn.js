@@ -68,12 +68,13 @@ export default function SignIn() {
     }
   };
 
-  const handleMFAVerify = async () => {
-    if (otp.length < 6) return;
+  const handleMFAVerify = async (completedOtp) => {
+    const finalOtp = typeof completedOtp === "string" ? completedOtp : otp;
+    if (finalOtp.length < 6) return;
     setMfaLoading(true);
     setError("");
     try {
-      await verifyMfa(mfaToken, otp);
+      await verifyMfa(mfaToken, finalOtp);
       // Handled by useEffect when isAuthenticated becomes true
     } catch (err) {
       setError(err?.response?.data?.error || "Invalid code. Try again.");
@@ -116,7 +117,7 @@ export default function SignIn() {
 
           <VStack spacing={6}>
             <HStack justify="center">
-              <PinInput otp size="lg" value={otp} onChange={setOtp} onComplete={handleMFAVerify}>
+              <PinInput otp size="lg" value={otp} onChange={setOtp} onComplete={(val) => handleMFAVerify(val)}>
                 {[0,1,2,3,4,5].map((i) => (
                   <PinInputField
                     key={i}
