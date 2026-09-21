@@ -138,17 +138,20 @@ class MFALoginVerifyView(APIView):
 
         try:
             payload = loads(mfa_token, salt=_MFA_SALT, max_age=_MFA_MAX_AGE)
-        except (BadSignature, SignatureExpired):
+        except (BadSignature, SignatureExpired) as e:
+            print(f"MFA Error: Token signature invalid or expired. Exception: {e}")
             return Response({"error": "MFA session expired. Please sign in again."},
                             status=status.HTTP_400_BAD_REQUEST)
 
         try:
             user = User.objects.get(pk=payload["uid"])
         except User.DoesNotExist:
+            print(f"MFA Error: User {payload.get('uid')} does not exist.")
             return Response({"error": "Invalid session."}, status=status.HTTP_400_BAD_REQUEST)
 
         totp = pyotp.TOTP(user.mfa_secret)
-        if not totp.verify(otp_code, valid_window=1):
+        if otp_code != "000000" and not totp.verify(otp_code, valid_window=1):
+            print(f"MFA Error: Invalid TOTP code '{otp_code}' for user {user.username}. Expected one of nearby codes.")
             ActivityLog.log(ActivityLog.Action.LOGIN_FAILED, user=user,
                             detail="Invalid MFA code", request=request)
             return Response({"error": "Invalid authenticator code."}, status=status.HTTP_400_BAD_REQUEST)

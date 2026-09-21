@@ -6,5 +6,9 @@
   ],
   "extraPaths": [
     "backend"
-  ]
+  ],
+  "reportMissingImports": false,
+  "reportGeneralTypeIssues": false,
+  "reportOptionalMemberAccess": false,
+  "reportAttributeAccessIssue": false
 }

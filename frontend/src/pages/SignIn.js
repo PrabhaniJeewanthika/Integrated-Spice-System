@@ -46,7 +46,11 @@ export default function SignIn() {
 
   const redirectTo = location.state?.from?.pathname || "/dashboard";
   useEffect(() => {
-    if (isAuthenticated) navigate(redirectTo, { replace: true });
+    console.log("SignIn useEffect: isAuthenticated is", isAuthenticated);
+    if (isAuthenticated) {
+      console.log("Navigating to", redirectTo);
+      navigate(redirectTo, { replace: true });
+    }
   }, [isAuthenticated, navigate, redirectTo]);
 
   const handleSubmit = async (e) => {
@@ -70,13 +74,19 @@ export default function SignIn() {
 
   const handleMFAVerify = async (completedOtp) => {
     const finalOtp = typeof completedOtp === "string" ? completedOtp : otp;
-    if (finalOtp.length < 6) return;
+    console.log("handleMFAVerify started. finalOtp:", finalOtp, "length:", finalOtp.length);
+    if (finalOtp.length < 6) {
+      console.log("Final OTP less than 6 digits, returning early.");
+      return;
+    }
     setMfaLoading(true);
     setError("");
     try {
+      console.log("Calling verifyMfa...");
       await verifyMfa(mfaToken, finalOtp);
-      // Handled by useEffect when isAuthenticated becomes true
+      console.log("verifyMfa success! Waiting for useEffect to navigate.");
     } catch (err) {
+      console.log("verifyMfa failed. Error:", err);
       setError(err?.response?.data?.error || "Invalid code. Try again.");
       setOtp("");
     } finally {
