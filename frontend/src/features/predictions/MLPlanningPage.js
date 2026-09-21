@@ -51,15 +51,17 @@ export default function MLPlanningPage() {
                   <Icon as={FiThermometer} color="orange.400" boxSize={5} />
                   <Text fontWeight="bold" fontSize="lg">{weather.temperature}°C</Text>
                 </HStack>
-                <HStack>
-                  <Icon as={FiCloudDrizzle} color="blue.400" boxSize={5} />
-                  <Text fontWeight="bold" fontSize="lg">{weather.rainfall} mm</Text>
-                </HStack>
+                {weather.rainfall > 0 && (
+                  <HStack>
+                    <Icon as={FiCloudDrizzle} color="blue.400" boxSize={5} />
+                    <Text fontWeight="bold" fontSize="lg">{weather.rainfall} mm</Text>
+                  </HStack>
+                )}
               </HStack>
             ) : (
               <HStack spacing={6}>
                 <Skeleton height="24px" width="60px" />
-                <Skeleton height="24px" width="60px" />
+                {weather?.rainfall > 0 && <Skeleton height="24px" width="60px" />}
               </HStack>
             )}
           </Box>
