@@ -25,6 +25,22 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
     serializer_class = ProductionBatchSerializer
 
     def perform_create(self, serializer):
+        from decimal import Decimal
+        planned_qty = serializer.validated_data.get('planned_qty', 0)
+        product = serializer.validated_data.get('product')
+
+        if product and planned_qty > 0:
+            for item in product.recipe.select_related("material").all():
+                material = item.material
+                needed = item.quantity_per_unit * Decimal(str(planned_qty))
+                if material.current_stock < needed:
+                    raise ValidationError(
+                        {"detail": (
+                            f"Insufficient raw materials. Need {float(needed):.3g} {material.unit} "
+                            f"of '{material.name}', but only have {float(material.current_stock):.3g} {material.unit}."
+                        )}
+                    )
+
         serializer.save(created_by=self.request.user)
 
     @action(detail=True, methods=["post"], url_path="advance-stage")
@@ -166,7 +182,7 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
         )
 
         yields = [
-            float(b.actual_qty / b.planned_qty * 100)
+            float((b.actual_qty or 0) / b.planned_qty * 100)
             for b in completed_qs
             if b.planned_qty
         ]
@@ -181,7 +197,7 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
             d = today - timedelta(days=i)
             day_batches = completed_qs.filter(completed_at__date=d)
             day_yields = [
-                float(b.actual_qty / b.planned_qty * 100)
+                float((b.actual_qty or 0) / b.planned_qty * 100)
                 for b in day_batches
                 if b.planned_qty
             ]
@@ -268,7 +284,7 @@ class ProductionBatchViewSet(viewsets.ModelViewSet):
         )
 
         mat_data = defaultdict(lambda: {
-            "material_id": None, "material_name": "", "unit": "",
+            "material_id": 0, "material_name": "", "unit": "",
             "total": 0.0, "daily": defaultdict(float),
         })
 
