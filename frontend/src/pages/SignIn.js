@@ -10,7 +10,6 @@ import {
   FiEye, FiEyeOff, FiShield, FiUser, FiLock, FiArrowRight,
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
-import { mfaLoginVerify } from "../api/auth";
 import AuthLayout from "../components/AuthLayout";
 
 const INPUT_STYLE = {
@@ -32,7 +31,7 @@ const INPUT_STYLE = {
 };
 
 export default function SignIn() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, verifyMfa, isAuthenticated } = useAuth();
   const navigate  = useNavigate();
   const location  = useLocation();
 
@@ -61,7 +60,7 @@ export default function SignIn() {
     const result = await login({ ...form });
     setSubmitting(false);
     if (result.success) {
-      navigate(redirectTo, { replace: true });
+      // Handled by useEffect when isAuthenticated becomes true
     } else if (result.mfa_required) {
       setMfaToken(result.mfa_token);
     } else {
@@ -74,8 +73,8 @@ export default function SignIn() {
     setMfaLoading(true);
     setError("");
     try {
-      await mfaLoginVerify({ mfa_token: mfaToken, otp_code: otp });
-      navigate(redirectTo, { replace: true });
+      await verifyMfa(mfaToken, otp);
+      // Handled by useEffect when isAuthenticated becomes true
     } catch (err) {
       setError(err?.response?.data?.error || "Invalid code. Try again.");
       setOtp("");

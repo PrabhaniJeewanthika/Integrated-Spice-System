@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { loginRequest, fetchCurrentUser, logoutRequest } from "../api/auth";
+import { loginRequest, mfaLoginVerify, fetchCurrentUser, logoutRequest } from "../api/auth";
 import { getAccessToken } from "../api/client";
 
 const AuthContext = createContext(null);
@@ -50,13 +50,18 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const verifyMfa = async (mfa_token, otp_code) => {
+    const user = await mfaLoginVerify({ mfa_token, otp_code });
+    setUser(user);
+  };
+
   const logout = () => {
     logoutRequest();   // also hits /api/auth/logout/ to blacklist token
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAuthenticated: Boolean(user), login, logout }}>
+    <AuthContext.Provider value={{ user, loading, isAuthenticated: Boolean(user), login, logout, verifyMfa }}>
       {children}
     </AuthContext.Provider>
   );
