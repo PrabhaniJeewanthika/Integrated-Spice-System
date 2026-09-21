@@ -46,6 +46,8 @@ import { GiHotSpices } from "react-icons/gi";
 import { useAuth } from "../context/AuthContext";
 import { getNavForRole, NAV_ITEMS } from "../config/navigation";
 import { notificationsApi } from "../api/notifications";
+import { predictionsApi } from "../api/predictions";
+import { FiCloud, FiCloudRain, FiMapPin } from "react-icons/fi";
 const SIDEBAR_W = "260px";
 const TOPBAR_H = "62px";
 function BreadcrumbBar() {
@@ -470,10 +472,27 @@ export default function DashboardLayout() {
   const bellBorderColor = useColorModeValue("white", "#1E293B");
   const logoutHoverBg = useColorModeValue("#FDEAEA", "rgba(239, 68, 68, 0.15)");
   const [now, setNow] = useState(new Date());
+  const [weather, setWeather] = useState(null);
+
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    async function fetchWeather() {
+      try {
+        const { data } = await predictionsApi.currentWeather();
+        setWeather(data);
+      } catch (err) {
+        console.error("Failed to fetch weather", err);
+      }
+    }
+    fetchWeather();
+    const id = setInterval(fetchWeather, 30 * 60 * 1000); // 30 minutes
+    return () => clearInterval(id);
+  }, []);
+
   useEffect(() => {
     async function fetchNotifs() {
       try {
@@ -563,7 +582,7 @@ export default function DashboardLayout() {
           )}
           {}
           <Box flex="1" minW={0}>
-            <Flex align="baseline" gap={2} wrap="nowrap">
+            <Flex align="center" gap={3} wrap="nowrap">
               <Text
                 fontWeight="800"
                 fontSize={{ base: "15px", md: "18px" }}
@@ -574,12 +593,35 @@ export default function DashboardLayout() {
               >
                 {formatClock(now)}
               </Text>
+
+              {weather && (
+                <Flex align="center" gap={1.5} display={{ base: "none", sm: "flex" }}>
+                  <Icon
+                    as={weather.rainfall > 5 ? FiCloudRain : (weather.rainfall > 0 ? FiCloud : FiSun)}
+                    color={weather.rainfall > 5 ? "blue.400" : (weather.rainfall > 0 ? "gray.400" : "orange.400")}
+                    boxSize="15px"
+                  />
+                  <Text fontSize="12px" fontWeight="700" color={titleColor}>
+                    {weather.temperature}°C
+                  </Text>
+                  <Tooltip label={weather.location} hasArrow placement="bottom">
+                    <Flex align="center" gap={1} color={subtitleColor}>
+                      <Icon as={FiMapPin} boxSize="10px" />
+                      <Text fontSize="10px" fontWeight="600" letterSpacing="0.5px" textTransform="uppercase">
+                        {weather.location}
+                      </Text>
+                    </Flex>
+                  </Tooltip>
+                </Flex>
+              )}
+
               <Text
                 fontSize="11px"
                 color={subtitleColor}
-                display={{ base: "none", sm: "block" }}
+                display={{ base: "none", lg: "block" }}
                 letterSpacing="-0.1px"
                 noOfLines={1}
+                ml={1}
               >
                 {getGreeting(now.getHours())}, {(user.name || user.username || "").split(" ")[0]}
               </Text>
