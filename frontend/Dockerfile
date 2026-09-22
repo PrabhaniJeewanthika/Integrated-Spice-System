@@ -21,6 +21,7 @@ COPY --from=builder /app/build /usr/share/nginx/html
 # Nginx config uses __PORT__ placeholder (not $PORT — prevents shell expansion at build time).
 RUN printf 'server {\n\
   listen __PORT__;\n\
+  client_max_body_size 50M;\n\
   root /usr/share/nginx/html;\n\
   index index.html;\n\
   location / { try_files $uri $uri/ /index.html; }\n\
