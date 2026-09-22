@@ -1,17 +1,17 @@
 import api from "./client";
 
-const multipart = { headers: { "Content-Type": "multipart/form-data" } };
+
 
 export const productsApi = {
   list:             ()            => api.get("/products/"),
-  create:           (data)        => api.post("/products/", data, data instanceof FormData ? multipart : {}),
-  update:           (id, data)    => api.patch(`/products/${id}/`, data, data instanceof FormData ? multipart : {}),
+  create:           (data)        => api.post("/products/", data),
+  update:           (id, data)    => api.patch(`/products/${id}/`, data),
   remove:           (id)          => api.delete(`/products/${id}/`),
   forceRemove:      (id)          => api.delete(`/products/${id}/?force=true`),
   uploadImage:      (id, file)    => {
     const fd = new FormData();
     fd.append("image", file);
-    return api.post(`/products/${id}/image/`, fd, multipart);
+    return api.post(`/products/${id}/image/`, fd);
   },
   removeImage:      (id)          => api.delete(`/products/${id}/image/remove/`),
   addRecipeItem:    (id, data)    => api.post(`/products/${id}/recipe/`, data),

@@ -62,7 +62,13 @@ api.interceptors.request.use((config) => {
   // When sending FormData (file uploads), remove the hardcoded JSON content-type
   // so Axios can auto-set multipart/form-data with the correct boundary.
   if (config.data instanceof FormData) {
-    delete config.headers["Content-Type"];
+    if (config.headers && typeof config.headers.delete === 'function') {
+      config.headers.delete("Content-Type");
+      config.headers.delete("content-type");
+    } else {
+      delete config.headers["Content-Type"];
+      delete config.headers["content-type"];
+    }
   }
   return config;
 });
