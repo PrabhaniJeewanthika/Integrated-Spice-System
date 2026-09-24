@@ -1,10 +1,68 @@
+# ========================
+# Frontend
+# ========================
 node_modules/
-.env
 dist/
 build/
-.vscode/
-.idea/
+coverage/
 npm-debug.log
 yarn-error.log
-coverage/
 *.log
+
+# ========================
+# Environment Variables
+# ========================
+.env
+.env.*
+!.env.example
+
+# ========================
+# Python / Backend
+# ========================
+venv/
+.venv/
+backend/venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+*.egg-info/
+.eggs/
+*.egg
+dist/
+*.so
+*.dylib
+
+# ========================
+# Django
+# ========================
+*.sqlite3
+db.sqlite3
+staticfiles/
+mediafiles/
+media/
+
+# ========================
+# IDE / Editor
+# ========================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ========================
+# OS
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========================
+# Misc
+# ========================
+*.log
+backend_tunnel.log
+frontend_tunnel.log
+cloudflared.exe
+scratch_*.js
