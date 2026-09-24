@@ -7,9 +7,7 @@ services:
     startCommand: "cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: integrated-spice-db
-          property: connectionString
+        sync: false        # You will paste this manually in Render dashboard
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
@@ -18,9 +16,3 @@ services:
         value: "integrated-spice-system-1.onrender.com"
       - key: CORS_ALLOWED_ORIGINS
         value: "https://integrated-spice-system.vercel.app"
-
-databases:
-  - name: integrated-spice-db
-    databaseName: spicedb
-    user: spiceuser
-    plan: free
