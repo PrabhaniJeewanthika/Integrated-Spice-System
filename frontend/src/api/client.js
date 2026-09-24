@@ -13,7 +13,7 @@ import axios from "axios";
  *    clears tokens so the app falls back to the sign-in page.
  */
 
-let API_URL = process.env.REACT_APP_API_URL || "http://192.168.8.197:8000/api";
+let API_URL = process.env.REACT_APP_API_URL || "https://integrated-spice-system-1.onrender.com/api";
 if (API_URL.endsWith('/')) {
   API_URL = API_URL.slice(0, -1);
 }
