@@ -236,8 +236,3 @@ The source code and project materials are intended for academic and demonstratio
 ---
 
 ### 🌶️ Built for the Sri Lankan Spice Industry
-"""
-
-path = Path("/mnt/data/README.md")
-path.write_text(readme, encoding="utf-8")
-print(f"Created {path}")
