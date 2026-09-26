@@ -1,6 +1,4 @@
-from pathlib import Path
-
-readme = r"""# 🌿 Integrated Spice Operations System (ISOS)
+# 🌿 Integrated Spice Operations System (ISOS)
 
 ![License](https://img.shields.io/badge/License-Academic-blue)
 ![React](https://img.shields.io/badge/Frontend-React%20%2B%20Chakra%20UI-61DAFB?logo=react&logoColor=white)
