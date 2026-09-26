@@ -56,9 +56,8 @@ frontend/src/components/                               → Shared UI Components
 **ML & AI Files:**
 ```
 backend/ml/                     → ML Training Pipeline
-backend/apps/predictions/services.py  → Prediction Service (LightGBM, EWMA)
+backend/apps/predictions/services.py  → Prediction Service (XGBoost, Random Forest, Prophet)
 backend/apps/predictions/ai_service.py → Gemini AI Integration
-spice-ai-service/               → FastAPI AI Microservice
 train_models.py                 → Model Training Script
 generate_dataset.py             → Dataset Generation
 ```
@@ -133,7 +132,7 @@ frontend/src/api/purchases.js                                 → Purchases API 
 *   **Role-Based Access Control (RBAC):** Secure access using JWT authentication with distinct roles (Admin, Manager, Staff).
 *   **Inventory & Raw Materials:** Track stock levels, quality metrics, and automate reorder alerts.
 *   **Production & BOM Management:** Manage product recipes (Bill of Materials), production batches, and track statuses.
-*   **AI-Powered Predictions:** Machine Learning models (LightGBM/EWMA) forecasting future supply and demand trends.
+*   **AI-Powered Predictions:** Machine Learning models (XGBoost, Random Forest, Prophet) forecasting future supply and demand trends.
 *   **Supplier Management:** Evaluate, rank, and manage supplier relationships.
 *   **Smart Barcoding:** Generate and scan barcodes for quick inventory tracking.
 *   **SMS Notifications:** Automated SMS alerts via Notify.lk integration.
@@ -145,7 +144,7 @@ frontend/src/api/purchases.js                                 → Purchases API 
 
 *   **Frontend:** React.js, Chakra UI (Slate Dark Mode), React Router, Axios, Recharts
 *   **Backend:** Python, Django, Django REST Framework, SimpleJWT
-*   **AI & Prediction Service:** FastAPI, Pandas, LightGBM, Scikit-Learn
+*   **AI & Prediction Service:** Pandas, XGBoost, Prophet, Scikit-Learn (Embedded in Django)
 *   **Database:** MySQL / PostgreSQL
 *   **Infrastructure:** Docker, Docker Compose, Celery, Redis (Background tasks)
 
@@ -322,10 +321,6 @@ integrated-spice-system/
 │   │   └── theme/            # Chakra UI Custom Theme
 │   └── package.json          
 │
-├── spice-ai-service/         # FastAPI Microservice for ML Predictions
-│   ├── ml/                   # Model Training & Inference Logic
-│   └── main.py               
-│
 └── docker-compose.yml        # Docker configuration for production
 ```
 
@@ -383,7 +378,7 @@ NOTIFY_SENDER_ID=NotifyDEMO
 NOTIFY_SERVER_URL=https://app.notify.lk/api/v1/send
 
 # ── AI Demand Forecasting — Google Gemini ─────────────────────────────────────
-# Leave blank to use EWMA-only predictions. Free key: https://aistudio.google.com
+# Leave blank to use local ML (XGBoost) predictions. Free key: https://aistudio.google.com
 GEMINI_API_KEY=
 
 # ── Weather — OpenWeatherMap ───────────────────────────────────────────────────
@@ -407,5 +402,6 @@ GENERATE_SOURCEMAP=false
 
 ## 📝 License & Academic Honesty
 This project is submitted as an academic requirement for the Uva Wellassa University of Sri Lanka. All source code is the original work of the specified team members.
-   
+  
+ 
  
