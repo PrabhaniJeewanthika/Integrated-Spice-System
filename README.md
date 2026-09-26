@@ -46,7 +46,7 @@ flowchart TD
     Redis[("Redis<br/>(Message Broker / Cache)")]:::dataTier
 
     Gemini["Google Gemini API"]:::externalTier
-    SMS["Notify.lk<br/>(SMS Gateway)"]:::externalTier
+    SMS["Dialog ideamart<br/>(SMS Gateway)"]:::externalTier
     Weather["OpenWeatherMap API"]:::externalTier
 
     UI <-->|HTTPS / REST| API
@@ -73,7 +73,7 @@ flowchart TD
 | **AI Integration** | Google Gemini |
 | **Database** | PostgreSQL |
 | **Background Tasks** | Celery, Redis |
-| **External Services** | Notify.lk, OpenWeatherMap |
+| **External Services** | Dialog ideamart, OpenWeatherMap |
 | **Deployment** | Docker, Docker Compose |
 
 ---
