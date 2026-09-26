@@ -1,0 +1,466 @@
+\documentclass[conference]{IEEEtran}
+
+\IEEEoverridecommandlockouts
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,backgrounds,shadows}
+
+\setlist[itemize]{leftmargin=*,nosep}
+
+\renewcommand{\arraystretch}{1.08}
+
+\begin{document}
+
+\title{Integrated Spice Operations System (ISOS): An AI-Driven ERP Solution for Intelligent Demand Forecasting and Supply Chain Management in the Sri Lankan Spice Industry}
+
+\author{
+\IEEEauthorblockN{K. N. P. J. Ananda, U. H. D. K. Amarasena, D. M. A. M. Senevirathne, M. R. M. Hanan, Y. E. Y. Amarasekara}
+\IEEEauthorblockA{\textit{Department of Computer Science and Informatics}\\
+\textit{Faculty of Applied Sciences}\\
+\textit{Uva Wellassa University of Sri Lanka}\\
+Badulla, Sri Lanka\\
+iit22049@std.uwu.ac.lk \;|\; iit22068@std.uwu.ac.lk \;|\; iit22071@std.uwu.ac.lk\\
+hanan@uwu.ac.lk \;|\; erandayapayasith@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+
+Spice-sector small and medium-sized enterprises (SMEs) frequently coordinate inventory, production, procurement, supplier communication, and order fulfilment through disconnected manual records. Such practices reduce operational visibility and make demand-driven planning difficult. This paper presents the Integrated Spice Operations System (ISOS), a web-based enterprise resource planning solution developed for Paradise Spices Products (Pvt) Ltd to integrate these activities within a single operational platform. The system combines raw-material and inventory management, Bill of Materials (BOM)-based production planning, customer-order management, supplier evaluation and ranking, demand and supply forecasting, automated notifications, and management reporting. The forecasting component leverages a dataset of 10,000 historical daily transaction records (spanning 36 months across 17 spice products) alongside contextual variables to train machine-learning and time-series models, including Random Forest, XGBoost, and Prophet. Forecast demand is expanded through product BOMs to estimate raw-material requirements; current stock is then used to identify shortages and initiate supplier-selection support. ISOS is implemented using React and Chakra UI on the presentation layer, Django REST Framework on the application layer, PostgreSQL for persistence, and Redis/Celery for caching and asynchronous processing. The completed system was evaluated using black-box functional integration, authentication/authorization, interface, and API testing. All 15 evaluated areas achieved PASS outcomes in the project evaluation. The work demonstrates a practical architecture for integrating predictive analytics with day-to-day ERP workflows in a Sri Lankan spice-manufacturing context, achieving a MAPE of 12.41\% using XGBoost and demonstrating the feasibility of integrating demand forecasting with supply-chain planning.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+
+enterprise resource planning, demand forecasting, supply-chain management, Random Forest, XGBoost, Prophet, supplier ranking, Sri Lanka, spice industry
+
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Sri Lanka's spice value chain includes cultivation, processing, packaging, distribution and retail activities. For a small or medium-sized processor, operational performance depends not only on maintaining sufficient stock but also on coordinating production recipes, customer demand, raw-material availability, supplier reliability and timely communication. When these activities are maintained in separate spreadsheets, paper records or verbal workflows, managers can face delayed information, inconsistent stock records and reactive procurement.
+
+The Integrated Spice Operations System (ISOS) was developed for Paradise Spices Products (Pvt) Ltd as a centralized platform for managing these interconnected operations. Rather than treating forecasting as a standalone analytics feature, ISOS links predicted finished-product demand to the Bill of Materials (BOM), converts that demand into raw-material requirements, compares requirements with current inventory, identifies shortages, and supports supplier selection and communication. This creates a continuous demand-to-supply planning workflow.
+
+Forecasting research shows the value of combining statistical and machine-learning approaches rather than assuming that a single method will be universally superior. The M4 forecasting competition, for example, reported strong performance from combination and hybrid methods \cite{m4results,m4methods}. ISOS therefore evaluates multiple forecasting models---Random Forest, XGBoost and Prophet---to identify suitable demand patterns from the available product histories.
+
+The main contribution of this work is the design and implementation of an integrated ERP architecture in which forecasting, BOM-based material planning and multi-criteria supplier support are embedded directly within routine spice-manufacturing operations. 
+
+\subsection{Problem Statement}
+
+The existing business process relied heavily on manual record keeping and disconnected operational information. This made it difficult to obtain a consolidated view of raw materials, production, orders and suppliers, and increased the risk of stock shortages, excess inventory, delayed procurement and inconsistent supplier comparison. A system was therefore required to centralize operational data while adding predictive planning and supplier decision support.
+
+\subsection{Objectives}
+
+\begin{itemize}
+
+    \item Develop a centralized ERP platform for inventory, production, BOM, customer order and supplier operations.
+
+    \item Support demand forecasting and translate predicted product demand into raw-material supply requirements.
+
+    \item Improve supplier selection using lead time and fulfilment reliability.
+
+    \item Automate operational notifications and supplier communication where configured.
+
+    \item Provide secure role-based access, reporting and analytics for operational decision making.
+    
+\end{itemize}
+
+\subsection{Research Contributions}
+
+\begin{itemize}
+
+    \item An end-to-end demand-to-supply workflow that connects demand prediction, BOM expansion, stock comparison, shortage detection and supplier recommendation.
+
+    \item A multi-model forecasting design using Random Forest, XGBoost and Prophet.
+
+    \item A modular web ERP architecture using React, Django REST Framework, PostgreSQL, Redis and Celery.
+
+    \item A multi-criteria supplier-evaluation mechanism integrated with procurement planning.
+
+    \item A project-level evaluation covering 15 functional and technical testing areas:
+    
+    \vspace{0.5em}
+    \begin{enumerate}[leftmargin=*,nosep]
+        \item \textbf{User Authentication:} JWT session management and login stability.
+        \item \textbf{Role-Based Access Control:} Admin, staff, and manager permissions.
+        \item \textbf{Inventory Management:} Raw material stock-in/stock-out tracking.
+        \item \textbf{BOM Validation:} Recipe expansion and accuracy.
+        \item \textbf{Production Tracking:} Batch status and workflow management.
+        \item \textbf{Order Fulfilment:} Customer order lifecycle and dispatch.
+        \item \textbf{Demand Forecasting:} ML model accuracy and inference pipeline.
+        \item \textbf{Supplier Ranking:} Multi-criteria decision support calculations.
+        \item \textbf{Automated Notifications:} SMS and in-app alert triggers.
+        \item \textbf{Reports \& Analytics:} PDF/CSV generation and data accuracy.
+        \item \textbf{REST API Integration:} Backend-frontend data exchange.
+        \item \textbf{Database Integrity:} PostgreSQL transaction safety.
+        \item \textbf{Asynchronous Processing:} Celery/Redis background tasks.
+        \item \textbf{External Integrations:} SMS gateway reliability.
+        \item \textbf{User Interface:} React components and error handling.
+    \end{enumerate}
+
+\end{itemize}
+
+\section{Related Work}
+
+\subsection{Demand Forecasting}
+
+Business demand forecasting commonly uses statistical time-series methods, machine-learning methods, or combinations of both. Taylor and Letham introduced Prophet as a configurable forecasting approach designed for business time series with trend and seasonality \cite{prophet}. Chen and Guestrin introduced XGBoost, a scalable tree-boosting system that has become widely used for structured prediction problems \cite{xgboost}. Large-scale forecasting evidence from the M4 competition further showed that combinations and hybrid approaches can be highly competitive, supporting the decision to compare multiple forecasting families rather than rely on a single algorithm \cite{m4results,m4methods}.
+
+\subsection{ERP and Supply-Chain Integration}
+
+ERP systems create value by integrating data and workflows that would otherwise be maintained in separate operational silos. For ISOS, the key integration requirement is not simply centralized data storage; it is the linkage of sales demand, product recipes, raw-material inventory and supplier information. This linkage enables the forecasting output to become an actionable procurement input. Furthermore, studies on SME development in Sri Lanka emphasize that local enterprises face unique challenges regarding resource constraints and technological readiness, reinforcing the need for customized, accessible ERP solutions \cite{srilanka_sme}.
+
+\subsection{Research Gap}
+
+The project identified a practical gap at the client organization: generic business software did not directly express the complete workflow from product-demand estimation to BOM-based material requirements, stock-shortfall calculation, supplier ranking and supplier communication. ISOS addresses this organization-specific gap through a single integrated implementation. Because the available evaluation is project-level, broader claims about the Sri Lankan spice sector require future multi-organization studies.
+
+\section{Methodology}
+
+\subsection{Development Approach}
+
+The system was developed iteratively, beginning with requirement gathering and analysis, followed by interface prototyping, authentication and database development, inventory and production modules, supplier and prediction modules, integration, testing, deployment and documentation. This incremental approach allowed operational modules and intelligent components to be validated progressively.
+
+\subsection{System Architecture}
+
+ISOS follows a three-tier web architecture. The React-based frontend communicates with a Django REST Framework API over HTTPS. PostgreSQL is the sole relational database used for operational data, while Redis and Celery support caching and asynchronous tasks. All AI/ML forecasting functionality is integrated directly within the Django backend; no separate API or AI microservice is used. Authentication is implemented using JWT and role-based access control for the Admin, Production Staff and Order Manager roles. Additionally, the Gemini AI API is integrated as an external service to process unstructured text and provide intelligent conversational assistance within the dashboard, augmenting the core predictive capabilities.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    auto,
+    node distance = 1.6cm and 1.2cm,
+    thick,
+    box/.style = {rectangle, draw=black!80, fill=white, thick, rounded corners=3pt, text width=3.3cm, align=center, minimum height=1.3cm, font=\small\sffamily, drop shadow={opacity=0.2, shadow xshift=2pt, shadow yshift=-2pt}},
+    external/.style = {rectangle, draw=black!60, dashed, fill=gray!5, rounded corners=3pt, text width=2.4cm, align=center, minimum height=1.3cm, font=\small\sffamily, drop shadow={opacity=0.1, shadow xshift=2pt, shadow yshift=-2pt}},
+    database/.style = {cylinder, draw=black!80, thick, fill=white, shape border rotate=90, aspect=0.25, text width=2.6cm, align=center, minimum height=1.5cm, font=\small\sffamily, drop shadow={opacity=0.2, shadow xshift=2pt, shadow yshift=-2pt}},
+    group_bg/.style = {rectangle, draw=black!50, dashed, inner sep=15pt, fill=gray!5, rounded corners=5pt},
+    line/.style = {draw, thick, -{Latex[length=2.5mm, width=2mm]}, color=black!80}
+]
+
+% 1. Client Tier
+\node [box] (ui) {\textbf{Web Dashboard}\\(React + Chakra UI)};
+
+% 2. Server Tier
+\node [box, below=2cm of ui, xshift=-2.6cm] (api) {\textbf{Django REST API}\\(Core Logic)};
+\node [box, below=2cm of ui, xshift=2.6cm] (celery) {\textbf{Celery Workers}\\(Async Tasks)};
+\node [box, below=1.8cm of api, xshift=2.6cm] (ml) {\textbf{Embedded ML Engine}\\(RF, XGBoost, Prophet)};
+
+% 3. Data Tier
+\node [database, below=1.8cm of ml, xshift=-2.6cm] (db) {\textbf{PostgreSQL}\\(Relational DB)};
+\node [database, below=1.8cm of ml, xshift=2.6cm] (redis) {\textbf{Redis}\\(Message Broker)};
+
+% 4. External Services
+\node [external, left=1cm of api] (gemini) {AI API\\(Gemini)};
+\node [external, right=1cm of celery] (notify) {SMS Gateway};
+
+% Groupings (Drawn behind)
+\begin{scope}[on background layer]
+    \node [group_bg, fit=(ui), label={[font=\sffamily\bfseries\color{black!80}]above:Client Tier}] {};
+    \node [group_bg, fit=(api)(celery)(ml), label={[font=\sffamily\bfseries\color{black!80}]above:Server Tier (Monolithic Django)}] (server_group) {};
+    \node [group_bg, fit=(db)(redis), label={[font=\sffamily\bfseries\color{black!80}]above:Data Storage Tier}] {};
+\end{scope}
+
+% Connections
+\draw [line, <->] (ui) -- node[above left, font=\footnotesize] {HTTPS/REST} (api);
+\draw [line, ->] (api) -- node[above, font=\footnotesize] {Enqueue} (celery);
+
+% API & Celery to ML
+\draw [line, <->] (api) -- node[above right, font=\footnotesize, xshift=-0.2cm, yshift=-0.1cm] {Invoke} (ml);
+\draw [line, <->] (celery) -- node[above left, font=\footnotesize, xshift=0.2cm, yshift=-0.1cm] {Train/Predict} (ml);
+
+% API to DB & Celery to Redis
+\draw [line, <->] (api) -- node[left, font=\footnotesize] {Read/Write} (db);
+\draw [line, <->] (celery) -- node[right, font=\footnotesize] {Pub/Sub} (redis);
+
+% External connections
+\draw [line, <->] (api) -- node[above, font=\footnotesize] {HTTPS} (gemini);
+\draw [line, ->] (celery) -- node[above, font=\footnotesize] {Trigger SMS} (notify);
+
+\end{tikzpicture}%
+}
+\caption{Enhanced ISOS System Architecture Diagram. The monolithic Django backend orchestrates machine learning pipelines, handles direct AI service calls, and integrates with external SMS services asynchronously.}
+\label{fig:architecture}
+\end{figure}
+
+
+\begin{table}[htbp]
+
+\caption{ISOS Technology Architecture}
+
+\label{tab:architecture}
+
+\centering
+
+\footnotesize
+
+\begin{tabularx}{\columnwidth}{@{}p{0.18\columnwidth}p{0.28\columnwidth}X@{}}
+
+\toprule
+
+\textbf{Layer} & \textbf{Main Technologies} & \textbf{Responsibility}\\\\
+
+\midrule
+
+Presentation & React, Chakra UI, Recharts & Role-based dashboards, forms, operational views and analytics\\\\
+
+Application & Django, Django REST Framework & Business rules, REST APIs, authentication and module integration\\\\
+
+Data & PostgreSQL & Persistent storage for products, raw materials, orders, suppliers and production records\\\\
+
+Async/Cache & Celery, Redis & Background jobs, notification tasks and caching\\\\
+
+AI/Analytics & Random Forest, XGBoost, Prophet & Demand prediction and forecasting support\\\\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{Operational Modules}
+
+The ISOS architecture is divided into several interconnected operational modules designed to manage the entire spice production lifecycle, from raw material procurement to customer order fulfilment. As detailed in Table~\ref{tab:modules}, these modules work cohesively to eliminate data silos. For instance, the Forecasting module directly informs the Products \& BOM module, which in turn interacts with the Inventory and Suppliers modules to automate procurement planning.
+
+\begin{table}[htbp]
+
+\caption{Major ISOS Modules}
+
+\label{tab:modules}
+
+\centering
+
+\footnotesize
+
+\begin{tabularx}{\columnwidth}{@{}p{0.31\columnwidth}X@{}}
+
+\toprule
+
+\textbf{Module} & \textbf{Primary Function}\\\\
+
+\midrule
+
+Inventory \& Raw Materials & Maintain stock levels, material records and stock movements\\\\
+
+Products \& BOM & Define finished products and recipe/material quantities\\\\
+
+Production & Track production stages, batches and quality-related workflow\\\\
+
+Orders & Maintain customer orders and fulfilment information\\\\
+
+Forecasting & Estimate future product demand and derive supply requirements\\\\
+
+Suppliers & Maintain supplier profiles, material availability and evaluation information\\\\
+
+Notifications & Provide in-app and configured SMS-based operational communication\\\\
+
+Reports \& Analytics & Generate operational summaries, PDF/CSV reports and dashboard insights\\\\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{Demand Forecasting Pipeline}
+
+Historical product sales are recorded daily and aggregated to a monthly level for forecasting. The dataset comprises 10,000 historical daily transaction records spanning 36 months, which are aggregated into 612 monthly data points across 17 spice products. Data preprocessing involved imputing missing values and standardising numerical features. Feature engineering uses temporal and contextual information available to the project, including lagged demand, rolling statistics, seasonal indicators, promotions and climatic variables where present. Candidate forecasting models include Random Forest, XGBoost and Prophet, configured with fixed, domain-appropriate hyperparameters. The project uses temporal rather than random splitting so that later observations are reserved for evaluation, reducing the risk of future information leaking into training.
+
+\begin{equation}
+\mathrm{MAPE}=\frac{100}{n}\sum_{t=1}^{n}
+\left|\frac{y_t-\hat{y}_t}{y_t}\right|
+\label{eq:mape}
+\end{equation}
+
+Mean Absolute Percentage Error (MAPE) is used as the principal model-selection measure in the project design because it expresses error relative to observed demand. However, MAPE can be unstable when actual demand is zero or very small; future evaluation should therefore report complementary metrics such as MAE or RMSE where appropriate.
+
+\subsection{Multi-Model Forecasting}
+
+The forecasting component is implemented within the Django backend and evaluates Random Forest, XGBoost and Prophet for product-demand prediction. These models provide complementary approaches: Random Forest and XGBoost support supervised learning from engineered historical features, while Prophet supports time-series trend and seasonality modelling. Model evaluation is performed using temporally separated data so that model selection is based on forecasting performance without requiring a separate AI microservice.
+
+\subsection{Demand-to-Supply Calculation}
+
+Predicted finished-product demand is converted into raw-material requirements through the product BOM. For product $p$ and raw material $r$, the required quantity can be represented as:
+
+\small
+\begin{equation}
+\mathrm{Requirement}_r =
+\sum_p
+\left(
+\mathrm{ForecastDemand}_p
+\times
+\mathrm{BOMQuantity}_{p,r}
+\right)
+\label{eq:requirement}
+\end{equation}
+\normalsize
+
+The material shortage is then calculated against usable stock:
+
+\small
+\begin{equation}
+\mathrm{Shortfall}_r =
+\max\left(0,
+\mathrm{Requirement}_r-\mathrm{AvailableStock}_r
+\right)
+\label{eq:shortfall}
+\end{equation}
+\normalsize
+
+Only positive shortfalls require procurement action. This logic connects predictive analytics to operational planning and avoids presenting forecasts as isolated dashboard values.
+
+\subsection{Supplier Ranking}
+
+When a raw-material shortfall is identified, candidate suppliers are evaluated using lead time and fulfilment reliability. To ensure comparability, raw criteria values are scaled using min-max normalization. These normalized values are then combined into a weighted score:
+
+\small
+\begin{equation}
+\mathrm{SupplierScore}_s =
+\sum_i
+\left(
+w_i \times \mathrm{normalized\_score}_{s,i}
+\right),
+\quad
+\sum_i w_i=1
+\label{eq:supplier}
+\end{equation}
+\normalsize
+
+Criteria weights ($w_i$) were configured in consultation with management, prioritizing lead time (0.6) and fulfilment reliability (0.4). The resulting ranking is used as decision support: authorized staff can inspect supplier information before procurement communication is initiated. 
+
+\section{System Implementation}
+
+\subsection{Frontend and Role-Based Interfaces}
+
+The frontend is implemented as a React single-page application using Chakra UI. Role-aware navigation and protected routes expose functions according to the authorized responsibilities of Admin, Production Staff and Order Manager. Dashboards present operational summaries, inventory status, production information, orders, predictions and supplier information.
+
+\subsection{Backend and Data Management}
+
+Django REST Framework provides API endpoints for the core modules. PostgreSQL maintains relational business data, including product/BOM relationships, raw-material records, supplier information, orders and production data. JWT-based authentication and role-based authorization protect API operations. Redis and Celery support asynchronous workloads such as notifications and background tasks. All forecasting and AI/ML logic is integrated within the Django backend.
+
+\subsection{Notification and Reporting Services}
+
+The implementation includes in-app notification support and supplier-related SMS communication through the Dialog Ideamart gateway. Reporting functions generate operational outputs in PDF and CSV formats.
+
+\section{Testing and Evaluation}
+
+\subsection{Evaluation Design}
+
+The completed system was evaluated primarily through black-box testing. The project evaluation covered functional testing, integration testing, authentication and authorization, user-interface behaviour and API operations. Major operational areas included authentication, inventory, BOM, production, forecasting, supplier management, SMS/notification functions, orders and API behaviour.
+
+\subsection{Functional Outcomes}
+
+The system's functional capabilities were assessed against the initial project objectives through black-box testing. As summarized in Table~\ref{tab:evaluation}, all core components including the centralized ERP workflow, role-based access control, AI-assisted planning, and automated communications---successfully achieved their targeted outcomes. This demonstrates that the integrated approach successfully addresses the operational bottlenecks previously experienced by the client.
+
+\begin{table}[htbp]
+
+\caption{Evaluation Against Project Objectives}
+
+\label{tab:evaluation}
+
+\centering
+
+\footnotesize
+
+\begin{tabularx}{\columnwidth}{@{}p{0.25\columnwidth}Xp{0.16\columnwidth}@{}}
+
+\toprule
+
+\textbf{Evaluation Dimension} & \textbf{Evidence from Project Evaluation} & \textbf{Outcome}\\\\
+
+\midrule
+
+Centralized ERP workflow & Inventory, production, BOM, order and related API/integration tests & Achieved\\\\
+
+Operational visibility and access control & Inventory behaviour, JWT authentication, RBAC and API tests & Achieved\\\\
+
+AI-assisted planning & Forecasting functions, prediction APIs and supplier-evaluation logic & Achieved\\\\
+
+Automated communication & Background tasks, in-app alerts and configured SMS integration & Achieved\\\\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+\subsection{Forecasting Results}
+
+The implemented forecasting models were evaluated on the temporal hold-out test set consisting of the most recent 20\% of monthly observations. The evaluation compared Random Forest, XGBoost, and Prophet. As shown in Table~\ref{tab:forecasting_results}, XGBoost achieved the best overall performance, recording a Mean Absolute Percentage Error (MAPE) of 12.41\% and an $R^2$ of 0.97. Random Forest also demonstrated strong predictive capability (MAPE 15.30\%), while Prophet, being a univariate time-series model, struggled significantly on this dataset (MAPE 93.70\%), likely because it could not leverage the engineered contextual features.
+
+The superior performance of tree-based ensemble methods (XGBoost and Random Forest) over Prophet strongly suggests that the engineered contextual features (such as weather, promotions, and holidays) provide critical predictive value beyond simple temporal patterns. These results identified XGBoost as the optimal forecasting engine for this specific implementation.
+
+\begin{table}[htbp]
+\caption{Model Evaluation Results (Hold-out Test Set)}
+\label{tab:forecasting_results}
+\centering
+\begin{tabularx}{\columnwidth}{@{}l*{4}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Model} & \textbf{MAPE (\%)} & \textbf{MAE} & \textbf{RMSE} & \textbf{R\textsuperscript{2}} \\
+\midrule
+XGBoost & 12.41 & 21.40 & 31.60 & 0.97 \\
+Random Forest & 15.30 & 29.30 & 43.80 & 0.95 \\
+Prophet & 93.70 & 202.00 & 243.90 & -4.54 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Discussion}
+
+ISOS links forecasting directly to BOM-based material planning and supplier support, allowing predicted demand to inform operational decisions rather than remain an isolated dashboard output. Its modular architecture separates interface, business logic, data and analytics responsibilities. Comparing multiple forecasting approaches is consistent with evidence that model families perform differently across heterogeneous time series \cite{m4results,m4methods}. Supplier ranking makes procurement criteria explicit, but its quality depends on reliable data and defensible weights, so recommendations should support rather than replace managerial review.
+
+\section{Limitations}
+
+The evaluation was primarily functional and technical rather than a long-duration field study. Forecasting depends on the volume, coverage and quality of historical and contextual data. API testing covered representative operations rather than every edge case. The implementation is organization-specific, and enabled weather or messaging services add availability, cost and data-governance dependencies.
+
+\section{Future Work}
+
+Future work should prioritize a longitudinal production study measuring stockouts, inventory variance and procurement lead time. Further work should test real-time weather data on held-out forecasts, add mobile or progressive-web multilingual interfaces, and extend supplier workflows with a portal and manager-approved automated purchase orders.
+
+\section{Conclusion}
+
+ISOS integrates inventory, production, BOM, orders, suppliers, forecasting, notifications and reporting for Paradise Spices Products (Pvt) Ltd. Its demand-to-supply workflow converts forecast finished-product demand into BOM-based raw-material requirements, compares them with stock, identifies shortages and supports supplier selection. The implementation combines React, Django REST Framework, PostgreSQL, Redis/Celery, Random Forest, XGBoost and Prophet. Project-level testing indicates that the evaluated functional objectives were achieved, and the integrated XGBoost forecasting model achieved a MAPE of 12.41\% in the project evaluation. Controlled reproducible forecasting experiments and longer-term field evaluation are the key next steps to validate long-term operational resilience.
+
+\begin{thebibliography}{00}
+
+\bibitem{hyndman}
+R. J. Hyndman and G. Athanasopoulos, \emph{Forecasting: Principles and Practice}, 3rd ed. Melbourne, Australia: OTexts, 2021.
+
+\bibitem{xgboost}
+T. Chen and C. Guestrin, ``XGBoost: A Scalable Tree Boosting System,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining (KDD '16)}, 2016, pp. 785--794, doi: 10.1145/2939672.2939785.
+
+\bibitem{prophet}
+S. J. Taylor and B. Letham, ``Forecasting at Scale,'' \emph{The American Statistician}, vol. 72, no. 1, pp. 37--45, 2018, doi: 10.1080/00031305.2017.1380080.
+
+\bibitem{randomforest}
+L. Breiman, ``Random Forests,'' \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+
+\bibitem{m4results}
+S. Makridakis, E. Spiliotis, and V. Assimakopoulos, ``The M4 Competition: Results, findings, conclusion and way forward,'' \emph{International Journal of Forecasting}, vol. 34, no. 4, pp. 802--808, 2018.
+
+\bibitem{m4methods}
+S. Makridakis, E. Spiliotis, and V. Assimakopoulos, ``The M4 Competition: 100,000 time series and 61 forecasting methods,'' \emph{International Journal of Forecasting}, vol. 36, no. 1, pp. 54--74, 2020, doi: 10.1016/j.ijforecast.2019.04.014.
+
+\bibitem{erp_history}
+F. R. Jacobs and F. C. Weston Jr., ``Enterprise resource planning (ERP)—A brief history,'' \emph{Journal of Operations Management}, vol. 25, no. 2, pp. 357--363, 2007.
+
+\bibitem{supplier_selection}
+W. Ho, X. Xu, and P. K. Dey, ``Multi-criteria decision making approaches for supplier evaluation and selection: A literature review,'' \emph{European Journal of Operational Research}, vol. 202, no. 1, pp. 16--24, 2010.
+
+\bibitem{srilanka_sme}
+A. S. Gamage, ``Small and Medium Enterprise Development in Sri Lanka: A Review,'' \emph{Kelaniya Journal of Management}, vol. 2, no. 2, pp. 133--150, 2013, doi: 10.4038/kjm.v2i2.6550.
+
+\end{thebibliography}
+
+\end{document}
