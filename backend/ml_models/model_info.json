@@ -1,12 +1,12 @@
 {
-  "best_model": "Random Forest",
-  "mape": 34.31,
-  "mae": 132.44,
-  "rmse": 216.04,
-  "r2": 0.9815,
+  "best_model": "XGBoost",
+  "mape": 12.41,
+  "mae": 21.42,
+  "rmse": 31.61,
+  "r2": 0.9745,
   "model_type": "tabular",
   "train_split": "80/20",
   "trained_on": "2026-08-01",
-  "n_products": 26,
+  "n_products": 17,
   "n_months": 36
 }
